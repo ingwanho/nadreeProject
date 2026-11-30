@@ -1,6 +1,8 @@
 # Nadree API 구현 안내
 
-2026-11-26 **관리자 lastMessageAt 인덱스 운영 적용 완료**: `27a78a7`, bail-472405/(default)/chatRoomAccess 신규4개 **READY**, 기존11개와 fieldOverrides 보존·전체15 READY. 정식15개 설정으로 인덱스만 배포했고 실제 Firebase 사용자 토큰의 대표/일반9조합씩·50+6/null 커서·타 지점403을 확인했다. 별도 Admin SDK9조합과 격리TAP24도 통과. API 재시작/DB마이그레이션/Functions·Rules·env·과거 데이터 보완·시험 메시지 없음. [실제 적용·인덱스 ID·조회 결과·미검증](docs/chat-last-message-indexes-server-verification-2026-11-26.md).
+2026-11-30 **예약 가능 차량 조회 최적화 — 로컬 구현, 서버 적용 전**: 지점 보유 모델부터 조회하고 차량·상태·요금·예약·계약·인계 잠금·배송 설정을 요청 안에서 일괄 조회·재사용한다. 기존 요청/응답 계약과 최종 예약·승인 검증은 유지한다. 같은 격리 데이터의 SELECT는 **63→10회**, 변경 전 응답과 16개 상황이 동일하다. 전체 회귀 **1,018 passed / 23 skipped**, 실패 0. [측정·배포·프론트 확인 항목](#availability-performance).
+
+2026-11-26 **관리자 lastMessageAt 인덱스 운영 적용 완료**: `27a78a7`, bail-472405/(default)/chatRoomAccess 신규4개 **READY**, 기존11개와 fieldOverrides 보존·전체15 READY. 정식15개 설정으로 인덱스만 배포했고 실제 Firebase 사용자 토큰의 대표/일반9조합씩·50+6/null 커서·타 지점403을 확인했다. 별도 Admin SDK9조합과 격리TAP24도 통과. API 재시작/DB마이그레이션/Functions·Rules·env·과거 데이터 보완·시험 메시지 없음. [서버 결과 포함 프론트 전달](docs/frontend-chat-last-message-indexes-handoff-2026-11-26.md), [실제 적용·인덱스 ID·조회 결과·미검증](docs/chat-last-message-indexes-server-verification-2026-11-26.md). 아래 권한 대기·미적용 표시는 최초 로컬 작업 당시 이력이다.
 
 2026-11-26 **관리자 채팅 lastMessageAt 인덱스 병합·운영 생성 권한 대기**: 요청 4개와 운영에서 확인한 기존 11개를 정식 chat/firestore.indexes.json 15개로 병합했다. 기존 고객/관리자 조회·Rules·함수·데이터는 보존한다. 에뮬레이터 TAP24개(상위6+하위18) 통과, 실제 운영 생성은 서비스 계정 403으로 신규0개/4개 MISSING이며 기존11개 READY 보존을 확인했다. 승인된 인덱스 배포 계정으로 인덱스만 적용·READY 확인·실제 앱 권한 조회가 필요하다. [설정·검증·서버 명령](docs/chat-last-message-indexes-2026-11-26.md).
 
@@ -174,6 +176,33 @@ DB 컬럼 4개 추가 및 결제 복구 타이머 적용이 필요하다. 상세
 - 정비 만료·승인 후 결제 기한 알림·PayPal 미결제 예약 만료·6개월 일별 재고를 `python -m app.jobs {maintenance|payments|inventory|all}`로 실행할 수 있다. PayPal Sandbox·FCM 서비스 계정·Redis·SMTP·MFA·앱 흐름·기존 서버 회귀는 운영 환경에서 별도로 확인해야 한다. 테스트 통과는 코드·로컬 검증 결과이며 외부 서비스 통합 완료를 뜻하지 않는다.
 
 상세 진행표·제한사항·검증 결과: [W00~W02 구현 기록](docs/w00-w02-implementation.md). 전체 범위: [API 작업 구분](docs/api-work-groups.md).
+
+<a id="availability-performance"></a>
+
+## 예약 가능 차량 조회 최적화 (2026-11-30)
+
+대상은 POST `/api/v1/nadree/rental/availability`다. 기존 cc 범위·날짜·배송 입력, 성공/오류 응답·HTTP 상태·가격 옵션·이미지 정보·가용 여부 판단을 유지한다. OpenAPI 전체 비교에서 **105경로/111메서드가 변경 없이 동일**하다. 프론트의 요청 생성과 응답 파서는 그대로 사용할 수 있다. DB 마이그레이션·새 env·라이브러리·Firebase 배포는 필요하지 않다.
+
+활성 계약·지점 설정을 묶어 읽고, 해당 지점들이 실제 보유한 활성 모델만 cc 범위로 조회한다. 보유 차량·상태·전체 관련 계약·예약 점유·회수 보호·요금과 배송 지역을 한 번씩 읽는다. 가격 옵션별 배정 판단은 계속 따로 실행하며 예약 날짜 범위를 임의로 잘라 배정에 필요한 다른 예약을 누락하지 않는다. 현재 대여/정비 중이어도 요청 날짜에 사용 가능하면 후보에 남는다. 조회 데이터는 한 요청 안에서만 재사용한다. 예약 생성·승인의 잠금과 최신 데이터 재검사는 기존 경로를 사용한다.
+
+로컬 격리 DB에서 변경 전 응답을 저장한 뒤 BASE/BASIC/PREMIUM·cc 범위·배송·주소 누락·미래/조기 반납·정비·간편대여·연체·회수 보호·REQUESTED 점유·시작한 인계·중복 소속·상태 불일치·폐점 중 지점을 비교했다. **16개 상황의 HTTP 상태와 전체 응답 JSON이 동일**하다. 대표 데이터(4개 활성 지점·차량 4대·카탈로그 모델 3개)는 **SELECT 63→10회**이며 미보유 모델 50개 또는 보유 모델 5개를 추가해도 10회를 유지한다. 실제 서버 지연 감소율이나 부하 한계는 이 검사로 확정하지 않는다.
+
+최종 로컬 전체 회귀는 `.venv/bin/python -m pytest -q`로 **1,018 passed / 23 skipped / 14 warnings**, 실패 0이다. 격리 MySQL 등 조건을 충족하지 못한 검사는 통과로 집계하지 않았다. 경고는 기존 TestClient 의존성 및 채팅 푸시 테스트의 Google 인증 모의 세션 정리에서 발생했다. 전후 응답·조회 횟수·다음 요청의 최신 가격/재고 반영·성공/실패 로그 검증은 `tests/test_availability_optimization.py`에 있다. 기존 오류 코드 316종은 유지하고 같은 소속 오류 검사의 새 위치를 오류 목록에 추가했다.
+
+API 로그의 `availability_search`는 `outcome`, `total_ms`, `sql_count`, `sql_ms`, `assignment_count`, `assignment_ms`, `items`를 기록한다. `total_ms`는 핸들러 내 조회·판단 시간이며 응답 직렬화·전송/클라이언트 시간은 제외한다. SQL 횟수/시간은 해당 요청 연결의 실행문 기준이고 별도 연결의 최초 스키마 반영 조회는 제외한다. SQL 시간은 커서 실행 기준이며 결과 전송·가공 전체 시간은 total_ms에 포함된다. 요청 내용·SQL 본문·인증값·고객 개인정보는 기록하지 않는다. 가격 옵션 수·유효 인계 잠금/배송 선택에 따라 조회/판단 횟수는 달라질 수 있다. 입력 검증이나 DB 의존성 단계에서 핸들러 진입 전에 거절된 요청은 이 로그 대상이 아니다.
+
+서버에서 최신 커밋을 pull한 뒤 기존 API 서비스를 재시작한다. 실제 서비스 이름이 `nadree-api.service`라면:
+
+```bash
+cd /srv/nadree-api
+.venv/bin/python -m pytest tests/test_availability_optimization.py tests/test_pending_reservation_approval.py tests/test_rental_v2_changes.py tests/test_pricing_batch.py tests/test_nadri_flow.py -q
+sudo systemctl restart nadree-api.service
+sudo journalctl -u nadree-api.service --since '10 minutes ago' --no-pager | rg 'availability_search'
+```
+
+서버 테스트는 기존 실행 계정/테스트 환경에서 실행하고, SQL 반영이나 실제 예약 생성 없이 조회 요청의 결과·로그부터 비교한다. 운영 MySQL 실행 계획·실제 데이터 응답시간·동시 부하는 별도 검증 항목이다. 문제가 생기면 배포 전 커밋으로 코드를 복구하고 서비스를 재시작한다. 이 변경에 따른 DB 복구는 없다.
+
+프론트 담당 확인 항목: 같은 조건의 진행 중 요청은 합쳐 처리하고, 화면 진입·필터 변경의 중복 호출을 확인한다. 조건 변경 시 이전 응답이 최신 화면을 덮어쓰지 않게 하고, 성공·HTTP 오류·네트워크 실패·시간 초과·취소 모두에서 해당 요청의 로딩을 종료한다. 과거 요청의 종료가 새 요청의 로딩을 끄지 않도록 현재 요청을 구분한다. 빈 목록은 정상 완료로 처리하고 오류 시 즉시 무한 재시도하지 않는다. 앱 소스가 이 저장소에 없어 해당 변경과 실기기 검증은 프론트에서 진행한다.
 
 ## 실행
 

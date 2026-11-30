@@ -2,6 +2,7 @@ import secrets
 import uuid
 from datetime import date, timedelta, timezone
 from decimal import Decimal, InvalidOperation
+from time import perf_counter
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request
 from fastapi.responses import HTMLResponse
@@ -11,6 +12,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.availability import compute_assignment, reservation_history
+from app.availability_read import load_search, search_metrics
 from app.db import payment_transaction, require_columns, transaction
 from app.errors import Problem
 from app.spot_hierarchy import unit_name
@@ -96,18 +98,24 @@ def _active_spots(request, session):
     master, contracts = db.table("MSP_SPOT_MASTER"), db.table("MSP_CONTRACT")
     result = []
     from app.spot_hierarchy import active_predicate
-    for row in session.execute(select(master).where(active_predicate(master))).mappings():
-        row = dict(row)
-        contract = session.execute(select(contracts).where(contracts.c.contract_id == row["contract_id"])).mappings().first()
-        today = local_date(request, now())
+    spots = [dict(row) for row in session.execute(select(master).where(active_predicate(master))).mappings()]
+    if not spots:
+        return result
+    contract_rows = {row["contract_id"]: row for row in session.execute(select(contracts).where(
+        contracts.c.contract_id.in_({row["contract_id"] for row in spots}))).mappings()}
+    rent_table = db.table("MSP_SPOT_RENT")
+    rent_rows = {row["spot_master_id"]: dict(row) for row in session.execute(select(rent_table).where(
+        rent_table.c.spot_master_id.in_([row["spot_master_id"] for row in spots]))).mappings()}
+    today = local_date(request, now())
+    for row in spots:
+        contract = contract_rows.get(row["contract_id"])
         if not contract or contract["status"] != "active":
             continue
         if (contract.get("start_date") and contract["start_date"] > today) or (contract.get("end_date") and contract["end_date"] < today):
             continue
         if (row.get("contract_start") and row["contract_start"] > today) or (row.get("contract_end") and row["contract_end"] < today):
             continue
-        rent = session.execute(select(db.table("MSP_SPOT_RENT")).where(
-            db.table("MSP_SPOT_RENT").c.spot_master_id == row["spot_master_id"])).mappings().first()
+        rent = rent_rows.get(row["spot_master_id"])
         if rent and rent.get("deletion_request_id"):
             continue
         row["rent"] = dict(rent) if rent else {}
@@ -170,7 +178,8 @@ def _model_view(request, model, *, vehicle_image_key=None):
             **image_fields(request.app.state.settings, "model", image_key, image_url)}
 
 
-def _delivery(request, session, spot, model, pickup, returned, *, required=False, region_id=None, delivery_type=None):
+def _delivery(request, session, spot, model, pickup, returned, *, required=False, region_id=None, delivery_type=None,
+              configured=None):
     if not required:
         return {"deliveryRegionId": None, "deliveryStartFee": 0, "deliveryReturnFee": 0,
                 "deliveryTotalFee": 0, "deliveryRequestType": "PICKUP"}
@@ -180,9 +189,10 @@ def _delivery(request, session, spot, model, pickup, returned, *, required=False
         raise Problem(409, "DELIVERY_NOT_SUPPORTED")
     db = _db(request)
     link, region = db.table("MSP_SPOT_DELIVERY_REGION"), db.table("MSP_DELIVERY_REGION")
-    configured = session.execute(select(link, region).join(region, region.c.delivery_region_id == link.c.delivery_region_id).where(
-        link.c.spot_master_id == spot["spot_master_id"], link.c.is_delivery_enabled == 1,
-        region.c.is_active == 1)).mappings().all()
+    if configured is None:
+        configured = session.execute(select(link, region).join(region, region.c.delivery_region_id == link.c.delivery_region_id).where(
+            link.c.spot_master_id == spot["spot_master_id"], link.c.is_delivery_enabled == 1,
+            region.c.is_active == 1)).mappings().all()
     if not configured:
         raise Problem(409, "DELIVERY_NOT_SUPPORTED")
 
@@ -199,13 +209,21 @@ def _delivery(request, session, spot, model, pickup, returned, *, required=False
             "deliveryRequestType": kind}
 
 
-def _price_groups(request, session, spot, model_id, start, end, *, check_availability=True):
-    vehicles = fleet(request, session, spot, model_id=model_id)
+def _price_groups(request, session, spot, model_id, start, end, *, check_availability=True, prepared=None, metrics=None):
+    if prepared is not None and prepared["inconsistent"]:
+        raise Problem(409, "VEHICLE_SPOT_INCONSISTENT")
+    vehicles = fleet(request, session, spot, model_id=model_id) if prepared is None else prepared["vehicles"]
     if not vehicles:
         return []
+    if prepared is not None:
+        from app.booking_lifecycle import needs_recovery
+        at = now()
+        for row in prepared["recovery"]:
+            if needs_recovery(request.app.state.settings, row, at):
+                vehicles[row["assigned_vehicle_id"]].setdefault("recoveryReservationIds", []).append(row["reservation_id"])
     # The solver uses current returns and dated blocks. A cached daily snapshot
     # must not hide capacity released by an early return or an ended block.
-    tiers = load_tiers(request, session, spot["spot_master_id"])
+    tiers = load_tiers(request, session, spot["spot_master_id"]) if prepared is None else prepared["assignment"]["tiers"]
     prices = {}
     for item in vehicles.values():
         price = daily_price(item, tiers)
@@ -215,35 +233,41 @@ def _price_groups(request, session, spot, model_id, start, end, *, check_availab
         prices[(kind, int(price))] = True
     if not check_availability:
         return [(kind, price) for kind, price in sorted(prices)]
-    contracts = contracts_for(request, session, list(vehicles))
+    contracts = contracts_for(request, session, list(vehicles)) if prepared is None else prepared["contracts"]
     groups = []
     for kind, price in sorted(prices):
         candidate = {"reservation_id": "QUOTE-" + uuid.uuid4().hex[:28],
                      "start_datetime": start, "end_datetime": end, "model_id": model_id,
                      "assigned_vehicle_id": None, "vehicle_assignment_status": "SOFT_HOLD",
                      "required_criteria_json": {"priceType": kind, "dailyPrice": price}}
+        started = perf_counter()
         try:
-            compute_assignment(request, session, spot, vehicles, contracts, candidate=candidate)
+            inputs = {"search_inputs": prepared["assignment"]} if prepared is not None else {}
+            compute_assignment(request, session, spot, vehicles, contracts, candidate=candidate, **inputs)
         except Problem as error:
             if error.code == "VEHICLE_UNAVAILABLE":
                 continue
             raise
+        finally:
+            if metrics is not None:
+                metrics["assignment_count"] += 1
+                metrics["assignment_ms"] += (perf_counter() - started) * 1000
         groups.append((kind, price))
     return groups
 
 
-def _price_view(request, groups, start_date, return_date, delivery, requested_total=None, model=None):
+def _price_view(request, groups, start_date, return_date, delivery, requested_total=None, model=None, *, configured=None):
     days = _days(start_date, return_date)
     currency = request.app.state.settings.rental_currency
     totals = [price * days + delivery["deliveryTotalFee"] for _, price in groups]
     daily = [price for _, price in groups]
     tiers = []
-    configured = []
-    if model is not None:
+    if configured is None and model is not None:
         try:
             configured = load_tiers(request, request._nadri_session, request._nadri_spot["spot_master_id"])
         except AttributeError:
             configured = []
+    configured = configured or []
     for kind, price in groups:
         if kind == "PREMIUM":
             tier = {"priceType": kind, "tierType": None, "minCc": None, "maxCc": None,
@@ -273,34 +297,42 @@ def _price_view(request, groups, start_date, return_date, delivery, requested_to
             "requestedTotal": requested_total}
 
 
-def _availability_for(request, session, body, *, selected_spot=None, selected_model=None, check_availability=True):
+def _availability_for(request, session, body, *, selected_spot=None, selected_model=None, check_availability=True, metrics=None):
     start, end = _local_period(request, body.startDate, body.returnDate)
     spots = [_spot(request, session, selected_spot)] if selected_spot else _active_spots(request, session)
     models = [_model(request, session, selected_model)] if selected_model else None
+    search = None
+    if selected_spot is None and selected_model is None:
+        models, search, deliveries = load_search(request, session, spots, body)
     items = []
     for spot in spots:
-        candidate_models = models or [dict(row) for row in session.execute(select(_db(request).table("MSP_VEHICLE_MODEL")).where(
+        candidate_models = models if models is not None else [dict(row) for row in session.execute(select(_db(request).table("MSP_VEHICLE_MODEL")).where(
             _db(request).table("MSP_VEHICLE_MODEL").c.is_active == 1,
             (_db(request).table("MSP_VEHICLE_MODEL").c.cc >= body.minCc) if hasattr(body, "minCc") else _db(request).table("MSP_VEHICLE_MODEL").c.model_id == selected_model,
             (_db(request).table("MSP_VEHICLE_MODEL").c.cc <= body.maxCc) if hasattr(body, "maxCc") and body.maxCc is not None else True)).mappings()]
         for model in candidate_models:
             if selected_model and model["model_id"] != selected_model:
                 continue
+            prepared = search.get((spot["spot_master_id"], model["model_id"])) if search is not None else None
+            if search is not None and prepared is None:
+                continue
             try:
                 delivery = _delivery(request, session, spot, model, getattr(body, "pickupLocation", None),
                                      getattr(body, "returnLocation", None), required=body.deliveryRequested,
-                                     region_id=body.deliveryRegionId, delivery_type=body.deliveryRequestType)
+                                     region_id=body.deliveryRegionId, delivery_type=body.deliveryRequestType,
+                                     configured=deliveries[spot["spot_master_id"]] if search is not None else None)
             except Problem as error:
                 if selected_spot or error.code not in ("DELIVERY_NOT_SUPPORTED", "DELIVERY_REGION_NOT_SUPPORTED", "DELIVERY_REGION_REQUIRED"):
                     raise
                 continue
             request._nadri_session, request._nadri_spot = session, spot
             groups = _price_groups(request, session, spot, model["model_id"], start, end,
-                                   check_availability=check_availability)
+                                   check_availability=check_availability, prepared=prepared, metrics=metrics)
             if not groups:
                 continue
             price = _price_view(request, groups, body.startDate, body.returnDate, delivery,
-                                getattr(body, "totalPrice", None), model=model)
+                                getattr(body, "totalPrice", None), model=model,
+                                configured=prepared["assignment"]["tiers"] if prepared is not None else None)
             items.append({"spot": _spot_view(spot), "model": _model_view(request, model), "price": price,
                           "canRequest": location_snapshot(spot) is not None,
                           "cannotRequestReason": None if location_snapshot(spot) is not None else "SHOP_LOCATION_REQUIRED",
@@ -752,7 +784,9 @@ def nadree_logout(request: Request, session: Session = DB,
              summary="List shops, vehicle models, USD prices, and delivery fees",
              description="For testing, use 00000000-0000-4000-8000-000000000101 as spotMasterId/shopId. Web scenarios use NRTEST-WEB-MODEL-125 for BASIC/PREMIUM pricing and NRTEST-WEB-MODEL-ND for a model without delivery support.")
 def nadree_availability(body: NadriAvailability, request: Request, session: Session = DB):
-    items = _availability_for(request, session, body)
+    with search_metrics(session) as metrics:
+        items = _availability_for(request, session, body, metrics=metrics)
+        metrics["items"] = len(items)
     settings = request.app.state.settings
     return {"status": "success", "newReservationPaymentMethod": settings.reservation_payment_method,
         "onlinePaymentEnabled": settings.reservation_payment_method == PAYPAL and checkout_enabled(settings), "items": [

@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "2026-11-26T00:33:48.997984+00:00",
-  "git_base": "18870c2 plus local profile document-number null deletion (2026-11-26)",
+  "generated_at_utc": "2026-11-30T06:42:30.756063+00:00",
+  "git_base": "fde3f54 plus local availability batching and metrics (2026-11-30)",
   "provenance": "Static current-source definitions, preserving reviewed prior dynamic resolutions. Not a live endpoint error test.",
   "coverage": {
-    "problem_calls": 608,
+    "problem_calls": 609,
     "unique_codes": 316,
     "unresolved_dynamic_sources": 1,
     "exhaustive_endpoint_call_graph_computed": false
@@ -1144,7 +1144,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 314,
+          "line": 346,
           "function": "_quote_for_request",
           "scope": "conditional",
           "context": "shared_helper",
@@ -2455,7 +2455,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 180,
+          "line": 189,
           "function": "_delivery",
           "scope": "conditional",
           "context": "shared_helper",
@@ -2469,7 +2469,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 187,
+          "line": 197,
           "function": "_delivery",
           "scope": "conditional",
           "context": "shared_helper",
@@ -2524,7 +2524,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 192,
+          "line": 202,
           "function": "_delivery",
           "scope": "conditional",
           "context": "shared_helper",
@@ -2551,7 +2551,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 192,
+          "line": 202,
           "function": "_delivery",
           "scope": "conditional",
           "context": "shared_helper",
@@ -2608,7 +2608,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 788,
+          "line": 822,
           "function": "nadree_request",
           "scope": "HTTP",
           "context": "http_handler",
@@ -2791,7 +2791,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 648,
+          "line": 680,
           "function": "nadree_profile",
           "scope": "HTTP",
           "context": "http_handler",
@@ -2935,7 +2935,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 598,
+          "line": 630,
           "function": "nadree_login",
           "scope": "HTTP",
           "context": "http_handler",
@@ -3870,7 +3870,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 682,
+          "line": 714,
           "function": "nadree_profile_view",
           "scope": "HTTP",
           "context": "http_handler",
@@ -3889,7 +3889,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 682,
+          "line": 714,
           "function": "nadree_profile_view",
           "scope": "HTTP",
           "context": "http_handler",
@@ -3913,7 +3913,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 731,
+          "line": 763,
           "function": "nadree_logout",
           "scope": "HTTP",
           "context": "http_handler",
@@ -3932,7 +3932,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 731,
+          "line": 763,
           "function": "nadree_logout",
           "scope": "HTTP",
           "context": "http_handler",
@@ -4187,7 +4187,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 56,
+          "line": 58,
           "function": "_user_refresh_raw",
           "scope": "conditional",
           "context": "shared_helper",
@@ -4201,7 +4201,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 56,
+          "line": 58,
           "function": "_user_refresh_raw",
           "scope": "HTTP",
           "context": "http_handler",
@@ -4225,7 +4225,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 69,
+          "line": 71,
           "function": "_user_refresh_row",
           "scope": "conditional",
           "context": "shared_helper",
@@ -4239,7 +4239,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 69,
+          "line": 71,
           "function": "_user_refresh_row",
           "scope": "HTTP",
           "context": "http_handler",
@@ -4263,7 +4263,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 623,
+          "line": 655,
           "function": "nadree_refresh",
           "scope": "conditional",
           "context": "shared_helper",
@@ -4277,7 +4277,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 623,
+          "line": 655,
           "function": "nadree_refresh",
           "scope": "HTTP",
           "context": "http_handler",
@@ -4301,7 +4301,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 626,
+          "line": 658,
           "function": "nadree_refresh",
           "scope": "conditional",
           "context": "shared_helper",
@@ -4315,7 +4315,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 626,
+          "line": 658,
           "function": "nadree_refresh",
           "scope": "HTTP",
           "context": "http_handler",
@@ -4339,7 +4339,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 633,
+          "line": 665,
           "function": "nadree_refresh",
           "scope": "conditional",
           "context": "shared_helper",
@@ -4353,7 +4353,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 633,
+          "line": 665,
           "function": "nadree_refresh",
           "scope": "HTTP",
           "context": "http_handler",
@@ -5386,7 +5386,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 148,
+          "line": 156,
           "function": "_model",
           "scope": "conditional",
           "context": "shared_helper",
@@ -5737,7 +5737,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1281,
+          "line": 1315,
           "function": "cancel_request",
           "scope": "HTTP",
           "context": "http_handler",
@@ -6639,7 +6639,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 886,
+          "line": 920,
           "function": "_ensure_payment_window",
           "scope": "conditional",
           "context": "shared_helper",
@@ -6690,7 +6690,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1051,
+          "line": 1085,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -6709,7 +6709,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1008,
+          "line": 1042,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -6877,7 +6877,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1084,
+          "line": 1118,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -6896,7 +6896,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1084,
+          "line": 1118,
           "function": "nadree_payment_capture",
           "scope": "conditional",
           "context": "shared_helper",
@@ -6910,7 +6910,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1093,
+          "line": 1127,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -6929,7 +6929,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1093,
+          "line": 1127,
           "function": "nadree_payment_capture",
           "scope": "conditional",
           "context": "shared_helper",
@@ -6943,7 +6943,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1155,
+          "line": 1189,
           "function": "_owned_customer_payment",
           "scope": "HTTP",
           "context": "http_handler",
@@ -6962,7 +6962,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1155,
+          "line": 1189,
           "function": "_owned_customer_payment",
           "scope": "conditional",
           "context": "shared_helper",
@@ -6976,7 +6976,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1172,
+          "line": 1206,
           "function": "_owned_customer_payment",
           "scope": "HTTP",
           "context": "http_handler",
@@ -6995,7 +6995,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1172,
+          "line": 1206,
           "function": "_owned_customer_payment",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7009,7 +7009,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1090,
+          "line": 1124,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7028,7 +7028,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1090,
+          "line": 1124,
           "function": "nadree_payment_capture",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7118,7 +7118,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 894,
+          "line": 928,
           "function": "_revalidate_reservation_quote",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7132,7 +7132,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 910,
+          "line": 944,
           "function": "_revalidate_reservation_quote",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7158,7 +7158,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1025,
+          "line": 1059,
           "function": "nadree_payment_order",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7172,40 +7172,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1025,
-          "function": "nadree_payment_order",
-          "scope": "HTTP",
-          "context": "http_handler",
-          "source_kind": "Problem",
-          "expression": "Problem(409, 'PAYMENT_QUOTE_UNAVAILABLE')",
-          "notes": [],
-          "route_decorators": [
-            {
-              "method": "POST",
-              "path_suffix": "/payment/order",
-              "prefix_note": "Router prefix must be resolved separately; this is the source decorator path."
-            }
-          ],
-          "http_status": 409,
-          "condition_assignments": {}
-        },
-        {
-          "file": "app/customer_rentals.py",
-          "line": 1028,
-          "function": "nadree_payment_order",
-          "scope": "conditional",
-          "context": "shared_helper",
-          "source_kind": "Problem",
-          "expression": "Problem(409, 'PAYMENT_QUOTE_UNAVAILABLE')",
-          "notes": [
-            "Shared helper definition; applicability and propagation depend on its caller and current feature policy. No exhaustive endpoint call graph was computed."
-          ],
-          "http_status": 409,
-          "condition_assignments": {}
-        },
-        {
-          "file": "app/customer_rentals.py",
-          "line": 1028,
+          "line": 1059,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7224,7 +7191,40 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 899,
+          "line": 1062,
+          "function": "nadree_payment_order",
+          "scope": "conditional",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(409, 'PAYMENT_QUOTE_UNAVAILABLE')",
+          "notes": [
+            "Shared helper definition; applicability and propagation depend on its caller and current feature policy. No exhaustive endpoint call graph was computed."
+          ],
+          "http_status": 409,
+          "condition_assignments": {}
+        },
+        {
+          "file": "app/customer_rentals.py",
+          "line": 1062,
+          "function": "nadree_payment_order",
+          "scope": "HTTP",
+          "context": "http_handler",
+          "source_kind": "Problem",
+          "expression": "Problem(409, 'PAYMENT_QUOTE_UNAVAILABLE')",
+          "notes": [],
+          "route_decorators": [
+            {
+              "method": "POST",
+              "path_suffix": "/payment/order",
+              "prefix_note": "Router prefix must be resolved separately; this is the source decorator path."
+            }
+          ],
+          "http_status": 409,
+          "condition_assignments": {}
+        },
+        {
+          "file": "app/customer_rentals.py",
+          "line": 933,
           "function": "_revalidate_reservation_quote",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7238,7 +7238,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 899,
+          "line": 933,
           "function": "_revalidate_reservation_quote",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7257,7 +7257,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 908,
+          "line": 942,
           "function": "_revalidate_reservation_quote",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7271,7 +7271,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 908,
+          "line": 942,
           "function": "_revalidate_reservation_quote",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7302,7 +7302,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1016,
+          "line": 1050,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7556,7 +7556,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1091,
+          "line": 1125,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7575,7 +7575,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1103,
+          "line": 1137,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7594,7 +7594,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1127,
+          "line": 1161,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7613,7 +7613,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1132,
+          "line": 1166,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7632,7 +7632,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1114,
+          "line": 1148,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7823,7 +7823,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1068,
+          "line": 1102,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -8095,7 +8095,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 998,
+          "line": 1032,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -8569,7 +8569,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1061,
+          "line": 1095,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -8953,7 +8953,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 329,
+          "line": 361,
           "function": "_quote_for_request",
           "scope": "conditional",
           "context": "shared_helper",
@@ -8980,7 +8980,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 329,
+          "line": 361,
           "function": "_quote_for_request",
           "scope": "conditional",
           "context": "shared_helper",
@@ -9007,7 +9007,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 324,
+          "line": 356,
           "function": "_quote_for_request",
           "scope": "conditional",
           "context": "shared_helper",
@@ -10175,7 +10175,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1258,
+          "line": 1292,
           "function": "contract_detail",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -10541,7 +10541,7 @@
       "sources": [
         {
           "file": "app/availability.py",
-          "line": 114,
+          "line": 117,
           "function": "compute_assignment",
           "scope": "conditional",
           "context": "shared_helper",
@@ -10555,7 +10555,7 @@
         },
         {
           "file": "app/availability.py",
-          "line": 144,
+          "line": 147,
           "function": "compute_assignment",
           "scope": "conditional",
           "context": "shared_helper",
@@ -10569,7 +10569,7 @@
         },
         {
           "file": "app/availability.py",
-          "line": 121,
+          "line": 124,
           "function": "compute_assignment",
           "scope": "conditional",
           "context": "shared_helper",
@@ -10583,7 +10583,7 @@
         },
         {
           "file": "app/availability.py",
-          "line": 131,
+          "line": 134,
           "function": "compute_assignment",
           "scope": "conditional",
           "context": "shared_helper",
@@ -10705,7 +10705,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 318,
+          "line": 350,
           "function": "_quote_for_request",
           "scope": "conditional",
           "context": "shared_helper",
@@ -10753,7 +10753,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 737,
+          "line": 769,
           "function": "nadree_logout",
           "scope": "HTTP",
           "context": "http_handler",
@@ -10788,7 +10788,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 589,
+          "line": 621,
           "function": "nadree_login",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11139,7 +11139,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1286,
+          "line": 1320,
           "function": "cancel_request",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11195,7 +11195,7 @@
       "sources": [
         {
           "file": "app/availability.py",
-          "line": 155,
+          "line": 158,
           "function": "compute_assignment",
           "scope": "conditional",
           "context": "shared_helper",
@@ -11234,7 +11234,7 @@
       "sources": [
         {
           "file": "app/availability.py",
-          "line": 197,
+          "line": 200,
           "function": "apply_assignments",
           "scope": "conditional",
           "context": "shared_helper",
@@ -11334,7 +11334,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 852,
+          "line": 886,
           "function": "_reservation_for_payment",
           "scope": "conditional",
           "context": "shared_helper",
@@ -11436,7 +11436,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 837,
+          "line": 871,
           "function": "_owned_locked_reservation",
           "scope": "conditional",
           "context": "shared_helper",
@@ -11450,7 +11450,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 837,
+          "line": 871,
           "function": "_owned_locked_reservation",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11469,7 +11469,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 837,
+          "line": 871,
           "function": "_owned_locked_reservation",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11488,7 +11488,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 844,
+          "line": 878,
           "function": "_owned_locked_reservation",
           "scope": "conditional",
           "context": "shared_helper",
@@ -11502,7 +11502,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 844,
+          "line": 878,
           "function": "_owned_locked_reservation",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11521,7 +11521,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 844,
+          "line": 878,
           "function": "_owned_locked_reservation",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11540,7 +11540,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1238,
+          "line": 1272,
           "function": "nadree_reservation_detail",
           "scope": "conditional",
           "context": "shared_helper",
@@ -11554,7 +11554,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1238,
+          "line": 1272,
           "function": "nadree_reservation_detail",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11573,7 +11573,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1238,
+          "line": 1272,
           "function": "nadree_reservation_detail",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11918,7 +11918,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 782,
+          "line": 816,
           "function": "nadree_request",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11949,7 +11949,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1279,
+          "line": 1313,
           "function": "cancel_request",
           "scope": "HTTP",
           "context": "http_handler",
@@ -13035,7 +13035,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 321,
+          "line": 353,
           "function": "_quote_for_request",
           "scope": "conditional",
           "context": "shared_helper",
@@ -13316,7 +13316,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 123,
+          "line": 131,
           "function": "_spot",
           "scope": "conditional",
           "context": "shared_helper",
@@ -13395,7 +13395,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 128,
+          "line": 136,
           "function": "_spot",
           "scope": "conditional",
           "context": "shared_helper",
@@ -13409,7 +13409,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 137,
+          "line": 145,
           "function": "_spot",
           "scope": "conditional",
           "context": "shared_helper",
@@ -13751,7 +13751,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 726,
+          "line": 758,
           "function": "nadree_logout",
           "scope": "HTTP",
           "context": "http_handler",
@@ -13775,7 +13775,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 735,
+          "line": 767,
           "function": "nadree_logout",
           "scope": "HTTP",
           "context": "http_handler",
@@ -14679,6 +14679,20 @@
           ],
           "http_status": 409,
           "condition_assignments": {}
+        },
+        {
+          "file": "app/customer_rentals.py",
+          "line": 214,
+          "function": "_price_groups",
+          "scope": "conditional",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(409, 'VEHICLE_SPOT_INCONSISTENT')",
+          "notes": [
+            "Shared helper definition; applicability and propagation depend on its caller and current feature policy. No exhaustive endpoint call graph was computed."
+          ],
+          "http_status": 409,
+          "condition_assignments": {}
         }
       ]
     },
@@ -15035,7 +15049,11 @@
     },
     {
       "file": "app/availability.py",
-      "sha256": "6faf77c84956d3f237219f9ada898f8063b395c69ab61d605e49c8258f1b9f37"
+      "sha256": "448bb05b2572c5f72c19910afa3f4e822695bfb84d8e8435d96a7df2f11b3c03"
+    },
+    {
+      "file": "app/availability_read.py",
+      "sha256": "fab00b89a17db3b91b5470794ab02df0c6e100eee0e34b7483a01f85b81fafee"
     },
     {
       "file": "app/booking_lifecycle.py",
@@ -15071,7 +15089,7 @@
     },
     {
       "file": "app/customer_rentals.py",
-      "sha256": "fa1f2f07c86f58692f5e019b3007b9495bfb8ccbf5470fb3dca81920c5ab4009"
+      "sha256": "9670550968426b4ef193800c0624f99edf52554ec5b54990280921a745dacfc1"
     },
     {
       "file": "app/db.py",

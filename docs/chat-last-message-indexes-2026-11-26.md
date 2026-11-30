@@ -1,8 +1,8 @@
 # 관리자 채팅 lastMessageAt 인덱스 — 병합·검증·서버 배포
 
-> 서버 적용 완료: 2026-11-26 03:51:07 UTC 신규4개 모두READY, 운영전체15 READY·기존11/fieldOverrides 보존. 실제 사용자 토큰18조합/권한/50건 페이지와 Admin SDK 결과는 [최종 서버 보고](chat-last-message-indexes-server-verification-2026-11-26.md)를 따른다. 아래 MISSING/권한 부족 표기는 최초 로컬 작업 당시 이력이다.
+> 서버 적용 완료: 2026-11-26 03:51:07 UTC 신규4개 모두READY, 운영전체15 READY·기존11/fieldOverrides 보존. 실제 사용자 토큰18조합/권한/50건 페이지와 Admin SDK 결과는 [최종 서버 보고](chat-last-message-indexes-server-verification-2026-11-26.md)를 따른다. [서버 결과 포함 프론트 전달 문서](frontend-chat-last-message-indexes-handoff-2026-11-26.md)를 제공한다.
 
-**2026-11-26 정식 설정 병합·에뮬레이터 검증 완료, 운영 생성은 권한 부족으로 미적용이다.** 기존 서비스 계정으로 운영 인덱스 조회에는 성공했으나, 새 인덱스 생성은 **403 PERMISSION_DENIED**였다. 실제 생성 0개이며 요청 4개는 모두 MISSING이다. 실패 후 확인 시각은 **2026-11-26 02:55:26 UTC / 한국 11:55:26 / 발리 10:55:26**다.
+**2026-11-26 정식 설정 병합과 운영 적용·검증을 완료했다.** 적용 코드27a78a7·서버 보고fde3f54 기준으로 신규4개/전체15개 READY와 기존11개/fieldOverrides 보존을 확인했다. 최초 로컬 작업의 서비스 계정 생성403은 승인된 기존 배포 계정으로 적용해 해결했다. 03:51:07 UTC에 신규4개 READY를 최초 관측했고, 03:51:58~03:52:08 UTC 실제 사용자 토큰 양성 조회·03:53:54~03:53:57 UTC 접근 차단을 확인했다. 아래 배포 명령은 적용 절차 참고이며 이미 완료한 배포를 반복할 필요는 없다.
 
 대상은 Firebase 프로젝트 **bail-472405**, Firestore **(default)**, 컬렉션 그룹 **chatRoomAccess**, 범위 **COLLECTION**이다. [요청 원본](../../backend-chat-last-message-index-request.md)과 [제안 JSON](../../manager-chat-indexes.json)을 기준으로 작업했다.
 
@@ -12,10 +12,10 @@
 
 | 관리자 조회 조건 | 추가 인덱스 필드 | 운영 상태 |
 | --- | --- | --- |
-| 지점의 전체 대화 | shopId ASC → lastMessageAt DESC → __name__ DESC | MISSING |
-| 대화 유형 필터 | shopId ASC → kind ASC → lastMessageAt DESC → __name__ DESC | MISSING |
-| 상태 필터 | shopId ASC → status ASC → lastMessageAt DESC → __name__ DESC | MISSING |
-| 유형·상태 필터 | shopId ASC → kind ASC → status ASC → lastMessageAt DESC → __name__ DESC | MISSING |
+| 지점의 전체 대화 | shopId ASC → lastMessageAt DESC → __name__ DESC | READY |
+| 대화 유형 필터 | shopId ASC → kind ASC → lastMessageAt DESC → __name__ DESC | READY |
+| 상태 필터 | shopId ASC → status ASC → lastMessageAt DESC → __name__ DESC | READY |
+| 유형·상태 필터 | shopId ASC → kind ASC → status ASC → lastMessageAt DESC → __name__ DESC | READY |
 
 공식 JSON의 마지막 `lastMessageAt DESC` 뒤에는 Firestore가 기본 `__name__ DESC`를 추가하므로 제안 JSON처럼 생략했다. [기본 문서 이름 정렬 규칙](https://firebase.google.com/docs/firestore/query-data/index-overview#default_ordering_and_the_name_field)을 따른다.
 
@@ -57,15 +57,16 @@ const roomsQuery = query(collection(db, 'chatRoomAccess'), ...constraints);
 - 대표·일반관리자 각각 전체/Bookings/Inquiries × 전체/Open/Closed의 9개 조합, 총 18개 조합에서 50건 페이지 처리를 확인했다.
 - 조합마다 110개씩 총 440개 가상 방을 사용했다. 같은 시각 55개와 null 55개가 페이지 경계를 넘도록 구성해 문서 ID 순서·전체 결과·중복/누락 없음을 확인했다. 시각 필드 없는 기존 가상 문서가 정렬에서 제외되는 것도 확인했다.
 - 다른 지점의 9개 필터 조합과 지점 없는 전역 목록, 무인증·다른 사용자·이전 채팅 세션 접근을 거절하는지 확인했다. 기존 클라이언트 직접 쓰기 금지도 통과했다.
-- 운영 조회에서는 기존 11개 READY, 신규 4개 MISSING을 확인했다. 생성 요청 403 이후에도 기존 11개의 ID·정의가 보존됐으며 새 생성은 0개다.
+- 최초 로컬 단계의 운영 조회에서는 기존11개 READY·신규4개 MISSING/생성403이었다. 후속 서버 적용에서 신규4개를 생성해 모두 READY, 기존11개 ID/정의·fieldOverrides 보존을 확인했다.
+- 실제 사용자 토큰으로 대표/일반 각각9개 조합·양성 페이지38회 모두200, null 그룹50건 경계 중복/누락0, 타 지점18개/전역2개/무인증 조회403을 확인했다. 별도 Admin SDK9개 조합과 순서를 대조했으며 Rules 검증과 구분했다.
 
-에뮬레이터는 복합 인덱스 유무를 강제하지 않으므로 위 검사를 운영 인덱스 준비 완료로 해석하지 않는다. [에뮬레이터의 인덱스 한계](https://firebase.google.com/docs/emulator-suite/connect_firestore#indexes)를 따른다. 운영 인덱스 생성·READY 전환과 실제 앱 토큰을 사용한 필터 조회는 아직 미검증이다.
+에뮬레이터는 복합 인덱스 유무를 강제하지 않으므로 격리 검사를 운영 READY 증거로 사용하지 않는다. [에뮬레이터의 인덱스 한계](https://firebase.google.com/docs/emulator-suite/connect_firestore#indexes)를 따른다. 현재 운영 증거는 실제15개 READY 메타데이터와 정상 발급 Firebase 사용자 토큰 조회다. 실제 기기 App Check/푸시·문의 데이터가 있는 운영 페이지 경계·비null 같은 시각50건 경계는 [서버 보고의 미검증](chat-last-message-indexes-server-verification-2026-11-26.md)을 따른다.
 
-키·토큰·채팅 본문·회원번호는 결과에 기록하지 않았다. 운영 Firestore 문서·Rules·Functions·IAM은 변경하지 않았다. 조회/실패/최종 상태 근거는 작업 환경의 접근 제한된 `/private/tmp/nadree-chat-indexes-before-2026-11-26.json`, `/private/tmp/nadree-chat-indexes-applied-2026-11-26.json`에 보관했다. 운영 데이터 스냅샷이 아니라 인덱스 정의·생성 상태 메타데이터다.
+키·토큰·채팅 본문·회원번호는 결과에 기록하지 않았다. Rules·Functions·IAM과 운영 방/메시지/읽음은 변경하지 않았다. 후속 서버 시험의 정상 로그인/채팅 세션 발급으로 세션·멤버십·푸시 토큰 문서 갱신은 있었다. 최초 로컬 조회·실패 근거는 접근 제한된 `/private/tmp/nadree-chat-indexes-before-2026-11-26.json`, `/private/tmp/nadree-chat-indexes-applied-2026-11-26.json`에 보관했으며 운영 최종 근거는 [서버 보고](chat-last-message-indexes-server-verification-2026-11-26.md)의 build/test-runtime 경로를 따른다. 인덱스 정의·상태 메타데이터와 실제 인증/조회 요약이며 채팅 본문 스냅샷이 아니다.
 
-## 인증된 서버에서 적용
+## 인증된 서버 적용 절차 참고 — 대상 운영 적용 완료
 
-새 코드를 Git에 반영하고, 인덱스 생성 권한이 있는 승인된 Firebase 배포 계정으로 진행한다. 현재 로컬 CLI는 미로그인이고 기존 앱 서비스 계정은 생성 권한이 없으므로 같은 계정으로 반복 실행해도 해결되지 않는다. 기존 키를 교체하거나 새 키를 만들지 않는다.
+인덱스 생성 권한이 있는 승인된 기존 Firebase 배포 계정으로 아래 절차의 적용을 완료했다. 최초 로컬 CLI 미로그인·앱 서비스 계정 생성403과 별개로 서버의 기존 로그인 계정을 사용했으며 키 교체·새 키 발급·IAM 변경은 없었다. 아직 적용하지 않은 별도 환경에서 이 절차를 재사용할 때에도 실제 프로젝트·DB·기존 항목을 먼저 대조한다.
 
 ```bash
 cd /srv/nadree-api
@@ -86,7 +87,7 @@ npx firebase deploy --only firestore:indexes --project bail-472405 --non-interac
 npx firebase firestore:indexes --project bail-472405 --database '(default)' --pretty
 ```
 
-## 배포 후 공동 확인·회신
+## 공동 확인·회신 기준
 
 승인된 대표·일반관리자 테스트 계정의 실제 채팅 토큰으로 9개 필터 조합을 조회한다. 운영 문서 변경이나 시험 메시지 발송 없이 현재 허용된 데이터로 확인하고, 다른 지점과 전역 목록의 접근 거절도 확인한다. Admin SDK로 읽은 결과만으로 앱 Rules 검증을 통과했다고 기록하지 않는다. 같은 시각·null 데이터가 운영에 없으면 해당 경계는 에뮬레이터 근거로 남기고, 운영 데이터에 임의로 값을 채우지 않는다.
 

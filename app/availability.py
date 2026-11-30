@@ -73,22 +73,25 @@ def solve_intervals(jobs, fixed, *, timeout=2.0):
 
 
 def compute_assignment(request, session, spot, vehicles, contracts, *, candidate=None, checkout=None,
-                       maintenance=None, omit_reservation=None):
+                       maintenance=None, omit_reservation=None, search_inputs=None):
     at = now()
-    tiers = load_tiers(request, session, spot["spot_master_id"])
+    tiers = load_tiers(request, session, spot["spot_master_id"]) if search_inputs is None else search_inputs["tiers"]
     models = {x["rental"]["model_id"] for x in vehicles.values()}
     if len(models) != 1:
         raise Problem(409, "MODEL_ASSIGNMENT_INCONSISTENT")
     t = request.app.state.db.table("MSP_RESERVATION")
     # REQUESTED 예약도 승인 전까지는 선착순 용량을 점유한다. 그렇지 않으면
     # 같은 모델·기간의 동시 요청이 모두 통과한 뒤 승인 순서가 결과를 바꾼다.
-    reservations = rows(session, t, t.c.spot_master_id == spot["spot_master_id"],
-                        t.c.model_id.in_(models), t.c.reservation_status.in_(("REQUESTED", "APPROVED")))
+    reservations = (rows(session, t, t.c.spot_master_id == spot["spot_master_id"],
+                         t.c.model_id.in_(models), t.c.reservation_status.in_(("REQUESTED", "APPROVED")))
+                    if search_inputs is None else search_inputs["reservations"])
     reservations = [r for r in reservations if r["reservation_id"] != omit_reservation and reservation_end(request, r) > at]
     started_handovers = set()
     v2_ids = [r["reservation_id"] for r in reservations
               if (r.get("required_criteria_json") or {}).get("handoverFlowVersion") == 2]
-    if v2_ids:
+    if search_inputs is not None:
+        started_handovers = search_inputs["started_handovers"]
+    elif v2_ids:
         h = request.app.state.db.table("MSP_RENTAL_HANDOVER")
         started_handovers = set(session.scalars(select(h.c.reservation_id).where(
             h.c.reservation_id.in_(v2_ids), h.c.customer_started_at.is_not(None), h.c.handover_status != "CANCELED")))

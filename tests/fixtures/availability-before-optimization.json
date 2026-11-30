@@ -1,0 +1,2476 @@
+{
+  "prices": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": [
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 12,
+            "dailyTo": 30,
+            "dailyPriceFrom": 12,
+            "dailyPriceTo": 30,
+            "rentalFrom": 36,
+            "rentalTo": 90,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:12",
+                "totalPrice": 36,
+                "tierType": "BASIC",
+                "minCc": 100,
+                "maxCc": 150,
+                "dailyPriceFrom": 12,
+                "dailyPriceTo": 12
+              },
+              {
+                "priceType": "PREMIUM",
+                "priceOptionId": "PREMIUM:30",
+                "totalPrice": 90,
+                "tierType": null,
+                "minCc": null,
+                "maxCc": null,
+                "dailyPriceFrom": 30,
+                "dailyPriceTo": 30
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              36,
+              90
+            ],
+            "totalFrom": 36,
+            "totalTo": 90,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m350",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m350",
+            "brand": "Test",
+            "modelName": "m350",
+            "cc": 350,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 20,
+            "dailyTo": 20,
+            "dailyPriceFrom": 20,
+            "dailyPriceTo": 20,
+            "rentalFrom": 60,
+            "rentalTo": 60,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:20",
+                "totalPrice": 60,
+                "tierType": "BASE",
+                "minCc": 201,
+                "maxCc": 1000,
+                "dailyPriceFrom": 20,
+                "dailyPriceTo": 20
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              60
+            ],
+            "totalFrom": 60,
+            "totalTo": 60,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "child",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "child",
+            "spotMasterId": "child",
+            "spotCode": "CT1-ORG01-SP01",
+            "unitCode": "CT1-ORG01-SP01",
+            "spotName": "child",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 10,
+            "dailyTo": 10,
+            "dailyPriceFrom": 10,
+            "dailyPriceTo": 10,
+            "rentalFrom": 30,
+            "rentalTo": 30,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:10",
+                "totalPrice": 30,
+                "tierType": "BASE",
+                "minCc": 0,
+                "maxCc": 200,
+                "dailyPriceFrom": 10,
+                "dailyPriceTo": 10
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              30
+            ],
+            "totalFrom": 30,
+            "totalTo": 30,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        }
+      ]
+    }
+  },
+  "cc-range": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": [
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m350",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m350",
+            "brand": "Test",
+            "modelName": "m350",
+            "cc": 350,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 20,
+            "dailyTo": 20,
+            "dailyPriceFrom": 20,
+            "dailyPriceTo": 20,
+            "rentalFrom": 60,
+            "rentalTo": 60,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:20",
+                "totalPrice": 60,
+                "tierType": "BASE",
+                "minCc": 201,
+                "maxCc": 1000,
+                "dailyPriceFrom": 20,
+                "dailyPriceTo": 20
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              60
+            ],
+            "totalFrom": 60,
+            "totalTo": 60,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        }
+      ]
+    }
+  },
+  "delivery": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": [
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 12,
+            "dailyTo": 30,
+            "dailyPriceFrom": 12,
+            "dailyPriceTo": 30,
+            "rentalFrom": 36,
+            "rentalTo": 90,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:12",
+                "totalPrice": 43,
+                "tierType": "BASIC",
+                "minCc": 100,
+                "maxCc": 150,
+                "dailyPriceFrom": 12,
+                "dailyPriceTo": 12
+              },
+              {
+                "priceType": "PREMIUM",
+                "priceOptionId": "PREMIUM:30",
+                "totalPrice": 97,
+                "tierType": null,
+                "minCc": null,
+                "maxCc": null,
+                "dailyPriceFrom": 30,
+                "dailyPriceTo": 30
+              }
+            ],
+            "deliveryStart": 3,
+            "deliveryReturn": 4,
+            "deliveryTotal": 7,
+            "deliveryStartFee": 3,
+            "deliveryReturnFee": 4,
+            "deliveryTotalFee": 7,
+            "totalOptions": [
+              43,
+              97
+            ],
+            "totalFrom": 43,
+            "totalTo": 97,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m350",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m350",
+            "brand": "Test",
+            "modelName": "m350",
+            "cc": 350,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 20,
+            "dailyTo": 20,
+            "dailyPriceFrom": 20,
+            "dailyPriceTo": 20,
+            "rentalFrom": 60,
+            "rentalTo": 60,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:20",
+                "totalPrice": 67,
+                "tierType": "BASE",
+                "minCc": 201,
+                "maxCc": 1000,
+                "dailyPriceFrom": 20,
+                "dailyPriceTo": 20
+              }
+            ],
+            "deliveryStart": 3,
+            "deliveryReturn": 4,
+            "deliveryTotal": 7,
+            "deliveryStartFee": 3,
+            "deliveryReturnFee": 4,
+            "deliveryTotalFee": 7,
+            "totalOptions": [
+              67
+            ],
+            "totalFrom": 67,
+            "totalTo": 67,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        }
+      ]
+    }
+  },
+  "ambiguous-delivery": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": []
+    }
+  },
+  "missing-location": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": [
+        {
+          "canRequest": false,
+          "cannotRequestReason": "SHOP_LOCATION_REQUIRED",
+          "shopId": "root",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": null,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 12,
+            "dailyTo": 30,
+            "dailyPriceFrom": 12,
+            "dailyPriceTo": 30,
+            "rentalFrom": 36,
+            "rentalTo": 90,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:12",
+                "totalPrice": 36,
+                "tierType": "BASIC",
+                "minCc": 100,
+                "maxCc": 150,
+                "dailyPriceFrom": 12,
+                "dailyPriceTo": 12
+              },
+              {
+                "priceType": "PREMIUM",
+                "priceOptionId": "PREMIUM:30",
+                "totalPrice": 90,
+                "tierType": null,
+                "minCc": null,
+                "maxCc": null,
+                "dailyPriceFrom": 30,
+                "dailyPriceTo": 30
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              36,
+              90
+            ],
+            "totalFrom": 36,
+            "totalTo": 90,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": false,
+          "cannotRequestReason": "SHOP_LOCATION_REQUIRED",
+          "shopId": "root",
+          "modelId": "m350",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": null,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m350",
+            "brand": "Test",
+            "modelName": "m350",
+            "cc": 350,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 20,
+            "dailyTo": 20,
+            "dailyPriceFrom": 20,
+            "dailyPriceTo": 20,
+            "rentalFrom": 60,
+            "rentalTo": 60,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:20",
+                "totalPrice": 60,
+                "tierType": "BASE",
+                "minCc": 201,
+                "maxCc": 1000,
+                "dailyPriceFrom": 20,
+                "dailyPriceTo": 20
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              60
+            ],
+            "totalFrom": 60,
+            "totalTo": 60,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "child",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "child",
+            "spotMasterId": "child",
+            "spotCode": "CT1-ORG01-SP01",
+            "unitCode": "CT1-ORG01-SP01",
+            "spotName": "child",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 10,
+            "dailyTo": 10,
+            "dailyPriceFrom": 10,
+            "dailyPriceTo": 10,
+            "rentalFrom": 30,
+            "rentalTo": 30,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:10",
+                "totalPrice": 30,
+                "tierType": "BASE",
+                "minCc": 0,
+                "maxCc": 200,
+                "dailyPriceFrom": 10,
+                "dailyPriceTo": 10
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              30
+            ],
+            "totalFrom": 30,
+            "totalTo": 30,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        }
+      ]
+    }
+  },
+  "future-return": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": [
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 12,
+            "dailyTo": 30,
+            "dailyPriceFrom": 12,
+            "dailyPriceTo": 30,
+            "rentalFrom": 36,
+            "rentalTo": 90,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:12",
+                "totalPrice": 36,
+                "tierType": "BASIC",
+                "minCc": 100,
+                "maxCc": 150,
+                "dailyPriceFrom": 12,
+                "dailyPriceTo": 12
+              },
+              {
+                "priceType": "PREMIUM",
+                "priceOptionId": "PREMIUM:30",
+                "totalPrice": 90,
+                "tierType": null,
+                "minCc": null,
+                "maxCc": null,
+                "dailyPriceFrom": 30,
+                "dailyPriceTo": 30
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              36,
+              90
+            ],
+            "totalFrom": 36,
+            "totalTo": 90,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m350",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m350",
+            "brand": "Test",
+            "modelName": "m350",
+            "cc": 350,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 20,
+            "dailyTo": 20,
+            "dailyPriceFrom": 20,
+            "dailyPriceTo": 20,
+            "rentalFrom": 60,
+            "rentalTo": 60,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:20",
+                "totalPrice": 60,
+                "tierType": "BASE",
+                "minCc": 201,
+                "maxCc": 1000,
+                "dailyPriceFrom": 20,
+                "dailyPriceTo": 20
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              60
+            ],
+            "totalFrom": 60,
+            "totalTo": 60,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "child",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "child",
+            "spotMasterId": "child",
+            "spotCode": "CT1-ORG01-SP01",
+            "unitCode": "CT1-ORG01-SP01",
+            "spotName": "child",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 10,
+            "dailyTo": 10,
+            "dailyPriceFrom": 10,
+            "dailyPriceTo": 10,
+            "rentalFrom": 30,
+            "rentalTo": 30,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:10",
+                "totalPrice": 30,
+                "tierType": "BASE",
+                "minCc": 0,
+                "maxCc": 200,
+                "dailyPriceFrom": 10,
+                "dailyPriceTo": 10
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              30
+            ],
+            "totalFrom": 30,
+            "totalTo": 30,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        }
+      ]
+    }
+  },
+  "early-return": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": [
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 12,
+            "dailyTo": 30,
+            "dailyPriceFrom": 12,
+            "dailyPriceTo": 30,
+            "rentalFrom": 36,
+            "rentalTo": 90,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:12",
+                "totalPrice": 36,
+                "tierType": "BASIC",
+                "minCc": 100,
+                "maxCc": 150,
+                "dailyPriceFrom": 12,
+                "dailyPriceTo": 12
+              },
+              {
+                "priceType": "PREMIUM",
+                "priceOptionId": "PREMIUM:30",
+                "totalPrice": 90,
+                "tierType": null,
+                "minCc": null,
+                "maxCc": null,
+                "dailyPriceFrom": 30,
+                "dailyPriceTo": 30
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              36,
+              90
+            ],
+            "totalFrom": 36,
+            "totalTo": 90,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m350",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m350",
+            "brand": "Test",
+            "modelName": "m350",
+            "cc": 350,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 20,
+            "dailyTo": 20,
+            "dailyPriceFrom": 20,
+            "dailyPriceTo": 20,
+            "rentalFrom": 60,
+            "rentalTo": 60,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:20",
+                "totalPrice": 60,
+                "tierType": "BASE",
+                "minCc": 201,
+                "maxCc": 1000,
+                "dailyPriceFrom": 20,
+                "dailyPriceTo": 20
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              60
+            ],
+            "totalFrom": 60,
+            "totalTo": 60,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "child",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "child",
+            "spotMasterId": "child",
+            "spotCode": "CT1-ORG01-SP01",
+            "unitCode": "CT1-ORG01-SP01",
+            "spotName": "child",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 10,
+            "dailyTo": 10,
+            "dailyPriceFrom": 10,
+            "dailyPriceTo": 10,
+            "rentalFrom": 30,
+            "rentalTo": 30,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:10",
+                "totalPrice": 30,
+                "tierType": "BASE",
+                "minCc": 0,
+                "maxCc": 200,
+                "dailyPriceFrom": 10,
+                "dailyPriceTo": 10
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              30
+            ],
+            "totalFrom": 30,
+            "totalTo": 30,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        }
+      ]
+    }
+  },
+  "maintenance": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": [
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 12,
+            "dailyTo": 30,
+            "dailyPriceFrom": 12,
+            "dailyPriceTo": 30,
+            "rentalFrom": 36,
+            "rentalTo": 90,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:12",
+                "totalPrice": 36,
+                "tierType": "BASIC",
+                "minCc": 100,
+                "maxCc": 150,
+                "dailyPriceFrom": 12,
+                "dailyPriceTo": 12
+              },
+              {
+                "priceType": "PREMIUM",
+                "priceOptionId": "PREMIUM:30",
+                "totalPrice": 90,
+                "tierType": null,
+                "minCc": null,
+                "maxCc": null,
+                "dailyPriceFrom": 30,
+                "dailyPriceTo": 30
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              36,
+              90
+            ],
+            "totalFrom": 36,
+            "totalTo": 90,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m350",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m350",
+            "brand": "Test",
+            "modelName": "m350",
+            "cc": 350,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 20,
+            "dailyTo": 20,
+            "dailyPriceFrom": 20,
+            "dailyPriceTo": 20,
+            "rentalFrom": 60,
+            "rentalTo": 60,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:20",
+                "totalPrice": 60,
+                "tierType": "BASE",
+                "minCc": 201,
+                "maxCc": 1000,
+                "dailyPriceFrom": 20,
+                "dailyPriceTo": 20
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              60
+            ],
+            "totalFrom": 60,
+            "totalTo": 60,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "child",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "child",
+            "spotMasterId": "child",
+            "spotCode": "CT1-ORG01-SP01",
+            "unitCode": "CT1-ORG01-SP01",
+            "spotName": "child",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 10,
+            "dailyTo": 10,
+            "dailyPriceFrom": 10,
+            "dailyPriceTo": 10,
+            "rentalFrom": 30,
+            "rentalTo": 30,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:10",
+                "totalPrice": 30,
+                "tierType": "BASE",
+                "minCc": 0,
+                "maxCc": 200,
+                "dailyPriceFrom": 10,
+                "dailyPriceTo": 10
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              30
+            ],
+            "totalFrom": 30,
+            "totalTo": 30,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        }
+      ]
+    }
+  },
+  "untracked": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": [
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 12,
+            "dailyTo": 30,
+            "dailyPriceFrom": 12,
+            "dailyPriceTo": 30,
+            "rentalFrom": 36,
+            "rentalTo": 90,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:12",
+                "totalPrice": 36,
+                "tierType": "BASIC",
+                "minCc": 100,
+                "maxCc": 150,
+                "dailyPriceFrom": 12,
+                "dailyPriceTo": 12
+              },
+              {
+                "priceType": "PREMIUM",
+                "priceOptionId": "PREMIUM:30",
+                "totalPrice": 90,
+                "tierType": null,
+                "minCc": null,
+                "maxCc": null,
+                "dailyPriceFrom": 30,
+                "dailyPriceTo": 30
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              36,
+              90
+            ],
+            "totalFrom": 36,
+            "totalTo": 90,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m350",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m350",
+            "brand": "Test",
+            "modelName": "m350",
+            "cc": 350,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 20,
+            "dailyTo": 20,
+            "dailyPriceFrom": 20,
+            "dailyPriceTo": 20,
+            "rentalFrom": 60,
+            "rentalTo": 60,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:20",
+                "totalPrice": 60,
+                "tierType": "BASE",
+                "minCc": 201,
+                "maxCc": 1000,
+                "dailyPriceFrom": 20,
+                "dailyPriceTo": 20
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              60
+            ],
+            "totalFrom": 60,
+            "totalTo": 60,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "child",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "child",
+            "spotMasterId": "child",
+            "spotCode": "CT1-ORG01-SP01",
+            "unitCode": "CT1-ORG01-SP01",
+            "spotName": "child",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 10,
+            "dailyTo": 10,
+            "dailyPriceFrom": 10,
+            "dailyPriceTo": 10,
+            "rentalFrom": 30,
+            "rentalTo": 30,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:10",
+                "totalPrice": 30,
+                "tierType": "BASE",
+                "minCc": 0,
+                "maxCc": 200,
+                "dailyPriceFrom": 10,
+                "dailyPriceTo": 10
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              30
+            ],
+            "totalFrom": 30,
+            "totalTo": 30,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        }
+      ]
+    }
+  },
+  "overdue": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": [
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 30,
+            "dailyTo": 30,
+            "dailyPriceFrom": 30,
+            "dailyPriceTo": 30,
+            "rentalFrom": 90,
+            "rentalTo": 90,
+            "pricingTiers": [
+              {
+                "priceType": "PREMIUM",
+                "priceOptionId": "PREMIUM:30",
+                "totalPrice": 90,
+                "tierType": null,
+                "minCc": null,
+                "maxCc": null,
+                "dailyPriceFrom": 30,
+                "dailyPriceTo": 30
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              90
+            ],
+            "totalFrom": 90,
+            "totalTo": 90,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m350",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m350",
+            "brand": "Test",
+            "modelName": "m350",
+            "cc": 350,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 20,
+            "dailyTo": 20,
+            "dailyPriceFrom": 20,
+            "dailyPriceTo": 20,
+            "rentalFrom": 60,
+            "rentalTo": 60,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:20",
+                "totalPrice": 60,
+                "tierType": "BASE",
+                "minCc": 201,
+                "maxCc": 1000,
+                "dailyPriceFrom": 20,
+                "dailyPriceTo": 20
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              60
+            ],
+            "totalFrom": 60,
+            "totalTo": 60,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "child",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "child",
+            "spotMasterId": "child",
+            "spotCode": "CT1-ORG01-SP01",
+            "unitCode": "CT1-ORG01-SP01",
+            "spotName": "child",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 10,
+            "dailyTo": 10,
+            "dailyPriceFrom": 10,
+            "dailyPriceTo": 10,
+            "rentalFrom": 30,
+            "rentalTo": 30,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:10",
+                "totalPrice": 30,
+                "tierType": "BASE",
+                "minCc": 0,
+                "maxCc": 200,
+                "dailyPriceFrom": 10,
+                "dailyPriceTo": 10
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              30
+            ],
+            "totalFrom": 30,
+            "totalTo": 30,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        }
+      ]
+    }
+  },
+  "recovery": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": [
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 30,
+            "dailyTo": 30,
+            "dailyPriceFrom": 30,
+            "dailyPriceTo": 30,
+            "rentalFrom": 90,
+            "rentalTo": 90,
+            "pricingTiers": [
+              {
+                "priceType": "PREMIUM",
+                "priceOptionId": "PREMIUM:30",
+                "totalPrice": 90,
+                "tierType": null,
+                "minCc": null,
+                "maxCc": null,
+                "dailyPriceFrom": 30,
+                "dailyPriceTo": 30
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              90
+            ],
+            "totalFrom": 90,
+            "totalTo": 90,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m350",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m350",
+            "brand": "Test",
+            "modelName": "m350",
+            "cc": 350,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 20,
+            "dailyTo": 20,
+            "dailyPriceFrom": 20,
+            "dailyPriceTo": 20,
+            "rentalFrom": 60,
+            "rentalTo": 60,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:20",
+                "totalPrice": 60,
+                "tierType": "BASE",
+                "minCc": 201,
+                "maxCc": 1000,
+                "dailyPriceFrom": 20,
+                "dailyPriceTo": 20
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              60
+            ],
+            "totalFrom": 60,
+            "totalTo": 60,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "child",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "child",
+            "spotMasterId": "child",
+            "spotCode": "CT1-ORG01-SP01",
+            "unitCode": "CT1-ORG01-SP01",
+            "spotName": "child",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 10,
+            "dailyTo": 10,
+            "dailyPriceFrom": 10,
+            "dailyPriceTo": 10,
+            "rentalFrom": 30,
+            "rentalTo": 30,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:10",
+                "totalPrice": 30,
+                "tierType": "BASE",
+                "minCc": 0,
+                "maxCc": 200,
+                "dailyPriceFrom": 10,
+                "dailyPriceTo": 10
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              30
+            ],
+            "totalFrom": 30,
+            "totalTo": 30,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        }
+      ]
+    }
+  },
+  "requested": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": [
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 30,
+            "dailyTo": 30,
+            "dailyPriceFrom": 30,
+            "dailyPriceTo": 30,
+            "rentalFrom": 90,
+            "rentalTo": 90,
+            "pricingTiers": [
+              {
+                "priceType": "PREMIUM",
+                "priceOptionId": "PREMIUM:30",
+                "totalPrice": 90,
+                "tierType": null,
+                "minCc": null,
+                "maxCc": null,
+                "dailyPriceFrom": 30,
+                "dailyPriceTo": 30
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              90
+            ],
+            "totalFrom": 90,
+            "totalTo": 90,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m350",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m350",
+            "brand": "Test",
+            "modelName": "m350",
+            "cc": 350,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 20,
+            "dailyTo": 20,
+            "dailyPriceFrom": 20,
+            "dailyPriceTo": 20,
+            "rentalFrom": 60,
+            "rentalTo": 60,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:20",
+                "totalPrice": 60,
+                "tierType": "BASE",
+                "minCc": 201,
+                "maxCc": 1000,
+                "dailyPriceFrom": 20,
+                "dailyPriceTo": 20
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              60
+            ],
+            "totalFrom": 60,
+            "totalTo": 60,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "child",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "child",
+            "spotMasterId": "child",
+            "spotCode": "CT1-ORG01-SP01",
+            "unitCode": "CT1-ORG01-SP01",
+            "spotName": "child",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 10,
+            "dailyTo": 10,
+            "dailyPriceFrom": 10,
+            "dailyPriceTo": 10,
+            "rentalFrom": 30,
+            "rentalTo": 30,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:10",
+                "totalPrice": 30,
+                "tierType": "BASE",
+                "minCc": 0,
+                "maxCc": 200,
+                "dailyPriceFrom": 10,
+                "dailyPriceTo": 10
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              30
+            ],
+            "totalFrom": 30,
+            "totalTo": 30,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        }
+      ]
+    }
+  },
+  "started-handover": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": [
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 30,
+            "dailyTo": 30,
+            "dailyPriceFrom": 30,
+            "dailyPriceTo": 30,
+            "rentalFrom": 90,
+            "rentalTo": 90,
+            "pricingTiers": [
+              {
+                "priceType": "PREMIUM",
+                "priceOptionId": "PREMIUM:30",
+                "totalPrice": 90,
+                "tierType": null,
+                "minCc": null,
+                "maxCc": null,
+                "dailyPriceFrom": 30,
+                "dailyPriceTo": 30
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              90
+            ],
+            "totalFrom": 90,
+            "totalTo": 90,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "root",
+          "modelId": "m350",
+          "spot": {
+            "shopId": "root",
+            "spotMasterId": "root",
+            "spotCode": "CT1-ORG01",
+            "unitCode": "CT1-ORG01",
+            "spotName": "root",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m350",
+            "brand": "Test",
+            "modelName": "m350",
+            "cc": 350,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 20,
+            "dailyTo": 20,
+            "dailyPriceFrom": 20,
+            "dailyPriceTo": 20,
+            "rentalFrom": 60,
+            "rentalTo": 60,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:20",
+                "totalPrice": 60,
+                "tierType": "BASE",
+                "minCc": 201,
+                "maxCc": 1000,
+                "dailyPriceFrom": 20,
+                "dailyPriceTo": 20
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              60
+            ],
+            "totalFrom": 60,
+            "totalTo": 60,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        },
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "child",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "child",
+            "spotMasterId": "child",
+            "spotCode": "CT1-ORG01-SP01",
+            "unitCode": "CT1-ORG01-SP01",
+            "spotName": "child",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 10,
+            "dailyTo": 10,
+            "dailyPriceFrom": 10,
+            "dailyPriceTo": 10,
+            "rentalFrom": 30,
+            "rentalTo": 30,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:10",
+                "totalPrice": 30,
+                "tierType": "BASE",
+                "minCc": 0,
+                "maxCc": 200,
+                "dailyPriceFrom": 10,
+                "dailyPriceTo": 10
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              30
+            ],
+            "totalFrom": 30,
+            "totalTo": 30,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        }
+      ]
+    }
+  },
+  "duplicate-owner": {
+    "status": 409,
+    "body": {
+      "status": "fail",
+      "errorCode": "VEHICLE_SPOT_INCONSISTENT"
+    }
+  },
+  "inconsistent-state": {
+    "status": 409,
+    "body": {
+      "status": "fail",
+      "errorCode": "RENTAL_STATE_INCONSISTENT"
+    }
+  },
+  "closing-shop": {
+    "status": 200,
+    "body": {
+      "status": "success",
+      "newReservationPaymentMethod": "PAYPAL",
+      "onlinePaymentEnabled": true,
+      "items": [
+        {
+          "canRequest": true,
+          "cannotRequestReason": null,
+          "shopId": "child",
+          "modelId": "m125",
+          "spot": {
+            "shopId": "child",
+            "spotMasterId": "child",
+            "spotCode": "CT1-ORG01-SP01",
+            "unitCode": "CT1-ORG01-SP01",
+            "spotName": "child",
+            "phone": null,
+            "location": {
+              "address": "Test shop address",
+              "zipCode": null,
+              "latitude": -8.65,
+              "longitude": 115.2
+            }
+          },
+          "model": {
+            "modelId": "m125",
+            "brand": "Test",
+            "modelName": "m125",
+            "cc": 125,
+            "vehicleType": "SCOOTER",
+            "modelImageKey": null,
+            "modelImageUrl": null
+          },
+          "price": {
+            "currency": "USD",
+            "rentalDays": 3,
+            "dailyFrom": 10,
+            "dailyTo": 10,
+            "dailyPriceFrom": 10,
+            "dailyPriceTo": 10,
+            "rentalFrom": 30,
+            "rentalTo": 30,
+            "pricingTiers": [
+              {
+                "priceType": "BASIC",
+                "priceOptionId": "BASIC:10",
+                "totalPrice": 30,
+                "tierType": "BASE",
+                "minCc": 0,
+                "maxCc": 200,
+                "dailyPriceFrom": 10,
+                "dailyPriceTo": 10
+              }
+            ],
+            "deliveryStart": 0,
+            "deliveryReturn": 0,
+            "deliveryTotal": 0,
+            "deliveryStartFee": 0,
+            "deliveryReturnFee": 0,
+            "deliveryTotalFee": 0,
+            "totalOptions": [
+              30
+            ],
+            "totalFrom": 30,
+            "totalTo": 30,
+            "requestedTotal": null,
+            "calculatedTotalFrom": null,
+            "calculatedTotalTo": null,
+            "finalTotal": null
+          }
+        }
+      ]
+    }
+  }
+}
