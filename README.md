@@ -1,6 +1,6 @@
 # Nadree API 구현 안내
 
-2026-11-30 **예약 가능 차량 조회 최적화 — 로컬 구현, 서버 적용 전**: 지점 보유 모델부터 조회하고 차량·상태·요금·예약·계약·인계 잠금·배송 설정을 요청 안에서 일괄 조회·재사용한다. 기존 요청/응답 계약과 최종 예약·승인 검증은 유지한다. 같은 격리 데이터의 SELECT는 **63→10회**, 변경 전 응답과 16개 상황이 동일하다. 전체 회귀 **1,018 passed / 23 skipped**, 실패 0. [측정·배포·프론트 확인 항목](#availability-performance).
+2026-11-30 **예약 가능 차량 조회 최적화 서버 적용 완료**: `81b55d7` 적용·API 재시작, 지정 관련 격리 검사 **56 passed**, 실패·건너뜀 0. 125cc·2일·배송 없음 실제 조회는 로컬 **6.26→0.15초**, 공개 **6.28→0.27초**, 적용 후 요청당 SQL **10회**이며 가격·가용 여부와 응답 순서가 일치했다(S3 서명 쿼리만 정규화). 전후 예약·인계 데이터가 일부 달라 고정 데이터 부하 실험과 구분한다. DB/env/Firebase 변경 없음. [서버 적용 결과·측정 한계](docs/availability-server-verification-2026-11-30.md), [구현·프론트 확인 항목](#availability-performance).
 
 2026-11-26 **관리자 lastMessageAt 인덱스 운영 적용 완료**: `27a78a7`, bail-472405/(default)/chatRoomAccess 신규4개 **READY**, 기존11개와 fieldOverrides 보존·전체15 READY. 정식15개 설정으로 인덱스만 배포했고 실제 Firebase 사용자 토큰의 대표/일반9조합씩·50+6/null 커서·타 지점403을 확인했다. 별도 Admin SDK9조합과 격리TAP24도 통과. API 재시작/DB마이그레이션/Functions·Rules·env·과거 데이터 보완·시험 메시지 없음. [서버 결과 포함 프론트 전달](docs/frontend-chat-last-message-indexes-handoff-2026-11-26.md), [실제 적용·인덱스 ID·조회 결과·미검증](docs/chat-last-message-indexes-server-verification-2026-11-26.md). 아래 권한 대기·미적용 표시는 최초 로컬 작업 당시 이력이다.
 
@@ -180,6 +180,8 @@ DB 컬럼 4개 추가 및 결제 복구 타이머 적용이 필요하다. 상세
 <a id="availability-performance"></a>
 
 ## 예약 가능 차량 조회 최적화 (2026-11-30)
+
+서버 적용과 관련 검사·실제 조회 결과는 [2026-11-30 서버 검증 기록](docs/availability-server-verification-2026-11-30.md)에 정리했다. 아래 전체 회귀 수치는 코드 작성 당시 로컬 실행 이력이며 이번 서버에서는 지정한 관련 검사 56개를 실행했다.
 
 대상은 POST `/api/v1/nadree/rental/availability`다. 기존 cc 범위·날짜·배송 입력, 성공/오류 응답·HTTP 상태·가격 옵션·이미지 정보·가용 여부 판단을 유지한다. OpenAPI 전체 비교에서 **105경로/111메서드가 변경 없이 동일**하다. 프론트의 요청 생성과 응답 파서는 그대로 사용할 수 있다. DB 마이그레이션·새 env·라이브러리·Firebase 배포는 필요하지 않다.
 
