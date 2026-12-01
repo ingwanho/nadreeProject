@@ -157,7 +157,10 @@ def compute_assignment(request, session, spot, vehicles, contracts, *, candidate
         elif r["vehicle_assignment_status"] not in MOVABLE + ("SOFT_HOLD",):
             raise Problem(409, "RESERVATION_ASSIGNMENT_INVALID")
         jobs.append((r["reservation_id"], tick(r["start_datetime"]), tick(reservation_end(request, r)), eligible, r["assigned_vehicle_id"]))
-    assignments = solve_intervals(jobs, fixed, timeout=request.app.state.settings.availability_timeout_seconds)
+    timeout = request.app.state.settings.availability_timeout_seconds
+    if search_inputs is not None:
+        timeout = min(timeout, search_inputs.get("timeout", timeout))
+    assignments = solve_intervals(jobs, fixed, timeout=timeout)
     return assignments, {r["reservation_id"]: r for r in reservations}
 
 

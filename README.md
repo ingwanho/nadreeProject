@@ -1,5 +1,7 @@
 # Nadree API 구현 안내
 
+2026-12-01 **웹 출시 요청 보완 — 로컬 구현, 서버 적용 전**: 공개 availability의 Redis IP 요청률·IP/전체 동시성 제한과 `429 Retry-After`, 조회 전용 MySQL 실행 제한·처리 예산을 추가했다. 일반 예약 당일/과거 시작은 검색도 `canRequest=false / RESERVATION_START_PASSED`로 표시하며 현장 당일렌트와 기존 예약 거절/원자성은 유지한다. 이미지 Key/URL 설명을 실제 동작에 맞췄고 서명 URL을 노출하지 않는 S3 GET 진단 명령을 추가했다. 전체 격리 **1,051 passed / 23 skipped**, 실패 0. **운영 이미지 403 해결은 아직 확인되지 않았다.** [계약·설정·서버 검증](#web-release-2026-12-01).
+
 2026-11-30 **예약 가능 차량 조회 최적화 서버 적용 완료**: `81b55d7` 적용·API 재시작, 지정 관련 격리 검사 **56 passed**, 실패·건너뜀 0. 125cc·2일·배송 없음 실제 조회는 로컬 **6.26→0.15초**, 공개 **6.28→0.27초**, 적용 후 요청당 SQL **10회**이며 가격·가용 여부와 응답 순서가 일치했다(S3 서명 쿼리만 정규화). 전후 예약·인계 데이터가 일부 달라 고정 데이터 부하 실험과 구분한다. DB/env/Firebase 변경 없음. [서버 적용 결과·측정 한계](docs/availability-server-verification-2026-11-30.md), [구현·프론트 확인 항목](#availability-performance).
 
 2026-11-26 **관리자 lastMessageAt 인덱스 운영 적용 완료**: `27a78a7`, bail-472405/(default)/chatRoomAccess 신규4개 **READY**, 기존11개와 fieldOverrides 보존·전체15 READY. 정식15개 설정으로 인덱스만 배포했고 실제 Firebase 사용자 토큰의 대표/일반9조합씩·50+6/null 커서·타 지점403을 확인했다. 별도 Admin SDK9조합과 격리TAP24도 통과. API 재시작/DB마이그레이션/Functions·Rules·env·과거 데이터 보완·시험 메시지 없음. [서버 결과 포함 프론트 전달](docs/frontend-chat-last-message-indexes-handoff-2026-11-26.md), [실제 적용·인덱스 ID·조회 결과·미검증](docs/chat-last-message-indexes-server-verification-2026-11-26.md). 아래 권한 대기·미적용 표시는 최초 로컬 작업 당시 이력이다.
@@ -205,6 +207,47 @@ sudo journalctl -u nadree-api.service --since '10 minutes ago' --no-pager | rg '
 서버 테스트는 기존 실행 계정/테스트 환경에서 실행하고, SQL 반영이나 실제 예약 생성 없이 조회 요청의 결과·로그부터 비교한다. 운영 MySQL 실행 계획·실제 데이터 응답시간·동시 부하는 별도 검증 항목이다. 문제가 생기면 배포 전 커밋으로 코드를 복구하고 서비스를 재시작한다. 이 변경에 따른 DB 복구는 없다.
 
 프론트 담당 확인 항목: 같은 조건의 진행 중 요청은 합쳐 처리하고, 화면 진입·필터 변경의 중복 호출을 확인한다. 조건 변경 시 이전 응답이 최신 화면을 덮어쓰지 않게 하고, 성공·HTTP 오류·네트워크 실패·시간 초과·취소 모두에서 해당 요청의 로딩을 종료한다. 과거 요청의 종료가 새 요청의 로딩을 끄지 않도록 현재 요청을 구분한다. 빈 목록은 정상 완료로 처리하고 오류 시 즉시 무한 재시도하지 않는다. 앱 소스가 이 저장소에 없어 해당 변경과 실기기 검증은 프론트에서 진행한다.
+
+<a id="web-release-2026-12-01"></a>
+
+## 2026-12-01 웹 출시 요청 보완
+
+[프론트 요청 원본](../BACKEND_INTEGRATED_HANDOFF-2026-12-01.md)을 기준으로 기존 API의 자원 보호와 신청 가능 여부를 보완했다. 이번 웹은 `deliveryRequested=false`로 매장 픽업/반납만 사용한다. 기존 앱 배송 기능과 `minCc/maxCc` 양 끝 포함·null 상한 없음 계약은 유지한다. 배송 목록 API 추가와 DB 변경은 없다.
+
+- 일반 예약: 발리 현지 오늘/과거 시작일은 조회 항목을 `canRequest=false`, `cannotRequestReason=RESERVATION_START_PASSED`로 반환한다. 그 외 날짜에서 지점 위치가 없으면 `SHOP_LOCATION_REQUIRED`다. 기존 일반 예약 신청은 같은 날짜에 HTTP 409로 거절하며 예약/인계/렌트/결제 행을 만들지 않는다. 현장 당일렌트는 전용 API로 계속 처리한다. 조회 결과는 예약 확정이 아니며 요청 시 최신 재고·가격·잠금을 다시 검사한다.
+- 공개 조회 보호: DB 연결을 얻기 전에 기존 Redis에서 요청률과 IP/전체 동시성을 원자적으로 검사한다. 한 Redis를 공유하는 API 프로세스들에 공통 적용되며, 초과는 기존 오류 JSON `{"status":"fail","errorCode":"RATE_LIMITED"}`와 HTTP 429·`Retry-After` 초를 반환한다. 요청률 초과는 남은 분당 제한 창의 초, 동시성 초과는 1초를 안내한다. Redis 미설정/장애는 기존 `RATE_LIMIT_NOT_CONFIGURED`/`RATE_LIMIT_UNAVAILABLE` 503으로 거절한다. `availability_admission` 로그에 거절 종류를 기록하며 IP·인증값은 기록하지 않는다.
+- DB/처리 보호: 이 조회 연결의 읽기 SELECT에만 MySQL `MAX_EXECUTION_TIME` 힌트를 붙인다. 별도 세션/서버 설정을 바꾸지 않으며 다음 요청에는 남지 않는다. MySQL 실행 시간 초과와 조회 처리 예산 초과는 기존 `AVAILABILITY_CHECK_TIMEOUT` 503으로 반환한다. 처리 예산은 SQL·배정 단계 경계와 완료 시 확인하고 남은 예산을 배정 계산에 전달한다. 네트워크 장애나 결과 전송까지 강제 종료하는 HTTP 전체 시간 제한은 아니다. 동시성 임대는 정상 종료 시 해제하고 비정상 종료 시 60초 후 정리한다.
+
+초기 제한값은 실제 정상·공유 IP 부하를 측정한 확정 정책이 아니다. 서버 관측 후 아래 기존 Settings/env 입력으로 조정한다. 새 값을 입력하지 않아도 기본값이 적용되며 기존 Redis 연결 설정을 사용한다.
+
+| env | 기본값 | 의미 |
+| --- | ---: | --- |
+| NADREE_AVAILABILITY_REQUESTS_PER_MINUTE | 120 | 같은 IP의 분당 검색 시도 |
+| NADREE_AVAILABILITY_PER_IP_CONCURRENCY | 4 | 같은 IP의 진행 중 검색 |
+| NADREE_AVAILABILITY_TOTAL_CONCURRENCY | 8 | Redis를 공유하는 전체 API 프로세스의 진행 중 검색 |
+| NADREE_AVAILABILITY_QUERY_TIMEOUT_MS | 2000 | 읽기 SELECT 실행 제한(ms) |
+| NADREE_AVAILABILITY_REQUEST_TIMEOUT_SECONDS | 15 | 조회 처리 예산(초) |
+
+앞단 프록시가 있다면 기존 Nginx/로드밸런서/Uvicorn의 신뢰 프록시 설정이 실제 고객 IP를 ASGI client에 전달하는지 확인해야 한다. 앱은 임의 `X-Forwarded-For` 헤더를 직접 신뢰하지 않는다. 서버 앞단의 기존 제한과 Redis 전용 계정의 EVAL/TIME/INCR/TTL/EXPIRE/ZADD/ZCARD/ZREM/ZREMRANGEBYSCORE 권한도 함께 확인한다. 일반 예약/결제 등 다른 경로에는 이 조회 제한을 적용하지 않는다.
+
+이미지 응답은 `modelImageKey=저장 값`, `modelImageUrl=표시 HTTPS URL`을 유지한다. 키 없음·잘못된 키·S3 설정/서명 실패 시 URL은 null이다. S3 URL의 기본 유효기간은 900초이며 IAM 임시 자격증명이 먼저 만료하면 더 일찍 만료될 수 있다. 같은 API를 다시 조회해 새 URL을 받고 URL을 디코딩·재조합하지 않는다. URL 발급만으로 객체 존재/GetObject 권한까지 검증하지 않으며 일반 조회 중 S3 원격 확인 요청을 추가하지 않았다.
+
+실제 이미지 403은 서버 역할·객체 키·리전·버킷/KMS 정책·임시 자격증명·서버 시각을 확인해야 한다. 아래 명령은 이미지 키가 있는 활성 모델 최대 2개를 SELECT하고 API와 같은 S3 서명 방식으로 즉시 GET한다. 객체 지문·모델 ID·HTTP 상태·S3 오류 코드·Content-Type만 출력하며 서명 URL/인증정보/오류 원문은 출력하지 않는다. DB/객체/IAM 변경은 없고 임의 외부 HTTPS 저장 값은 서버에서 조회하지 않는다.
+
+```bash
+sudo -u ec2-user -H bash -lc '
+cd /srv/nadree-api
+.venv/bin/python -m app.image_check --limit 2
+'
+```
+
+대상 모델이 없으면 통과로 처리하지 않는다. 특정 모델은 `--model-id 모델ID`를 추가한다. `AccessDenied`는 역할·버킷·KMS 정책 및 정확한 객체 키를, `ExpiredToken`은 임시 자격증명을, `SignatureDoesNotMatch`/`RequestTimeTooSkewed`는 리전·원문 URL·서버 시각을 확인한다. 403은 누락 객체가 접근 거부처럼 보이는 경우도 있어 권한 문제로만 단정하지 않는다. SDK 서명 방식 자체의 결함은 현재 확인되지 않았으며, 서버 즉시 GET 성공과 실제 브라우저/WebView 표시 성공을 각각 기록해야 한다. 이번 로컬 진단 테스트는 합성 응답 분류만 검증했으며 운영 S3 접근 성공의 근거가 아니다.
+
+서버 적용은 코드 갱신·API 재시작 후 기존 조회 조건으로 응답/SQL 10회 유지·429/Retry-After·동시 제한·정상 공유 IP 요청·발리 자정 경계·현재 MySQL 실행 제한을 확인한다. 기존 이미지 2개의 실제 GET과 외부 브라우저/WebView 검증은 미완료다. 기존 서명 URL이나 인증정보를 결과 문서에 넣지 않는다. 인덱스는 기존 예약/차량 소속 조회용 인덱스의 실행 계획을 확인하고, 별도 인덱스 생성이나 요청 간 재고 캐시는 이번 변경에 추가하지 않았다.
+
+최종 로컬 전체 회귀는 **1,051 passed / 23 skipped / 14 warnings**, 실패 0이다. 경고는 기존 TestClient 의존성과 Google 인증 모의 세션 정리에서 발생했다. 전후 16개 응답·대표 SQL 10회 유지와 기존 가격/예약 검사, 발리 자정·당일 거절 후 예약/인계/렌트/결제 행 0개, 429/Retry-After와 거절 시 DB 접근 0회, Redis 공유 동시성·만료 임대·실패 시 해제, 조회 처리 예산과 SQL 힌트 적용/해제를 검증했다. SQL 힌트 검사는 SQLite가 허용하는 주석의 생성/범위 확인이며 실제 MySQL의 강제 취소·잠금 대기는 서버에서 검증한다. 이미지 진단은 합성 HTTP 200/403/404/만료·네트워크 실패·비이미지 분류와 명령 실행 시 SDK/HTTP 로그의 비밀값 비노출을 확인했다. 실제 S3/IAM·브라우저 접근을 검증한 결과가 아니다. OpenAPI **105경로/111메서드/131스키마**, 엑셀 통합/개별 시트와 예시 스키마 일치 및 오류 소스/해시를 확인했다. 기존 REST 오류 정의316종은 유지하며 CLI 진단 태그는 별도 범위다.
+
+프론트는 기존 요청/응답 필드를 유지하고 `canRequest/cannotRequestReason`을 표시한다. 429에서는 Retry-After 이후 사용자의 재시도나 지연 재시도를 제공하며 성공·오류·취소 모두에서 현재 요청의 로딩을 끝낸다. 접수 여부가 불명확한 기존 예약은 자동 재전송하지 않는다. API 자동화 검사에만 test extra의 fakeredis/Lua가 필요하고 런타임 추가 라이브러리는 없다.
 
 ## 실행
 

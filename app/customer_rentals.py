@@ -12,7 +12,8 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.availability import compute_assignment, reservation_history
-from app.availability_read import load_search, search_metrics
+from app.availability_guard import search_guard
+from app.availability_read import load_search, search_metrics, remaining_seconds
 from app.db import payment_transaction, require_columns, transaction
 from app.errors import Problem
 from app.spot_hierarchy import unit_name
@@ -32,7 +33,7 @@ from app.rental_profile import CONSENT_FIELDS, NUMBER_FIELDS, personal_view, syn
 from app.rental_common import contracts_for, day_end, fleet, iso, local_date, location_snapshot, lock_key, midnight
 from app.rental_inputs import (NadriAvailability, NadriLogin, NadriPaymentCapture,
                                NadriPaymentOrder, NadriProfile, NadriRentalRequest, ReservationCancel)
-from app.responses import (CustomerAccountDeletion, CustomerAvailability, CustomerCancellation, CustomerLogin,
+from app.responses import (CustomerAccountDeletion, CustomerAvailability, CustomerCancellation, CustomerLogin, Error,
                            CustomerPage, CustomerPayment, CustomerProfileResult,
                            CustomerRequest, CustomerReservationDetail, Status, Tokens)
 from app.security import fingerprint, now, sign_user_access, user_principal
@@ -242,6 +243,8 @@ def _price_groups(request, session, spot, model_id, start, end, *, check_availab
                      "required_criteria_json": {"priceType": kind, "dailyPrice": price}}
         started = perf_counter()
         try:
+            if metrics is not None:
+                prepared["assignment"]["timeout"] = remaining_seconds(metrics)
             inputs = {"search_inputs": prepared["assignment"]} if prepared is not None else {}
             compute_assignment(request, session, spot, vehicles, contracts, candidate=candidate, **inputs)
         except Problem as error:
@@ -299,6 +302,7 @@ def _price_view(request, groups, start_date, return_date, delivery, requested_to
 
 def _availability_for(request, session, body, *, selected_spot=None, selected_model=None, check_availability=True, metrics=None):
     start, end = _local_period(request, body.startDate, body.returnDate)
+    start_passed = start <= now()
     spots = [_spot(request, session, selected_spot)] if selected_spot else _active_spots(request, session)
     models = [_model(request, session, selected_model)] if selected_model else None
     search = None
@@ -333,9 +337,11 @@ def _availability_for(request, session, body, *, selected_spot=None, selected_mo
             price = _price_view(request, groups, body.startDate, body.returnDate, delivery,
                                 getattr(body, "totalPrice", None), model=model,
                                 configured=prepared["assignment"]["tiers"] if prepared is not None else None)
+            reason = "RESERVATION_START_PASSED" if start_passed else (
+                None if location_snapshot(spot) is not None else "SHOP_LOCATION_REQUIRED")
             items.append({"spot": _spot_view(spot), "model": _model_view(request, model), "price": price,
-                          "canRequest": location_snapshot(spot) is not None,
-                          "cannotRequestReason": None if location_snapshot(spot) is not None else "SHOP_LOCATION_REQUIRED",
+                          "canRequest": reason is None,
+                          "cannotRequestReason": reason,
                           "delivery": {**delivery, "pickupLocation": getattr(body, "pickupLocation", None),
                                        "returnLocation": getattr(body, "returnLocation", None)}})
     return items
@@ -781,10 +787,14 @@ def nadree_logout(request: Request, session: Session = DB,
 
 
 @router.post("/availability", response_model=CustomerAvailability,
+             dependencies=[Depends(search_guard, scope="function")],
              summary="List shops, vehicle models, USD prices, and delivery fees",
-             description="For testing, use 00000000-0000-4000-8000-000000000101 as spotMasterId/shopId. Web scenarios use NRTEST-WEB-MODEL-125 for BASIC/PREMIUM pricing and NRTEST-WEB-MODEL-ND for a model without delivery support.")
+             description="Public read-only search protected before DB access by Redis IP rate and IP/global concurrency limits. 429 RATE_LIMITED includes Retry-After seconds; do not immediately retry in a loop. 503 may indicate unavailable admission protection or AVAILABILITY_CHECK_TIMEOUT, not an empty inventory. Today/past starts in Bali return canRequest=false with RESERVATION_START_PASSED; normal reservation creation rejects them without creating a reservation. Dedicated onsite rental remains available. The current web release uses deliveryRequested=false (store pickup/return). Model URLs must be used unchanged; private S3 URLs expire (default 15 minutes), and requerying refreshes them. For testing, use 00000000-0000-4000-8000-000000000101 as shopId and NRTEST-WEB-MODEL-125 for BASIC/PREMIUM pricing.",
+             responses={429: {"model": Error,
+                 "description": "RATE_LIMITED: IP request rate or IP/global simultaneous search limit reached.",
+                 "headers": {"Retry-After": {"description": "Seconds to wait before a later retry.", "schema": {"type": "integer", "minimum": 1}}}}})
 def nadree_availability(body: NadriAvailability, request: Request, session: Session = DB):
-    with search_metrics(session) as metrics:
+    with search_metrics(session, request.app.state.settings) as metrics:
         items = _availability_for(request, session, body, metrics=metrics)
         metrics["items"] = len(items)
     settings = request.app.state.settings

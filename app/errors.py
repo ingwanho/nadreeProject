@@ -5,11 +5,12 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 
 class Problem(Exception):
-    def __init__(self, status: int, code: str, *, payment_id=None, request_outcome=None):
+    def __init__(self, status: int, code: str, *, payment_id=None, request_outcome=None, retry_after=None):
         self.status = status
         self.code = code
         self.payment_id = payment_id
         self.request_outcome = request_outcome
+        self.retry_after = retry_after
 
 
 def install_handlers(app: FastAPI):
@@ -25,7 +26,9 @@ def install_handlers(app: FastAPI):
         if error.payment_id is not None:
             return JSONResponse({"status": "fail", "errorCode": error.code, "paymentId": error.payment_id},
                                 status_code=error.status, headers={"Cache-Control": "no-store"})
-        retry_after = 60 if error.status == 429 and request.url.path.startswith("/nadreego/admin/account-deletion") else None
+        retry_after = error.retry_after
+        if retry_after is None and error.status == 429 and request.url.path.startswith("/nadreego/admin/account-deletion"):
+            retry_after = 60
         return response(error.status, error.code, retry_after=retry_after)
 
     @app.exception_handler(RequestValidationError)

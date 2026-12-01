@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     handover_encrypt_key: SecretStr = SecretStr("")
     qr_hash_key: SecretStr = SecretStr("")
     availability_timeout_seconds: float = Field(default=2.0, gt=0, le=10)
+    availability_requests_per_minute: int = Field(default=120, ge=1, le=10000)
+    availability_per_ip_concurrency: int = Field(default=4, ge=1, le=100)
+    availability_total_concurrency: int = Field(default=8, ge=1, le=100)
+    availability_query_timeout_ms: int = Field(default=2000, ge=100, le=10000)
+    availability_request_timeout_seconds: float = Field(default=15, ge=1, le=30)
     firestore_project: str = ""
     # Vehicle-location credentials are separate from the FCM project below.
     location_firebase_credential_type: str = "service_account"

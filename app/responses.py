@@ -271,9 +271,9 @@ class CustomerModel(BaseModel):
     cc: int | None = None
     vehicleType: str | None = None
     modelImageKey: str | None = Field(default=None,
-        description="Selected image key in normal mode. TEMPORARY TEST: image_response_test_swap=true returns the display URL here instead. Vehicle-bound responses prefer the vehicle photo; model-level responses use the model photo.")
+        description="Stored selected image key. Vehicle-bound responses prefer the vehicle photo; model-level responses use the model photo. The deprecated image_response_test_swap setting has no effect.")
     modelImageUrl: str | None = Field(default=None,
-        description="Display URL in normal mode; TEMPORARY TEST image_response_test_swap=true returns the selected stored key here instead. Private S3 display URLs expire (default 15 minutes); refresh the API response. URL signing failure leaves the display URL null.")
+        description="Display HTTPS URL or null when no usable key/configuration/credentials are available. Private S3 URLs expire after the configured lifetime (default 15 minutes, possibly earlier when credentials expire); refresh this API response for a new URL. Signing does not verify object existence or GetObject permission. Preserve the URL exactly.")
 
 
 class CustomerPricingTier(BaseModel):
@@ -406,8 +406,8 @@ class PassportUploadResult(Status):
 
 
 class CustomerAvailabilityItem(BaseModel):
-    canRequest: bool
-    cannotRequestReason: str | None
+    canRequest: bool = Field(description="Whether this listing may be submitted as a normal advance reservation. Capacity and price are rechecked atomically when requesting.")
+    cannotRequestReason: str | None = Field(description="RESERVATION_START_PASSED for today/past starts in Bali, otherwise SHOP_LOCATION_REQUIRED when shop location is incomplete, otherwise null. Same-day onsite rental uses its dedicated endpoints.")
     # 앱의 shopId는 렌탈 지점의 영구 식별자인 spotMasterId와 같은 값이다.
     shopId: str
     modelId: str

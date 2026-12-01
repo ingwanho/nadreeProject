@@ -2,6 +2,7 @@ from datetime import date, timedelta
 import os
 
 import bcrypt
+import fakeredis
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import CheckConstraint, Column, Date, DateTime, Integer, MetaData, Numeric, String, Table, Text, UniqueConstraint, create_engine, inspect, text
@@ -16,6 +17,7 @@ from app.security import GENERAL, PRIMARY, now
 class TestLimiter:
     def __init__(self):
         self.calls = []
+        self.redis = fakeredis.FakeRedis()
 
     def check(self, key, limit=10, seconds=60):
         self.calls.append((key, limit, seconds))

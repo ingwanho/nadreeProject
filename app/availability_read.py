@@ -5,10 +5,19 @@ from contextlib import contextmanager
 from time import perf_counter
 
 from sqlalchemy import event, or_, select
+from sqlalchemy.exc import DBAPIError
 
+from app.errors import Problem
 from app.rental_common import rows
 
 logger = logging.getLogger("uvicorn.error")
+
+
+def remaining_seconds(metrics):
+    remaining = metrics["deadline"] - perf_counter()
+    if remaining <= 0:
+        raise Problem(503, "AVAILABILITY_CHECK_TIMEOUT")
+    return remaining
 
 
 def load_search(request, session, spots, body):
@@ -92,28 +101,40 @@ def load_search(request, session, spots, body):
 
 
 @contextmanager
-def search_metrics(session):
+def search_metrics(session, settings):
     """Count only this request's connection; never log SQL or request values."""
     metrics = {"sql_count": 0, "sql_ms": 0.0, "assignment_count": 0, "assignment_ms": 0.0, "items": 0}
     started = perf_counter()
+    metrics["deadline"] = started + settings.availability_request_timeout_seconds
     connection = session.connection()
     pending = None
 
     def before(conn, cursor, statement, parameters, context, executemany):
         nonlocal pending
+        remaining = remaining_seconds(metrics)
+        if conn.dialect.name == "mysql" and statement.lstrip().upper().startswith("SELECT "):
+            milliseconds = max(1, min(settings.availability_query_timeout_ms, int(remaining * 1000)))
+            statement = "SELECT /*+ MAX_EXECUTION_TIME(" + str(milliseconds) + ") */" + statement.lstrip()[6:]
         pending = perf_counter()
         metrics["sql_count"] += 1
+        return statement, parameters
 
     def after(conn, cursor, statement, parameters, context, executemany):
         nonlocal pending
         metrics["sql_ms"] += (perf_counter() - pending) * 1000
         pending = None
 
-    event.listen(connection, "before_cursor_execute", before)
+    event.listen(connection, "before_cursor_execute", before, retval=True)
     event.listen(connection, "after_cursor_execute", after)
     outcome = "success"
     try:
         yield metrics
+        remaining_seconds(metrics)
+    except DBAPIError as error:
+        outcome = "error"
+        if getattr(error.orig, "args", ()) and error.orig.args[0] in (3024, 1317):
+            raise Problem(503, "AVAILABILITY_CHECK_TIMEOUT") from None
+        raise
     except Exception:
         outcome = "error"
         raise
