@@ -1,6 +1,6 @@
 # Nadree API 구현 안내
 
-2026-12-01 **웹 출시 요청 보완 — 로컬 구현, 서버 적용 전**: 공개 availability의 Redis IP 요청률·IP/전체 동시성 제한과 `429 Retry-After`, 조회 전용 MySQL 실행 제한·처리 예산을 추가했다. 일반 예약 당일/과거 시작은 검색도 `canRequest=false / RESERVATION_START_PASSED`로 표시하며 현장 당일렌트와 기존 예약 거절/원자성은 유지한다. 이미지 Key/URL 설명을 실제 동작에 맞췄고 서명 URL을 노출하지 않는 S3 GET 진단 명령을 추가했다. 전체 격리 **1,051 passed / 23 skipped**, 실패 0. **운영 이미지 403 해결은 아직 확인되지 않았다.** [계약·설정·서버 검증](#web-release-2026-12-01).
+2026-12-01 **웹 출시 보완 서버 적용 완료**: `a033987`·승인된 ALB 신뢰 프록시 설정 반영 후 API 재시작. 전체 격리 **1,051 passed / 23 skipped**에 별도 로컬 MySQL **12 passed**로 건너뜀을 보완해 고유 통과 **1,063개**, 남은 조건부 미검증 11개다. 공개 IP 위조 차단·실제 서비스/Redis의 121번째 429/Retry-After·당일/과거 신청 불가·SQL 10회·105경로/111메서드를 확인했다. 이미지 403은 사용자가 역할의 models/vehicles GetObject를 추가한 뒤 동일 이미지의 새 서명 GET·실제 API URL GET 200으로 복구됐다. 브라우저/WebView는 미검증이며 서비스 DB/env/Firebase 변경은 없다. [서버 적용·결과·미검증](docs/web-release-server-verification-2026-12-01.md), [계약·설정](#web-release-2026-12-01).
 
 2026-11-30 **예약 가능 차량 조회 최적화 서버 적용 완료**: `81b55d7` 적용·API 재시작, 지정 관련 격리 검사 **56 passed**, 실패·건너뜀 0. 125cc·2일·배송 없음 실제 조회는 로컬 **6.26→0.15초**, 공개 **6.28→0.27초**, 적용 후 요청당 SQL **10회**이며 가격·가용 여부와 응답 순서가 일치했다(S3 서명 쿼리만 정규화). 전후 예약·인계 데이터가 일부 달라 고정 데이터 부하 실험과 구분한다. DB/env/Firebase 변경 없음. [서버 적용 결과·측정 한계](docs/availability-server-verification-2026-11-30.md), [구현·프론트 확인 항목](#availability-performance).
 
@@ -211,6 +211,8 @@ sudo journalctl -u nadree-api.service --since '10 minutes ago' --no-pager | rg '
 <a id="web-release-2026-12-01"></a>
 
 ## 2026-12-01 웹 출시 요청 보완
+
+서버 적용과 실제 Redis·신뢰 프록시·이미지 권한 복구 결과는 [2026-12-01 서버 검증 기록](docs/web-release-server-verification-2026-12-01.md)에 정리했다. 아래 로컬 회귀와 이미지 미확인 표시는 코드 작성 당시 근거이며, 실제 확인 결과와 미검증은 서버 기록을 우선한다.
 
 [프론트 요청 원본](../BACKEND_INTEGRATED_HANDOFF-2026-12-01.md)을 기준으로 기존 API의 자원 보호와 신청 가능 여부를 보완했다. 이번 웹은 `deliveryRequested=false`로 매장 픽업/반납만 사용한다. 기존 앱 배송 기능과 `minCc/maxCc` 양 끝 포함·null 상한 없음 계약은 유지한다. 배송 목록 API 추가와 DB 변경은 없다.
 
