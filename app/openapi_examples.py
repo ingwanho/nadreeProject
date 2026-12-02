@@ -162,6 +162,8 @@ TEST_RECORD = {
     "bookedNo": "BONRTEST-RES-APP-001",
     "reservationStatus": "APPROVED",
     "rentalStatus": None,
+    "finalPrice": 95,
+    "depositAmount": 20,
     "vehicleAssignmentStatus": "PROVISIONAL",
     "shopId": TEST_SPOT["shopId"],
     "spotMasterId": TEST_SPOT["spotMasterId"],
@@ -192,7 +194,7 @@ TEST_RECORD = {
                   dailyPriceTo=35, rentalFrom=140, rentalTo=140,
                   totalOptions=[140], totalFrom=140, totalTo=140,
                   requestedTotal=140, calculatedTotalFrom=140,
-                  calculatedTotalTo=140, finalTotal=140,
+                  calculatedTotalTo=140, finalTotal=95,
                   pricingTiers=[dict(TEST_PRICE["pricingTiers"][0], maxCc=200,
                                     minCc=126, dailyPriceFrom=35, dailyPriceTo=35)]),
     "payment": None,
@@ -288,7 +290,7 @@ OPENAPI_EXAMPLES = {
     "Repair": {"vehicleNumber": "DK-TEST-302", "date": "2026-11-28", "reason": "Scheduled maintenance",
                "qrCode": "NDR-Ab12Cd34", "clientRequestId": "b86244b4-2f68-41fa-98c2-8d356189e1b8", "expectedStateVersion": 0},
     "Move": {"vehicleNumber": "DK-TEST-301", "spotCode": TEST_SPOT["spotCode"]},
-    "BookingAction": {"bookedNo": "BONRTEST-RES-REQ-001", "action": "APPROVE", "finalPrice": 75},
+    "BookingAction": {"bookedNo": "BONRTEST-RES-REQ-001", "action": "APPROVE", "finalPrice": 95, "depositAmount": 20},
     "BookingLocationCorrection": {"bookedNo": "BONRTEST-RES-APP-001", "changeType": "CORRECTION", "target": "PICKUP",
         "previousLocation": TEST_SPOT["location"],
         "correctedLocation": {**TEST_SPOT["location"], "latitude": -8.65001},
@@ -416,6 +418,7 @@ OPENAPI_EXAMPLES = {
         "price": TEST_WEB_REQUEST_PRICE,
     },
     "CustomerPage": {"status": "success", "items": [TEST_RECORD], "page": 1, "pageSize": 20, "totalCount": 1, "hasNext": False},
+    "CustomerReservationDetail": {"status": "success", "item": TEST_RECORD},
     "CustomerPayment": {
         "paymentMethod": "PAYPAL", "onlinePaymentEnabled": False,
         "paymentStateSource": "DATABASE", "providerStateChecked": False,
@@ -619,7 +622,8 @@ OPENAPI_RESPONSE_EXAMPLES = {
     ("POST", "/nadreego/booking/action"): {
         "status": True, "errorCode": None, "message": "success", "currentState": "APPROVED",
         "changedAt": "2026-10-01T08:00:00+08:00", "changedBy": "00000000-0000-4000-8000-000000000201",
-        "data": {"bookedNo": "BONRTEST-RES-REQ-001", "reservationStatus": "APPROVED", "vehicleAssignmentStatus": "PROVISIONAL"},
+        "data": {"bookedNo": "BONRTEST-RES-REQ-001", "reservationStatus": "APPROVED", "vehicleAssignmentStatus": "PROVISIONAL",
+                 "finalPrice": 95, "depositAmount": 20, "currency": "USD"},
     },
     ("POST", "/nadreego/rent/approve"): {
         "status": True, "errorCode": None, "message": "success", "currentState": "HANDOVER_PENDING",
@@ -643,6 +647,7 @@ OPENAPI_RESPONSE_EXAMPLES = {
     ("POST", "/nadreego/booking/select"): {
         "status": True, "items": [{"bookedNo": "BONRTEST-RES-APP-001", "recordType": "RESERVATION",
                                      "reservationStatus": "APPROVED", "rentalStatus": None,
+                                     "finalPrice": 95, "depositAmount": 20,
                                      "user": {"userId": "NRTEST-USER-001", "name": "Nadree Test Customer"}}],
         "page": 1, "pageSize": 20, "totalCount": 8, "hasNext": False,
     },
@@ -664,6 +669,7 @@ OPENAPI_RESPONSE_EXAMPLES = {
 }
 
 _ONSITE_RECORD = dict({**TEST_RECORD, **OPENAPI_EXAMPLES["ReceiptInfo"]}, startDate="2026-11-03", returnDate="2026-11-05",
+    finalPrice=None, depositAmount=0,
     price=OPENAPI_EXAMPLES["CustomerOnsiteQuote"]["price"], reservationStatus="REQUESTED",
     vehicleAssignmentStatus="SOFT_HOLD", handedOverAt=None, receiptDeadline=None, receivedAt=None,
     canReceive=False, receiptBlockedReason="NOT_AWAITING_RECEIPT")
@@ -877,7 +883,7 @@ _HANDOVER_FORM = {
 _HANDOVER_ITEM = {
     "handoverId": _TEST_HANDOVER_ID, "reservationId": "NRTEST-RES-APP-001", "rentalContractId": None,
     "spotMasterId": TEST_SPOT["spotMasterId"], "vehicleId": "NRTEST-VEHICLE-125-001",
-    "finalPrice": 75, "currency": "USD", "customerStatus": "SUBMITTED", "adminStatus": "REVIEWING",
+    "finalPrice": 95, "depositAmount": 20, "currency": "USD", "customerStatus": "SUBMITTED", "adminStatus": "REVIEWING",
     "signatureStatus": "NOT_STARTED", "handoverStatus": "IN_PROGRESS", "assignedAdminId": "test-admin",
     "signatureCompletedAt": None, "signatureActorUid": None, "signatureHandoverId": _TEST_HANDOVER_ID,
     "canReviewForm": True, "canStartRental": False,
@@ -932,12 +938,12 @@ OPENAPI_RESPONSE_EXAMPLES.update({
         "assignedVehicleId": "NRTEST-VEHICLE-125-001", "reservationUpdatedAt": "2026-11-24T12:00:00+08:00"},
     ("PATCH", "/nadreego/booking/{booked_no}/vehicle"): {"status": "success", "bookedNo": "BONRTEST-RES-APP-001",
         "reservationId": "NRTEST-RES-APP-001", "vehicleId": "NRTEST-VEHICLE-125-002", "handoverId": _TEST_HANDOVER_ID,
-        "handoverRestartRequired": True, "finalPrice": 75, "reservationUpdatedAt": "2026-11-24T12:00:00+08:00"},
+        "handoverRestartRequired": True, "finalPrice": 95, "depositAmount": 20, "reservationUpdatedAt": "2026-11-24T12:00:00+08:00"},
     ("GET", "/api/v1/nadree/rental/onsite/vehicles"): {"status": "success", "items": [],
         "page": 1, "pageSize": 20, "totalCount": 0, "hasNext": False},
     ("POST", "/nadreego/rent/approve"): {"status": True, "errorCode": None, "message": "success",
         "currentState": "ON_RENT", "changedAt": "2026-11-25T12:00:00+08:00", "changedBy": "test-admin",
         "data": {"bookedNo": "BONRTEST-RES-APP-001", "rentalContractId": "NRTEST-CONTRACT-001",
             "handoverId": _TEST_HANDOVER_ID, "handoverStatus": "STARTED", "contractStatus": "ON_RENT",
-            "vehicleStatus": "ON_RENT", "plannedEndDate": "2026-11-28", "finalPrice": 75, "currency": "USD"}},
+            "vehicleStatus": "ON_RENT", "plannedEndDate": "2026-11-28", "finalPrice": 95, "depositAmount": 20, "currency": "USD"}},
 })

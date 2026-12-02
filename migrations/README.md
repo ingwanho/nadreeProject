@@ -1,5 +1,9 @@
 # Nadree DB 변경 안내
 
+## 2026-12-02 승인 디파짓 — 서버 미적용
+
+`app.migrate`에 `MSP_RENTAL_HANDOVER.deposit_amount` nullable INTEGER와 `ck_handover_deposit` 0 <= deposit_amount <= final_price CHECK 계획을 추가했다. 기존 행은 NULL을 보존하고 신규 승인 생략/null은 앱에서0을 저장하고 기존 NULL은 조회에서0으로 반환한다. final_price는 보증금 포함 합계다. 기존 인계 테이블 백업 후 read-only plan → `--apply --confirm-database` → 재계획 → API 재시작 순서다. `014_handover_deposit.sql`과 중복 실행하지 않는다. [API 계약·적용 안내](../docs/approval-deposit-handoff-2026-12-02.md).
+
 ## 2026-11-24 인계 개정 — 서버 미적용
 
 신규 인계1테이블·사용자3컬럼·계약 handover_id·차량 untracked_rent_until 및 관련 제약을 app.migrate에서 검사/적용한다. 구 사용자 passport_img_key는 non-NULL 참조가 남아 있으면 삭제를 거절한다. [적용서](../docs/handover-server-apply-2026-11-24.md)의 백업·계획·실행·재계획 절차를 따른다. [013 SQL](013_handover.sql)은 비교용 부분 DDL이며 실제 CHECK/콜레이션을 반영하는 app.migrate와 중복 실행하지 않는다.

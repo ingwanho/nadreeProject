@@ -96,10 +96,11 @@ def replace_vehicle(booked_no: str, body: ReplaceVehicle, request: Request, sess
     table = request.app.state.db.table("MSP_RESERVATION")
     session.execute(update(table).where(table.c.reservation_id == r["reservation_id"]).values(**values))
     reservation_history(request, session, r, values, "VEHICLE_REASSIGNED", actor.admin["admin_id"], body.reason)
-    new_h = prepare(request, session, {**r, **values}, h["final_price"]) if h else None
+    new_h = prepare(request, session, {**r, **values}, h["final_price"], (h.get("deposit_amount") or 0)) if h else None
     if new_h:
         notify(request, session, new_h, "HANDOVER_VEHICLE_CHANGED", customer=True)
     return {"status": "success", "bookedNo": booked_no, "reservationId": r["reservation_id"],
             "vehicleId": body.vehicleId, "handoverId": new_h["handover_id"] if new_h else None,
             "handoverRestartRequired": new_h is not None, "finalPrice": new_h["final_price"] if new_h else None,
+            "depositAmount": (new_h.get("deposit_amount") or 0) if new_h else 0,
             "reservationUpdatedAt": iso(request, values["updated_at"])}

@@ -71,13 +71,21 @@ def migration_plan(db):
                 operations.append(("index " + index.name, str(CreateIndex(index).compile(dialect=mysql.dialect())), {}))
         else:
             columns = {row["name"] for row in inspector.get_columns(handover.name)}
-            optional = {"sns_snapshot_enc": "TEXT DEFAULT NULL", "signature_completed_at": "DATETIME DEFAULT NULL"}
+            optional = {"sns_snapshot_enc": "TEXT DEFAULT NULL", "signature_completed_at": "DATETIME DEFAULT NULL",
+                        "deposit_amount": "INTEGER DEFAULT NULL" + (
+                            " CHECK (deposit_amount IS NULL OR (deposit_amount >= 0 AND deposit_amount <= final_price))" if db.engine.dialect.name == "sqlite" else "")}
             if set(handover.c.keys()) - columns - optional.keys():
                 raise ValueError("MSP_RENTAL_HANDOVER has an incompatible definition; manual migration required")
             for column, definition in optional.items():
                 if column not in columns:
                     operations.append(("add MSP_RENTAL_HANDOVER." + column,
                         "ALTER TABLE MSP_RENTAL_HANDOVER ADD COLUMN " + column + " " + definition, {}))
+            if db.engine.dialect.name == "mysql":
+                checks = {row["name"] for row in inspector.get_check_constraints(handover.name)}
+                if "ck_handover_deposit" not in checks:
+                    operations.append(("check MSP_RENTAL_HANDOVER.deposit_amount",
+                        "ALTER TABLE MSP_RENTAL_HANDOVER ADD CONSTRAINT ck_handover_deposit "
+                        "CHECK (deposit_amount IS NULL OR (deposit_amount >= 0 AND deposit_amount <= final_price))", {}))
             unique = {tuple(row["column_names"]) for row in inspector.get_unique_constraints(handover.name)}
             unique.update(tuple(row["column_names"]) for row in inspector.get_indexes(handover.name) if row["unique"])
             if not {("active_reservation_id",), ("uid_token", "client_request_id")}.issubset(unique):

@@ -1,7 +1,7 @@
 from datetime import date as Date
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, StrictBool, model_validator
+from pydantic import Field, SecretStr, StrictBool, field_validator, model_validator
 
 from app.schemas import Body, Identifier, Token
 from app.rental_profile import CONSENT_FIELDS, DocumentNumber, SnsInfo
@@ -144,12 +144,22 @@ class BookingAction(Body):
     action: Literal["APPROVE", "REJECT", "CANCEL"]
     reason: Reason | None = None
     cancellationReasonType: Literal["BRANCH_FAULT"] | None = None
-    finalPrice: Money | None = Field(default=None, description="Required on APPROVE for new handover-flow reservations. Final total in USD; currency is not an input field.")
+    finalPrice: Money | None = Field(default=None, description="Required on APPROVE for new handover-flow reservations. Total USD amount including depositAmount; rental amount is finalPrice minus depositAmount. Currency is not an input field.")
+    depositAmount: Money = Field(default=0, description="Deposit included in finalPrice, recorded separately in USD on APPROVE. Omission or null means 0. Must not exceed finalPrice. No automatic deposit charge or refund is added.")
+
+    @field_validator("depositAmount", mode="before", json_schema_input_type=Money | None)
+    @classmethod
+    def default_deposit(cls, value):
+        return 0 if value is None else value
 
     @model_validator(mode="after")
     def cancellation_reason(self):
         if self.cancellationReasonType is not None and self.action != "CANCEL":
             raise ValueError("cancellation reason requires CANCEL")
+        if "depositAmount" in self.model_fields_set and self.action != "APPROVE":
+            raise ValueError("deposit amount requires APPROVE and a nonnegative integer")
+        if self.finalPrice is not None and self.depositAmount > self.finalPrice:
+            raise ValueError("deposit amount must not exceed final price")
         return self
 
 

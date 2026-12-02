@@ -70,6 +70,7 @@ class HandoverItem(HandoverProgress):
     spotMasterId: str
     vehicleId: str
     finalPrice: int
+    depositAmount: int = Field(default=0, ge=0, description="USD deposit included in finalPrice. Missing or historical null deposits are returned as 0. Rental amount is finalPrice minus depositAmount.")
     currency: str | None
     form: HandoverForm | None
     pendingChange: dict[str, Any] | None
@@ -340,6 +341,7 @@ class CustomerRecord(ReceiptInfo):
     vehicleNo: str | None = None
     handoverId: str | None = None
     finalPrice: int | None = None
+    depositAmount: int = Field(default=0, ge=0, description="USD deposit included in finalPrice. Returned as 0 before approval or when a historical deposit is missing or null. Rental amount is finalPrice minus depositAmount once approved.")
     currency: str | None = None
     form: dict[str, Any] | None = None
     handover: dict[str, Any] | None = None

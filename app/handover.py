@@ -71,16 +71,18 @@ def save(request, session, row, **values):
     return row
 
 
-def prepare(request, session, reservation, price):
+def prepare(request, session, reservation, price, deposit_amount=0):
     existing = current(request, session, reservation["reservation_id"], include_canceled=False)
     if existing:
         if existing["final_price"] != price:
             raise Problem(409, "FINAL_PRICE_ALREADY_CONFIRMED")
+        if (existing.get("deposit_amount") or 0) != (deposit_amount or 0):
+            raise Problem(409, "DEPOSIT_AMOUNT_ALREADY_CONFIRMED")
         return existing
     at = now()
     values = dict(handover_id=str(uuid.uuid4()), reservation_id=reservation["reservation_id"],
         uid_token=reservation["uid_token"], spot_master_id=reservation["spot_master_id"],
-        vehicle_id=reservation["assigned_vehicle_id"], assigned_admin_id=None, final_price=price,
+        vehicle_id=reservation["assigned_vehicle_id"], assigned_admin_id=None, final_price=price, deposit_amount=deposit_amount,
         customer_status="NOT_STARTED", admin_status="UNASSIGNED", handover_status="NOT_STARTED",
         signature_status="NOT_STARTED", start_date=local_date(request, reservation["start_datetime"]),
         return_date=local_date(request, reservation["end_datetime"]), media_state_json={}, created_at=at, updated_at=at)
@@ -259,7 +261,8 @@ def resource(request, session, row, *, admin_id=None):
     changes = pending(request, row)
     return {"handoverId": row["handover_id"], "reservationId": row["reservation_id"],
         "rentalContractId": cid, "spotMasterId": row["spot_master_id"], "vehicleId": row["vehicle_id"],
-        "finalPrice": row["final_price"], "currency": ((r.get("required_criteria_json") or {}).get("quote") or {}).get("currency"),
+        "finalPrice": row["final_price"], "depositAmount": (row.get("deposit_amount") or 0),
+        "currency": ((r.get("required_criteria_json") or {}).get("quote") or {}).get("currency"),
         **eligibility(request, session, row, admin_id=admin_id), "form": form_view(request, session, row)
             if not admin_id or row.get("submitted_at") else None,
         "pendingChange": changes if changes and changes.get("decision") is None else None,
@@ -278,6 +281,7 @@ def detail_fields(request, session, reservation, contract, *, detailed=False, ad
     currency = (criteria.get("quote") or {}).get("currency")
     vehicle_id = (contract or {}).get("vehicle_id") or (reservation or {}).get("assigned_vehicle_id") or criteria.get("onsiteVehicleId")
     values = {"handoverId": row["handover_id"] if row else None, "finalPrice": row["final_price"] if row else None,
+        "depositAmount": (row.get("deposit_amount") or 0) if row else 0,
         "currency": currency, "handover": eligibility(request, session, row, admin_id=admin_id) if row else None,
         "vehicleId": vehicle_id, "form": None, "media": media_summary(row) if row and detailed else None}
     if detailed:
@@ -326,7 +330,7 @@ def start_rental(request, session, actor, root, reservation, body):
         return action_result(request, actor, existing["contract_status"], {
             "bookedNo": "BO" + reservation["reservation_id"], "rentalContractId": existing["rental_contract_id"],
             "handoverId": h["handover_id"], "handoverStatus": h["handover_status"],
-            "contractStatus": existing["contract_status"], "finalPrice": h["final_price"],
+            "contractStatus": existing["contract_status"], "finalPrice": h["final_price"], "depositAmount": (h.get("deposit_amount") or 0),
             "currency": ((reservation.get("required_criteria_json") or {}).get("quote") or {}).get("currency")})
     _open(h)
     if blocked(h) or h["handover_status"] != "READY":
@@ -346,6 +350,7 @@ def start_rental(request, session, actor, root, reservation, body):
         reservation=reservation, handover_id=h["handover_id"], actor_id=actor_id)
     save(request, session, h, handover_status="STARTED", started_at=now())
     data.update(handoverId=h["handover_id"], handoverStatus="STARTED", finalPrice=h["final_price"],
+                depositAmount=(h.get("deposit_amount") or 0),
                 currency=((reservation.get("required_criteria_json") or {}).get("quote") or {}).get("currency"))
     return action_result(request, actor, "ON_RENT", data)
 
@@ -553,7 +558,8 @@ def respond(handover_id: str, body: RespondHandover, request: Request, session=D
     else:
         save(request, session, h, customer_status="REJECTED", handover_status="CANCELED",
              canceled_at=now(), cancel_reason="HANDOVER_CHANGE_REJECTED")
-        replacement = prepare(request, session, reservation_row(request, session, h["reservation_id"]), h["final_price"])
+        replacement = prepare(request, session, reservation_row(request, session, h["reservation_id"]),
+                              h["final_price"], (h.get("deposit_amount") or 0))
         value["restartHandoverId"] = replacement["handover_id"]
         save(request, session, h, pending_changes_enc=encrypt(request.app.state.settings, json.dumps(value)))
     notify(request, session, h, "HANDOVER_CHANGES_ACCEPTED" if body.decision == "ACCEPT" else "HANDOVER_CHANGES_REJECTED")

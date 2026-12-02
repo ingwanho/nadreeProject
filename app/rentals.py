@@ -310,12 +310,14 @@ def contract_history(request, session, ident, previous, new, actor, event):
 
 @router.post("/nadreego/booking/action",
              summary="Approve, reject, or cancel a reservation as an administrator",
-             description="APPROVE confirms EXTERNAL reservations without a linked PayPal seller. Existing PAYPAL reservations still require seller and environment checks. CANCEL is a shop-fault cancellation before handover. EXTERNAL cancellations do not call a payment provider; existing completed online payments retain the 100% refund policy.")
+             description="APPROVE accepts finalPrice (rental amount plus deposit) and optional depositAmount for current advance/onsite handover-flow reservations. Both are nonnegative integer USD, with depositAmount no greater than finalPrice. Omitted or null depositAmount is 0; historical missing/null deposits read as 0 without backfilling stored rows. Rental amount is finalPrice minus depositAmount. Approval atomically fixes both amounts; a different deposit on replay returns 409 DEPOSIT_AMOUNT_ALREADY_CONFIRMED. No additional deposit charge or refund is introduced. EXTERNAL approval does not require a PayPal seller. Existing PAYPAL reservations retain seller/environment checks. CANCEL is a shop-fault cancellation before handover; existing completed online payments retain the 100% refund policy.")
 def booking_action(body: BookingAction, request: Request, background_tasks: BackgroundTasks, session: Session = DB):
     actor, root = context(request, session, write=True, settlement=body.action in ("CANCEL", "REJECT"))
     r = booking(request, session, root, body.bookedNo)
     from app.handover import current, is_v2, prepare
     new_flow = is_v2(r)
+    if body.depositAmount and not new_flow:
+        raise Problem(422, "INVALID_INPUT")
     if new_flow and body.action == "APPROVE":
         if body.finalPrice is None:
             raise Problem(422, "INVALID_INPUT")
@@ -326,9 +328,12 @@ def booking_action(body: BookingAction, request: Request, background_tasks: Back
             h = current(request, session, r["reservation_id"], include_canceled=False)
             if not h or h["final_price"] != body.finalPrice:
                 raise Problem(409, "FINAL_PRICE_ALREADY_CONFIRMED")
+            if (h.get("deposit_amount") or 0) != body.depositAmount:
+                raise Problem(409, "DEPOSIT_AMOUNT_ALREADY_CONFIRMED")
             return action_result(request, actor, "APPROVED", dict(bookedNo=body.bookedNo,
                 reservationStatus="APPROVED", handoverId=h["handover_id"], handoverStatus=h["handover_status"],
-                finalPrice=h["final_price"], currency=currency, **payment_flags(request.app.state.settings, r)))
+                finalPrice=h["final_price"], depositAmount=(h.get("deposit_amount") or 0),
+                currency=currency, **payment_flags(request.app.state.settings, r)))
     if is_onsite(r) and r["reservation_status"] in ("REQUESTED", "APPROVED") and r.get("hold_expires_at") and now() >= reservation_end(request, r):
         raise Problem(409, "ONSITE_REQUEST_EXPIRED")
     expected = "APPROVED" if body.action == "CANCEL" else "REQUESTED"
@@ -387,7 +392,7 @@ def booking_action(body: BookingAction, request: Request, background_tasks: Back
         event = "CANCELLED" if body.action == "CANCEL" else "REJECTED"
     table = request.app.state.db.table("MSP_RESERVATION")
     session.execute(update(table).where(table.c.reservation_id == r["reservation_id"]).values(**values))
-    prepared = prepare(request, session, {**r, **values}, body.finalPrice) if new_flow and body.action == "APPROVE" else None
+    prepared = prepare(request, session, {**r, **values}, body.finalPrice, body.depositAmount) if new_flow and body.action == "APPROVE" else None
     reservation_history(request, session, r, values, event, actor.admin["admin_id"], body.reason)
     if body.action in ("APPROVE", "REJECT"):
         queue_reservation_decision(request.app.state.db, session, r["uid_token"],
@@ -400,7 +405,7 @@ def booking_action(body: BookingAction, request: Request, background_tasks: Back
                 **payment_flags(request.app.state.settings, r))
     if prepared:
         data.update(handoverId=prepared["handover_id"], handoverStatus=prepared["handover_status"],
-                    finalPrice=prepared["final_price"], currency="USD")
+                    finalPrice=prepared["final_price"], depositAmount=(prepared.get("deposit_amount") or 0), currency="USD")
     if payment_method(r) == EXTERNAL:
         data.update(paymentDeadline=None, canPay=False, canCapture=False)
     data.update(booking_handover_status(request, session, root, {**r, **values}))
