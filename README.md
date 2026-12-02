@@ -1,6 +1,6 @@
 # Nadree API 구현 안내
 
-2026-12-02 **승인 보증금 요청 반영 — 로컬 구현, 서버 적용 전**: 일반/현장 승인 `finalPrice`는 보증금 포함 합계이고 `depositAmount`는 그 안의 보증금이다. 생략/null/과거 미기록은0으로 처리하며 0 ≤ 보증금 ≤ 총액을 검증한다. 인계1컬럼에 원자적으로 저장하고 기존 DB NULL은 일괄 변경하지 않는다. 상세·이력·인계 재준비·차량 변경·취소/반납에서 보존한다. 전체 격리 **1,074 passed / 23 skipped**, 실패0. [프론트 계약·서버 마이그레이션](docs/approval-deposit-handoff-2026-12-02.md).
+2026-12-02 **승인 보증금 서버 반영 완료**: `505d70d`, RIDERLOG_V2_DATA_TEST 인계 `deposit_amount`·CHECK 적용(35→36컬럼), 기존24행·기존값·NULL 보존·잔여계획0·API 재시작 완료. 관련 격리 **63 passed**, 별도 로컬 MySQL DDL·경계값 검사 통과. 총액95/보증금20이면 대여75이며 재합산하지 않는다. 로컬/공개 헬스·Swagger 정상·105경로/111메서드. env·키·Firebase·S3 변경과 실제 업무 승인/결제 시험 없음. [실제 서버 결과·미검증](docs/approval-deposit-server-verification-2026-12-02.md), [프론트 계약](docs/approval-deposit-handoff-2026-12-02.md).
 
 [최신 프론트 전달 — 웹 출시 요청 처리 결과](docs/frontend-web-release-handoff-2026-12-01.md): 공개 조회 제한·429/Retry-After, 당일/과거 일반 예약 판정, 이미지403 복구의 실제 서버 근거와 브라우저/WebView·인증 예약 연계 확인 순서를 정리했다.
 
