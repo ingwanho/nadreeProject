@@ -1,6 +1,10 @@
 # Nadree DB 변경 안내
 
-## 2026-12-02 승인 디파짓 — 서버 미적용
+2026-12-03 신청 차량 연결·승인 이후 점유 변경은 기존 컬럼/JSON을 사용하므로 신규 마이그레이션이 없다. 아래 12월2일 보증금 테스트 DB 적용 결과를 유지한다. [최신 적용 안내](../docs/request-vehicle-link-handoff-2026-12-03.md).
+
+## 2026-12-02 승인 보증금 — 테스트 DB 서버 적용 완료
+
+2026-12-02 `505d70d`를 실제 `RIDERLOG_V2_DATA_TEST`에 적용했다. 컬럼·CHECK ENFORCED, 기존24행의 기존35개 필드·새 NULL 보존, 재계획0·API 재시작을 확인했다. 이 환경에서는 중복 적용하지 않는다. 별도 운영 DB는 미검증이다. [서버 적용 결과](../docs/approval-deposit-server-verification-2026-12-02.md). 아래는 새 환경 적용 시의 절차다.
 
 `app.migrate`에 `MSP_RENTAL_HANDOVER.deposit_amount` nullable INTEGER와 `ck_handover_deposit` 0 <= deposit_amount <= final_price CHECK 계획을 추가했다. 기존 행은 NULL을 보존하고 신규 승인 생략/null은 앱에서0을 저장하고 기존 NULL은 조회에서0으로 반환한다. final_price는 보증금 포함 합계다. 기존 인계 테이블 백업 후 read-only plan → `--apply --confirm-database` → 재계획 → API 재시작 순서다. `014_handover_deposit.sql`과 중복 실행하지 않는다. [API 계약·적용 안내](../docs/approval-deposit-handoff-2026-12-02.md).
 

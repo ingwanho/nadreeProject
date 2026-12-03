@@ -12,7 +12,7 @@ from app.main import create_app
 from app.rental_schema import metadata
 from test_customer_images import customer_images, detail, ongoing, MODEL_KEY
 from test_customer_receipt import at_period, prepare, receive
-from test_external_reservations import approve, external, operation
+from test_external_reservations import row, approve, external, operation
 from test_images import image_urls, image_vehicle
 from test_pending_reservation_approval import pending_bookings
 from test_vehicle_qr import equipment
@@ -88,9 +88,10 @@ def test_customer_test_layout_survives_schema_and_receipt_flow(customer_images, 
     assert available.status_code == 200
     assert_normal(available.json()["items"][0]["model"], "model", MODEL_KEY)
     ident = ctx["request_booking"](0)["reservationId"]
-    assert_normal(detail(ctx, ident)["model"], "model", MODEL_KEY)
-    assigned = approve(ctx, ident)["assigned_vehicle_id"]
+    assigned = row(ctx, ident)["assigned_vehicle_id"]
     selected = ctx["image_keys"][assigned] if own_photo else MODEL_KEY
+    assert_normal(detail(ctx, ident)["model"], "model", selected)
+    assert approve(ctx, ident)["assigned_vehicle_id"] == assigned
     for model in (detail(ctx, ident)["model"], ongoing(ctx)[0]["model"]):
         assert_normal(model, "model", selected)
     lookup = ctx["client"].post(BASE + "/qr/lookup", headers=ctx["headers"],

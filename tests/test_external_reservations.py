@@ -62,6 +62,7 @@ def approve(ctx, ident):
         json={"bookedNo": "BO" + ident, "action": "APPROVE"})
     assert response.status_code == 200, response.text
     assert response.json()["data"]["paymentMethod"] == EXTERNAL
+    assert response.json()["currentState"] == "APPROVED"
     return row(ctx, ident)
 
 
@@ -184,13 +185,13 @@ def test_external_snapshot_survives_paypal_reenable(external):
     assert_no_payments(ctx)
 
 
-def test_multiple_pending_external_bookings_preserve_inventory(external):
+def test_multiple_pending_external_bookings_keep_links_without_holding_inventory(external):
     ctx = external
     ids = [ctx["request_booking"](i)["reservationId"] for i in range(3)]
     before = [row(ctx, ident) for ident in ids]
     approve(ctx, ids[1])
     assert row(ctx, ids[0]) == before[0] and row(ctx, ids[2]) == before[2]
-    assert ctx["request_booking"](3, expected=409)["errorCode"] == "RENTAL_UNAVAILABLE"
+    assert ctx["request_booking"](3)["reservationStatus"] == "REQUESTED"
 
 
 @pytest.mark.parametrize("after_days", [4, 20])

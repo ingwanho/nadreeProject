@@ -310,15 +310,16 @@ def contract_history(request, session, ident, previous, new, actor, event):
 
 @router.post("/nadreego/booking/action",
              summary="Approve, reject, or cancel a reservation as an administrator",
-             description="APPROVE accepts finalPrice (rental amount plus deposit) and optional depositAmount for current advance/onsite handover-flow reservations. Both are nonnegative integer USD, with depositAmount no greater than finalPrice. Omitted or null depositAmount is 0; historical missing/null deposits read as 0 without backfilling stored rows. Rental amount is finalPrice minus depositAmount. Approval atomically fixes both amounts; a different deposit on replay returns 409 DEPOSIT_AMOUNT_ALREADY_CONFIRMED. No additional deposit charge or refund is introduced. EXTERNAL approval does not require a PayPal seller. Existing PAYPAL reservations retain seller/environment checks. CANCEL is a shop-fault cancellation before handover; existing completed online payments retain the 100% refund policy.")
+             description="Approval rechecks the request vehicle under the existing shop/model locks. If that vehicle is unavailable, the reservation becomes REJECTED and the response is HTTP 200 with currentState=REJECTED and data.rejectionReasonCode=VEHICLE_UNAVAILABLE; no replacement vehicle or handover is created. REJECT preserves the request vehicle for history. Clients must inspect the returned state. APPROVE accepts finalPrice (rental amount plus deposit) and optional depositAmount for current advance/onsite handover-flow reservations. Both are nonnegative integer USD, with depositAmount no greater than finalPrice. Omitted or null depositAmount is 0; historical missing/null deposits read as 0 without backfilling stored rows. Rental amount is finalPrice minus depositAmount. Approval atomically fixes both amounts; a different deposit on replay returns 409 DEPOSIT_AMOUNT_ALREADY_CONFIRMED. No additional deposit charge or refund is introduced. EXTERNAL approval does not require a PayPal seller. Existing PAYPAL reservations retain seller/environment checks. CANCEL is a shop-fault cancellation before handover; existing completed online payments retain the 100% refund policy.")
 def booking_action(body: BookingAction, request: Request, background_tasks: BackgroundTasks, session: Session = DB):
-    actor, root = context(request, session, write=True, settlement=body.action in ("CANCEL", "REJECT"))
+    action, reason, rejection_code = body.action, body.reason, None
+    actor, root = context(request, session, write=True, settlement=action in ("CANCEL", "REJECT"))
     r = booking(request, session, root, body.bookedNo)
     from app.handover import current, is_v2, prepare
     new_flow = is_v2(r)
     if body.depositAmount and not new_flow:
         raise Problem(422, "INVALID_INPUT")
-    if new_flow and body.action == "APPROVE":
+    if new_flow and action == "APPROVE":
         if body.finalPrice is None:
             raise Problem(422, "INVALID_INPUT")
         currency = ((r.get("required_criteria_json") or {}).get("quote") or {}).get("currency")
@@ -331,16 +332,16 @@ def booking_action(body: BookingAction, request: Request, background_tasks: Back
             if (h.get("deposit_amount") or 0) != body.depositAmount:
                 raise Problem(409, "DEPOSIT_AMOUNT_ALREADY_CONFIRMED")
             return action_result(request, actor, "APPROVED", dict(bookedNo=body.bookedNo,
-                reservationStatus="APPROVED", handoverId=h["handover_id"], handoverStatus=h["handover_status"],
+                reservationStatus="APPROVED", handoverId=h["handover_id"], handoverStatus=h["handover_status"], vehicleId=h["vehicle_id"],
                 finalPrice=h["final_price"], depositAmount=(h.get("deposit_amount") or 0),
                 currency=currency, **payment_flags(request.app.state.settings, r)))
     if is_onsite(r) and r["reservation_status"] in ("REQUESTED", "APPROVED") and r.get("hold_expires_at") and now() >= reservation_end(request, r):
         raise Problem(409, "ONSITE_REQUEST_EXPIRED")
-    expected = "APPROVED" if body.action == "CANCEL" else "REQUESTED"
+    expected = "APPROVED" if action == "CANCEL" else "REQUESTED"
     if r["reservation_status"] != expected:
         raise Problem(409, "RESERVATION_STATE_INVALID")
     require_no_contract(request, session, r)
-    if body.action == "APPROVE":
+    if action == "APPROVE":
         if payment_method(r) == EXTERNAL:
             require_no_payment_records(request.app.state.db, session, r)
         else:
@@ -352,49 +353,54 @@ def booking_action(body: BookingAction, request: Request, background_tasks: Back
         # The final availability check then uses the same resource lock.
         lock_key(session, "nadri-model", r["spot_master_id"] + ":" + r["model_id"])
     refund_payment_id, refund_status, refund_ready, refund_amount, refund_reason = (None, None, False, None, None)
-    if body.action == "CANCEL":
+    if action == "CANCEL":
         refund_payment_id, refund_status, refund_ready, refund_amount, refund_reason = prepare_booking_refund(
-            request, session, r, body.reason, admin_id=actor.admin["admin_id"])
+            request, session, r, reason, admin_id=actor.admin["admin_id"])
     values = dict(updated_at=now())
-    if body.action == "APPROVE":
+    if action == "APPROVE":
         if now() >= reservation_end(request, r):
             raise Problem(409, "RESERVATION_PERIOD_ENDED")
         if is_onsite(r) and (not r.get("hold_expires_at") or now() >= reservation_end(request, r)):
             raise Problem(409, "ONSITE_REQUEST_EXPIRED")
         customer(request, session, r["uid_token"])
-        vehicles = fleet(request, session, root, model_id=r["model_id"], lock=True)
-        if not vehicles:
-            raise Problem(409, "VEHICLE_UNAVAILABLE")
-        contracts = contracts_for(request, session, list(vehicles))
-        expire_maintenance(request, session, vehicles, contracts)
-        # The row is still REQUESTED and is already included by
-        # compute_assignment; omit it before adding it back as the candidate.
-        assignment, records = compute_assignment(request, session, root, vehicles, contracts,
-                                                  candidate=r, omit_reservation=r["reservation_id"])
-        apply_assignments(request, session, assignment, records, actor.admin["admin_id"], skip=r["reservation_id"])
-        values.update(reservation_status="APPROVED", vehicle_assignment_status="PROVISIONAL",
-                      assigned_vehicle_id=assignment[r["reservation_id"]], vehicle_assigned_at=now())
-        # Existing JSON stores the accepted price without adding a column or changing settled payments.
-        criteria = dict(r["required_criteria_json"] or {})
-        kind, price = reservation_price(r, vehicles, load_tiers(request, session, root["spot_master_id"]))
-        criteria.update(priceType=kind, dailyPrice=price)
-        values["required_criteria_json"] = criteria
-        event = "APPROVED"
-    else:
-        values.update(reservation_status="CANCELED" if body.action == "CANCEL" else "REJECTED",
-                      vehicle_assignment_status="RELEASED", assigned_vehicle_id=None, vehicle_assigned_at=None)
-        if body.action == "CANCEL":
+        try:
+            vehicles = fleet(request, session, root, model_id=r["model_id"], lock=True)
+            if not vehicles:
+                raise Problem(409, "VEHICLE_UNAVAILABLE")
+            contracts = contracts_for(request, session, list(vehicles))
+            expire_maintenance(request, session, vehicles, contracts)
+            assignment, records = compute_assignment(request, session, root, vehicles, contracts,
+                                                      candidate=r, omit_reservation=r["reservation_id"])
+        except Problem as error:
+            if error.code != "VEHICLE_UNAVAILABLE":
+                raise
+            action, reason, rejection_code = "REJECT", "Requested vehicle is unavailable", "VEHICLE_UNAVAILABLE"
+        if action == "APPROVE":
+            apply_assignments(request, session, assignment, records, actor.admin["admin_id"], skip=r["reservation_id"])
+            values.update(reservation_status="APPROVED", vehicle_assignment_status="PROVISIONAL",
+                          assigned_vehicle_id=assignment[r["reservation_id"]], vehicle_assigned_at=now())
+            criteria = dict(r["required_criteria_json"] or {})
+            kind, price = reservation_price(r, vehicles, load_tiers(request, session, root["spot_master_id"]))
+            criteria.update(priceType=kind, dailyPrice=price)
+            values["required_criteria_json"] = criteria
+            event = "APPROVED"
+    if action != "APPROVE":
+        values.update(reservation_status="CANCELED" if action == "CANCEL" else "REJECTED",
+                      vehicle_assignment_status="RELEASED",
+                      assigned_vehicle_id=None if action == "CANCEL" else r["assigned_vehicle_id"],
+                      vehicle_assigned_at=None if action == "CANCEL" else r["vehicle_assigned_at"])
+        if action == "CANCEL":
             criteria = dict(r["required_criteria_json"] or {})
             criteria["cancellation"] = {"requestedByType": "ADMIN", "requestedById": actor.admin["admin_id"],
                                         "reasonType": "BRANCH_FAULT", "refundPercentage": None if payment_method(r) == EXTERNAL else 100,
                                         "paymentMethod": payment_method(r)}
             values["required_criteria_json"] = criteria
-        event = "CANCELLED" if body.action == "CANCEL" else "REJECTED"
+        event = "CANCELLED" if action == "CANCEL" else "REJECTED"
     table = request.app.state.db.table("MSP_RESERVATION")
     session.execute(update(table).where(table.c.reservation_id == r["reservation_id"]).values(**values))
-    prepared = prepare(request, session, {**r, **values}, body.finalPrice, body.depositAmount) if new_flow and body.action == "APPROVE" else None
-    reservation_history(request, session, r, values, event, actor.admin["admin_id"], body.reason)
-    if body.action in ("APPROVE", "REJECT"):
+    prepared = prepare(request, session, {**r, **values}, body.finalPrice, body.depositAmount) if new_flow and action == "APPROVE" else None
+    reservation_history(request, session, r, values, event, actor.admin["admin_id"], reason)
+    if action in ("APPROVE", "REJECT"):
         queue_reservation_decision(request.app.state.db, session, r["uid_token"],
                                    r["reservation_id"], values["reservation_status"],
                                    payment_method=payment_method(r), online_enabled=checkout_enabled(request.app.state.settings))
@@ -403,6 +409,9 @@ def booking_action(body: BookingAction, request: Request, background_tasks: Back
     data = dict(bookedNo=body.bookedNo, reservationStatus=values["reservation_status"],
                 vehicleAssignmentStatus=values["vehicle_assignment_status"],
                 **payment_flags(request.app.state.settings, r))
+    data["vehicleId"] = values["assigned_vehicle_id"]
+    if rejection_code:
+        data["rejectionReasonCode"] = rejection_code
     if prepared:
         data.update(handoverId=prepared["handover_id"], handoverStatus=prepared["handover_status"],
                     finalPrice=prepared["final_price"], depositAmount=(prepared.get("deposit_amount") or 0), currency="USD")

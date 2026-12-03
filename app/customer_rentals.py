@@ -413,7 +413,16 @@ def _record_vehicle_id(reservation, contract):
     criteria = (reservation or {}).get("required_criteria_json") or {}
     onsite_vehicle = criteria.get("onsiteVehicleId") if isinstance(criteria, dict) else None
     return ((contract or {}).get("vehicle_id") or (reservation or {}).get("assigned_vehicle_id")
-            or onsite_vehicle)
+            or criteria.get("requestedVehicleId") or onsite_vehicle)
+
+
+def _vehicle_summary(ident, number, model):
+    if not ident:
+        return None
+    model = model or {}
+    return {"vehicleId": ident, "vehicleNo": number,
+            **{key: model.get(key) for key in ("modelId", "brand", "modelName", "cc", "vehicleType")},
+            "vehicleImageKey": model.get("modelImageKey"), "vehicleImageUrl": model.get("modelImageUrl")}
 
 
 def _record_view(request, reservation, contract, payment, spot, model, *, session=None, vehicle_images=None, vehicle_numbers=None, detailed=False):
@@ -531,6 +540,7 @@ def _record_view(request, reservation, contract, payment, spot, model, *, sessio
             v, rv = _db(request).table("MSP_VEHICLE"), _db(request).table("MSP_RENTAL_VEHICLE")
             result["vehicleNo"] = session.scalar(select(func.coalesce(rv.c.plate_number_full, v.c.plate_number))
                 .select_from(rv.join(v, v.c.vehicle_id == rv.c.vehicle_id)).where(rv.c.vehicle_id == vehicle_id))
+    result["vehicle"] = _vehicle_summary(vehicle_id, result.get("vehicleNo"), result["model"])
     return result
 
 
@@ -808,7 +818,7 @@ def nadree_availability(body: NadriAvailability, request: Request, session: Sess
 
 @router.post("/request", response_model=CustomerRequest,
              summary="Request a rental reservation",
-             description="Stores the server's payment method (EXTERNAL/PAYPAL) when creating the reservation. The default EXTERNAL reservation is confirmed by administrator approval; the shop manages payments in person or externally. Customers cannot select the payment method. Duplicate active reservations for the same customer, shop, model, and period are checked within 60 seconds. The delivery region selects a pricing table; geographic validation of the supplied address is not provided.",
+             description="Selects and stores a concrete request vehicle, returned with its plate and image. REQUESTED/SOFT_HOLD is informational and does not occupy capacity. Only approval blocks overlapping reservations and walk-ins. Stores the server's payment method (EXTERNAL/PAYPAL) when creating the reservation. The default EXTERNAL reservation is confirmed by administrator approval; the shop manages payments in person or externally. Customers cannot select the payment method. Duplicate active reservations for the same customer, shop, model, and period are checked within 60 seconds. The delivery region selects a pricing table; geographic validation of the supplied address is not provided.",
              dependencies=[Depends(customer_access_token)])
 def nadree_request(body: NadriRentalRequest, request: Request, session: Session = DB):
     user = user_principal(request, session)
@@ -857,11 +867,23 @@ def nadree_request(body: NadriRentalRequest, request: Request, session: Session 
                   return_delivery_fee_snapshot=delivery["deliveryReturnFee"], delivery_total_fee_snapshot=delivery["deliveryTotalFee"],
                   reservation_status="REQUESTED", hold_expires_at=None,
                   created_at=at, updated_at=at)
+    spot = {"spot_master_id": body.spotMasterId}
+    vehicles = fleet(request, session, spot, model_id=body.modelId, lock=True)
+    contracts = contracts_for(request, session, list(vehicles))
+    assignment, _ = compute_assignment(request, session, spot, vehicles, contracts, candidate=values)
+    vehicle_id = assignment[reservation_id]
+    values["assigned_vehicle_id"] = vehicle_id
+    criteria["requestedVehicleId"] = vehicle_id
+    selected = vehicles[vehicle_id]
+    model = _model_view(request, selected["model"], vehicle_image_key=selected["rental"]["vehicle_image_key"])
+    vehicle_no = selected["rental"]["plate_number_full"] or selected["vehicle"]["plate_number"]
     session.execute(table.insert().values(**values))
     reservation = dict(values)
     reservation_history(request, session, reservation, values, "REQUESTED", user.uid_token, customer=True)
     queue_reservation_request(db, session, reservation_id, body.spotMasterId)
     return {"status": "success", "reservationId": reservation_id, "bookingId": reservation_id,
+            "vehicleId": vehicle_id, "vehicleNo": vehicle_no, "requestedVehicleId": vehicle_id,
+            "vehicle": _vehicle_summary(vehicle_id, vehicle_no, model),
             "bookedNo": "BO" + reservation_id,
             "reservationStatus": "REQUESTED", "vehicleAssignmentStatus": "SOFT_HOLD", "paymentAvailability": "WAITING_APPROVAL",
             "paymentStatus": None if payment_method(reservation) == EXTERNAL else "WAITING_APPROVAL",
@@ -870,7 +892,7 @@ def nadree_request(body: NadriRentalRequest, request: Request, session: Session 
             "shopId": body.spotMasterId, "spotMasterId": body.spotMasterId, "modelId": body.modelId,
             "totalPrice": body.totalPrice,
             "currency": body.currency, "deliveryRequestType": delivery["deliveryRequestType"],
-            "spot": item["spot"], "model": item["model"], "price": quote}
+            "spot": item["spot"], "model": model, "price": quote}
 
 
 def _owned_locked_reservation(request, session, user, reservation_id):

@@ -63,12 +63,13 @@ def test_customer_qr_uses_selected_vehicle_photo_or_model_fallback(customer_imag
         assert connection.scalar(select(table.c.vehicle_image_key).where(table.c.vehicle_id == vehicle)) == vehicle_key
 
 
-def test_unassigned_reservation_and_model_availability_keep_model_photo(customer_images):
+def test_pending_vehicle_uses_vehicle_photo_and_model_availability_keeps_model_photo(customer_images):
     ctx = customer_images
     ident = ctx["request_booking"](0)["reservationId"]
-    assert row(ctx, ident)["assigned_vehicle_id"] is None
-    assert_image(ongoing(ctx)[0]["model"], MODEL_KEY)
-    assert_image(detail(ctx, ident)["model"], MODEL_KEY)
+    linked = row(ctx, ident)["assigned_vehicle_id"]
+    assert linked is not None
+    assert_image(ongoing(ctx)[0]["model"], ctx["image_keys"][linked])
+    assert_image(detail(ctx, ident)["model"], ctx["image_keys"][linked])
     start = date.today() + timedelta(days=7)
     response = ctx["client"].post(BASE + "/availability", json={
         "startDate": str(start), "returnDate": str(start + timedelta(days=3)),
@@ -102,7 +103,7 @@ def test_onsite_fixed_vehicle_photo_is_shown_before_assignment(customer_images):
     item = response.json()["item"]
     ident = item["reservationId"]
     saved = row(ctx, ident)
-    assert saved["assigned_vehicle_id"] is None
+    assert saved["assigned_vehicle_id"] == vehicle
     assert saved["required_criteria_json"]["onsiteVehicleId"] == vehicle
     for model in (item["model"], ongoing(ctx)[0]["model"], detail(ctx, ident)["model"]):
         assert_image(model, ctx["image_keys"][vehicle])
@@ -182,3 +183,17 @@ def test_reservation_list_fetches_vehicle_images_in_one_batch(customer_images):
     assert len(selects) == 1
     for item in items:
         assert_image(item["model"], expected[item["reservationId"]])
+
+
+def test_historical_request_without_recorded_vehicle_keeps_model_photo(customer_images):
+    ctx = customer_images
+    rid = ctx["request_booking"](0)["reservationId"]
+    table = ctx["tables"]["MSP_RESERVATION"]
+    criteria = dict(row(ctx, rid)["required_criteria_json"])
+    criteria.pop("requestedVehicleId")
+    with ctx["engine"].begin() as conn:
+        conn.execute(table.update().where(table.c.reservation_id == rid).values(assigned_vehicle_id=None, required_criteria_json=criteria))
+    assert detail(ctx, rid)["vehicleId"] is None
+    assert_image(detail(ctx, rid)["model"], MODEL_KEY)
+    approve(ctx, rid)
+    assert detail(ctx, rid)["requestedVehicleId"] is None

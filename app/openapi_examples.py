@@ -947,3 +947,30 @@ OPENAPI_RESPONSE_EXAMPLES.update({
             "handoverId": _TEST_HANDOVER_ID, "handoverStatus": "STARTED", "contractStatus": "ON_RENT",
             "vehicleStatus": "ON_RENT", "plannedEndDate": "2026-11-28", "finalPrice": 95, "depositAmount": 20, "currency": "USD"}},
 })
+
+
+# Request vehicle association does not reserve inventory until approval.
+_REQUEST_VEHICLE = {
+    "vehicleId": "NRTEST-WEB-BASIC-125", "vehicleNo": "TEST-125", "modelId": TEST_WEB_MODEL_125["modelId"],
+    "brand": TEST_WEB_MODEL_125["brand"], "modelName": TEST_WEB_MODEL_125["modelName"], "cc": 125,
+    "vehicleImageKey": "vehicles/test-vehicle/front.jpg", "vehicleImageUrl": None,
+}
+OPENAPI_EXAMPLES["CustomerRequest"].update(vehicleId=_REQUEST_VEHICLE["vehicleId"],
+    vehicleNo=_REQUEST_VEHICLE["vehicleNo"], requestedVehicleId=_REQUEST_VEHICLE["vehicleId"], vehicle=_REQUEST_VEHICLE)
+TEST_RECORD.update(vehicleId="NRTEST-VEHICLE-301", vehicleNo="DK-TEST-301", requestedVehicleId="NRTEST-VEHICLE-301",
+    vehicle={"vehicleId": "NRTEST-VEHICLE-301", "vehicleNo": "DK-TEST-301", "modelId": TEST_MODEL_155["modelId"],
+        "modelName": TEST_MODEL_155["modelName"], "brand": TEST_MODEL_155["brand"], "cc": 155,
+        "vehicleImageKey": TEST_MODEL_155.get("modelImageKey"), "vehicleImageUrl": None})
+_ONSITE_RECORD.update(vehicleId=_REQUEST_VEHICLE["vehicleId"], vehicleNo=_REQUEST_VEHICLE["vehicleNo"],
+    requestedVehicleId=_REQUEST_VEHICLE["vehicleId"], vehicle=_REQUEST_VEHICLE,
+    modelId=TEST_WEB_MODEL_125["modelId"], model=TEST_WEB_MODEL_125)
+_ADMIN_REQUESTED.update(vehicleId=_REQUEST_VEHICLE["vehicleId"], requestedVehicleId=_REQUEST_VEHICLE["vehicleId"],
+    vehicle=_REQUEST_VEHICLE,
+    reservation=dict(_ADMIN_REQUESTED["reservation"], assignedVehicleId=_REQUEST_VEHICLE["vehicleId"], assignmentStatus="SOFT_HOLD"))
+OPENAPI_STATUS_EXAMPLES[("POST", "/nadreego/booking/action")] = {200: {
+    "approved": OPENAPI_RESPONSE_EXAMPLES[("POST", "/nadreego/booking/action")],
+    "rejectedVehicleUnavailable": {"status": True, "errorCode": None, "message": "success", "currentState": "REJECTED",
+        "changedAt": "2026-12-03T12:00:00+08:00", "changedBy": "test-admin",
+        "data": {"bookedNo": "BONRTEST-RES-REQ-001", "reservationStatus": "REJECTED", "vehicleAssignmentStatus": "RELEASED",
+            "vehicleId": _REQUEST_VEHICLE["vehicleId"], "rejectionReasonCode": "VEHICLE_UNAVAILABLE"}},
+}}

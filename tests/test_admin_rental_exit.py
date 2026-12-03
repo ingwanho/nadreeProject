@@ -12,6 +12,7 @@ def approve(ctx, headers, ident):
     result = ctx["client"].post("/nadreego/booking/action", headers=headers,
         json={"bookedNo": "BO" + ident, "action": "APPROVE"})
     assert result.status_code == 200, result.text
+    assert result.json()["currentState"] == "APPROVED"
 
 
 def live_rental(ctx, ident):
@@ -46,11 +47,11 @@ def test_general_transfers_own_approved_bookings_and_live_rentals_without_cancel
     ctx = privacy
     _, book = pending_bookings
     general, primary = signin("general"), signin()
-    ids = [book(i)["reservationId"] for i in range(3)]
-    book(3, offset=10)  # Unapproved shared request has no assigned approving manager.
-    approve(ctx, general, ids[0])
-    approve(ctx, general, ids[1])
-    approve(ctx, primary, ids[2])
+    ids = []
+    for i, headers in enumerate([general, general, primary]):
+        ids.append(book(i)["reservationId"])
+        approve(ctx, headers, ids[-1])
+    book(3, offset=10)  # Unapproved request has no assigned approving manager.
     live_rental(ctx, ids[0])
     payments = ctx["db"].table("MSP_RENTAL_PAYMENT")
     with ctx["engine"].begin() as conn:

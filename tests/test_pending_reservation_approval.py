@@ -60,7 +60,7 @@ def pending_bookings(setup):
 
 @pytest.mark.parametrize("offsets", [(0, 0, 0), (0, 4, 8, 22)])
 @pytest.mark.parametrize("approval_index", [0, 1, 2])
-def test_approval_keeps_other_pending_holds(setup, signin, pending_bookings, offsets, approval_index):
+def test_approval_keeps_other_pending_links_without_holding_capacity(setup, signin, pending_bookings, offsets, approval_index):
     tables, request_booking = pending_bookings
     ids = [request_booking(i, offset)["reservationId"] for i, offset in enumerate(offsets)]
     target = ids[approval_index]
@@ -81,12 +81,11 @@ def test_approval_keeps_other_pending_holds(setup, signin, pending_bookings, off
             assert conn.scalar(select(func.count()).select_from(h).where(
                 h.c.reservation_id == ident, h.c.event_type == "VEHICLE_REASSIGNED")) == 0
     if len(set(offsets)) == 1:
-        blocked = request_booking(3, expected=409)
-        assert blocked["errorCode"] == "RENTAL_UNAVAILABLE"
+        accepted = request_booking(3)
+        assert accepted["reservationStatus"] == "REQUESTED"
 
 
-def test_approved_booking_can_still_be_reassigned(setup, signin, pending_bookings, monkeypatch):
-    from app import availability
+def test_approval_does_not_move_existing_approved_vehicle(setup, signin, pending_bookings):
     tables, request_booking = pending_bookings
     ids = [request_booking(i)["reservationId"] for i in range(3)]
     headers = signin()
@@ -96,25 +95,17 @@ def test_approved_booking_can_still_be_reassigned(setup, signin, pending_booking
     r = tables["MSP_RESERVATION"]
     with setup["engine"].connect() as conn:
         original = conn.scalar(select(r.c.assigned_vehicle_id).where(r.c.reservation_id == ids[0]))
-    solve = availability.solve_intervals
-    def move_approved(jobs, fixed, **kwargs):
-        result = solve(jobs, fixed, **kwargs)
-        if result[ids[0]] == original:
-            other = next(ident for ident in ids[1:] if result[ident] != original)
-            result[ids[0]], result[other] = result[other], result[ids[0]]
-        return result
-    monkeypatch.setattr(availability, "solve_intervals", move_approved)
-    assert approve(ids[1]).status_code == 200
+    result = approve(ids[1])
+    assert result.status_code == 200 and result.json()["currentState"] == "REJECTED"
     with setup["engine"].connect() as conn:
-        rows = {row["reservation_id"]: row for row in conn.execute(select(r)).mappings()}
-        assert rows[ids[0]]["assigned_vehicle_id"] != original
-        assert rows[ids[0]]["vehicle_assignment_status"] == "REALLOCATED"
-        assert rows[ids[2]]["reservation_status"] == "REQUESTED"
-        assert rows[ids[2]]["assigned_vehicle_id"] is None
-        assert rows[ids[0]]["assigned_vehicle_id"] != rows[ids[1]]["assigned_vehicle_id"]
+        records = {row["reservation_id"]: row for row in conn.execute(select(r)).mappings()}
+        assert records[ids[0]]["assigned_vehicle_id"] == original
+        assert records[ids[0]]["vehicle_assignment_status"] == "PROVISIONAL"
+        assert records[ids[1]]["reservation_status"] == "REJECTED"
+        assert records[ids[2]]["reservation_status"] == "REQUESTED"
+        assert records[ids[2]]["assigned_vehicle_id"] is not None
         h = tables["MSP_RESERVATION_HISTORY"]
-        assert conn.scalar(select(func.count()).select_from(h).where(
-            h.c.reservation_id == ids[0], h.c.event_type == "VEHICLE_REASSIGNED")) == 1
+        assert conn.scalar(select(func.count()).select_from(h).where(h.c.event_type == "VEHICLE_REASSIGNED")) == 0
 
 
 def test_changed_approved_booking_still_raises_conflict(setup, pending_bookings):

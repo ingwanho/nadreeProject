@@ -67,9 +67,10 @@ def test_first_self_post_transfers_approved_work_without_changing_business_data(
     ctx = privacy
     _, book = pending_bookings
     own, primary = signin("general"), signin()
-    ids = [book(i)["reservationId"] for i in range(2)]
-    for ident in ids:
-        approve(ctx, own, ident)
+    ids = []
+    for i in range(2):
+        ids.append(book(i)["reservationId"])
+        approve(ctx, own, ids[-1])
     live_rental(ctx, ids[0])
     before = snapshot(ctx)
 

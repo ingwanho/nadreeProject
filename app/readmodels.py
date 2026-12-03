@@ -130,13 +130,17 @@ def operation_query(request, root):
     common = [c.c.rental_contract_id, effective_contract.label("contract_status"), c.c.actual_end_time, c.c.planned_end_date]
     booked = select((literal("BO") + r.c.reservation_id).label("booked_no"), r.c.reservation_id, *common,
         status_expression(request.app.state.settings, r, now()).label("reservation_status"), case((with_contract, literal("RENTAL")), else_=literal("RESERVATION")).label("record_type"),
-        case((with_contract, c.c.vehicle_id), else_=r.c.assigned_vehicle_id).label("vehicle_id"),
+        case((with_contract, c.c.vehicle_id), else_=func.coalesce(r.c.assigned_vehicle_id,
+            r.c.required_criteria_json["requestedVehicleId"].as_string(),
+            r.c.required_criteria_json["onsiteVehicleId"].as_string())).label("vehicle_id"),
+        case((with_contract, c.c.vehicle_id), else_=r.c.assigned_vehicle_id).label("assigned_vehicle_id"),
         case((with_contract, c.c.uid_token), else_=r.c.uid_token).label("uid_token"),
         case((with_contract, c.c.actual_start_time), else_=r.c.start_datetime).label("begin"),
         r.c.end_datetime.label("reservation_end"))
     booked = booked.select_from(r.outerjoin(c, c.c.reservation_id == r.c.reservation_id)).where(r.c.spot_master_id == root["spot_master_id"])
     walkin = select((literal("RT") + c.c.rental_contract_id).label("booked_no"), c.c.reservation_id, *common,
-        literal(None).label("reservation_status"), literal("RENTAL").label("record_type"), c.c.vehicle_id, c.c.uid_token,
+        literal(None).label("reservation_status"), literal("RENTAL").label("record_type"), c.c.vehicle_id,
+        c.c.vehicle_id.label("assigned_vehicle_id"), c.c.uid_token,
         c.c.actual_start_time.label("begin"), literal(None).label("reservation_end")).where(
             c.c.reservation_id.is_(None), c.c.pickup_spot_master_id == root["spot_master_id"])
     return union_all(booked, walkin).subquery("operations")
@@ -407,7 +411,7 @@ def calendar(body: Calendar, request: Request, session: Session = DB):
                 "canHandOver": False, "handoverBlockedReason": "SPOT_ACCESS_DENIED"})
         add_event(ident, key, "RESERVATION", r["reservation_id"], None, r["start_datetime"], finish, "PLANNED", r["reservation_status"],
             r["vehicle_assignment_status"], r["reservation_status"] == "APPROVED",
-            not is_onsite(r) and r["vehicle_assignment_status"] in MOVABLE + ("SOFT_HOLD",),
+            r["reservation_status"] == "APPROVED" and not is_onsite(r) and r["vehicle_assignment_status"] in MOVABLE,
             record_actions(request, r, None, can_hand_over=handover["canHandOver"]), r["updated_at"],
             payment_info={**payment_flags(request.app.state.settings, r), **handover, **receipt_view(request, r)})
     for c in contracts:

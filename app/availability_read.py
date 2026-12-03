@@ -71,12 +71,12 @@ def load_search(request, session, spots, body):
     recovery_statuses = ("APPROVED", "HANDOVER_PENDING", "EXPIRED")
     reservations = rows(session, booking, or_(
         booking.c.spot_master_id.in_(spot_ids) & booking.c.model_id.in_(model_rows) &
-        booking.c.reservation_status.in_(("REQUESTED", "APPROVED")),
+        booking.c.reservation_status == "APPROVED",
         booking.c.assigned_vehicle_id.in_(ids) & booking.c.reservation_status.in_(recovery_statuses)))
     recovery, v2_ids = defaultdict(list), []
     for row in reservations:
         key = row["spot_master_id"], row["model_id"]
-        if key in groups and row["reservation_status"] in ("REQUESTED", "APPROVED"):
+        if key in groups and row["reservation_status"] == "APPROVED":
             groups[key]["assignment"]["reservations"].append(row)
             criteria = row.get("required_criteria_json") or {}
             if isinstance(criteria, dict) and criteria.get("handoverFlowVersion") == 2:

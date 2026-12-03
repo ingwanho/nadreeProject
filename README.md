@@ -1,6 +1,8 @@
 # Nadree API 구현 안내
 
-2026-12-02 **승인 보증금 서버 반영 완료**: `505d70d`, RIDERLOG_V2_DATA_TEST 인계 `deposit_amount`·CHECK 적용(35→36컬럼), 기존24행·기존값·NULL 보존·잔여계획0·API 재시작 완료. 관련 격리 **63 passed**, 별도 로컬 MySQL DDL·경계값 검사 통과. 총액95/보증금20이면 대여75이며 재합산하지 않는다. 로컬/공개 헬스·Swagger 정상·105경로/111메서드. env·키·Firebase·S3 변경과 실제 업무 승인/결제 시험 없음. [실제 서버 결과·미검증](docs/approval-deposit-server-verification-2026-12-02.md), [프론트 계약](docs/approval-deposit-handoff-2026-12-02.md).
+2026-12-03 **신청 차량 연결·승인 이후 점유 — 로컬 구현, 서버 미적용**: 일반/현장 신청부터 실제 차량 ID·번호·모델·이미지를 조회하고 거절 이력에서도 보존한다. 대기 요청은 점유하지 않고 최종금액 승인 성공 즉시 인계 시작 전부터 해당 기간을 막는다. 승인 충돌은 다른 차량으로 바꾸지 않고 HTTP200/REJECTED·rejectionReasonCode=VEHICLE_UNAVAILABLE로 처리하며 거절 알림을 큐에 넣는다. 새 DB 마이그레이션/env/Firebase 변경은 없다. 전체 격리 **1,084 passed / 23 skipped**, 실패0. 최종 관련23개와 엑셀 예시139개도 통과했다. [프론트 계약·서버 적용](docs/request-vehicle-link-handoff-2026-12-03.md).
+
+2026-12-02 **승인 보증금 서버 반영 완료**: `505d70d`, RIDERLOG_V2_DATA_TEST 인계 `deposit_amount`·CHECK 적용(35→36컬럼), 기존24행·기존값·NULL 보존·잔여계획0·API 재시작 완료. 관련 격리 **63 passed**, 별도 로컬 MySQL DDL·경계값 검사 통과. 총액95/보증금20이면 대여75이며 재합산하지 않는다. 로컬/공개 헬스·Swagger 정상·105경로/111메서드. env·키·Firebase·S3 변경과 실제 업무 승인/결제 시험 없음. [실제 서버 결과·미검증](docs/approval-deposit-server-verification-2026-12-02.md), [서버 결과 포함 프론트 전달·앱 테스트 순서](docs/approval-deposit-handoff-2026-12-02.md).
 
 [최신 프론트 전달 — 웹 출시 요청 처리 결과](docs/frontend-web-release-handoff-2026-12-01.md): 공개 조회 제한·429/Retry-After, 당일/과거 일반 예약 판정, 이미지403 복구의 실제 서버 근거와 브라우저/WebView·인증 예약 연계 확인 순서를 정리했다.
 

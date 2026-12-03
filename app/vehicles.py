@@ -114,7 +114,7 @@ def recent_rentals(request, session, root, vehicle_id):
         "startDatetime": iso(request, r["begin"]), "plannedEndDate": r["planned_end_date"] or
             (local_date(request, r["reservation_end"]) if r["reservation_end"] else None),
         "actualEndTime": iso(request, r["actual_end_time"]),
-        "vehicleAssociation": "CURRENT" if r["vehicle_id"] == vehicle_id else "PREVIOUS_ASSIGNMENT"}
+        "vehicleAssociation": "CURRENT" if r["assigned_vehicle_id"] == vehicle_id else "PREVIOUS_ASSIGNMENT"}
         for r in records]
 
 
@@ -160,7 +160,7 @@ def untracked_rent(body: UntrackedRent, request: Request, session: Session = DB)
         end = day_end(request, body.endDate)
         r = request.app.state.db.table("MSP_RESERVATION")
         if session.execute(select(r.c.reservation_id).where(r.c.assigned_vehicle_id == ident,
-            r.c.reservation_status.in_(("REQUESTED", "APPROVED")), r.c.start_datetime < end, r.c.end_datetime >= at)).first():
+            r.c.reservation_status == "APPROVED", r.c.start_datetime < end, r.c.end_datetime >= at)).first():
             raise Problem(409, "VEHICLE_UNAVAILABLE")
         compute_assignment(request, session, root, vehicles, contracts, maintenance=(ident, at, end))
         status, until, operation = "UNTRACKED_RENT", body.endDate, body.clientRequestId

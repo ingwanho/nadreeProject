@@ -250,11 +250,11 @@ def insert_reservation(request, session, spot, item, uid, return_date, *, key=No
     at, ident = now(), str(uuid.uuid4())
     candidate.update(reservation_id=ident, uid_token=uid, spot_master_id=spot["spot_master_id"],
         reservation_status="APPROVED" if approved else "REQUESTED", vehicle_assignment_status="PROVISIONAL" if approved else "SOFT_HOLD",
-        assigned_vehicle_id=item["vehicle"]["vehicle_id"] if approved else None, client_request_id=key,
+        assigned_vehicle_id=item["vehicle"]["vehicle_id"], client_request_id=key,
         hold_expires_at=day_end(request, return_date), delivery_request_type="PICKUP",
         created_at=at, updated_at=at)
     candidate["required_criteria_json"].update(requestType="WALK_IN", customerReceiptRequired=False, handoverFlowVersion=2,
-        onsiteVehicleId=item["vehicle"]["vehicle_id"], onsiteRequest=evidence,
+        onsiteVehicleId=item["vehicle"]["vehicle_id"], requestedVehicleId=item["vehicle"]["vehicle_id"], onsiteRequest=evidence,
         paymentMethod=EXTERNAL, quote=price,
         selected={"spotMasterId": spot["spot_master_id"], "modelId": item["rental"]["model_id"],
                   "priceOptionId": price["pricingTiers"][0]["priceOptionId"]},

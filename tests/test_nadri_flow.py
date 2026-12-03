@@ -183,7 +183,7 @@ def test_nadri_reservation_payment_checkout_and_return(setup, signin, monkeypatc
     assert {item["token"] for item in reservation_push["recipients"]} == {
         "admin-device", "general-device", "general2-device"}
 
-    # A pending request holds the only vehicle for the overlapping period.
+    # Pending requests may share the same vehicle until one is approved.
     second_login = client.post("/api/v1/nadree/user/login", json={"UID": "user-flow-second"})
     assert second_login.status_code == 200, second_login.text
     second_headers = {"Authorization": "Bearer " + second_login.json()["accessToken"]}
@@ -191,7 +191,7 @@ def test_nadri_reservation_payment_checkout_and_return(setup, signin, monkeypatc
     blocked = client.post("/api/v1/nadree/rental/request", headers=second_headers, json={
         "spotMasterId": "root", "modelId": "model-125", "startDate": start.isoformat(),
         "returnDate": end.isoformat(), "totalPrice": price, "currency": "USD", "deliveryRequested": False})
-    assert blocked.status_code == 409 and blocked.json()["errorCode"] == "RENTAL_UNAVAILABLE"
+    assert blocked.status_code == 200 and blocked.json()["reservationStatus"] == "REQUESTED"
 
     # A legacy expiry value must not block approval now that approval has no timeout.
     with setup["engine"].begin() as conn:

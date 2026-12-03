@@ -279,11 +279,13 @@ def detail_fields(request, session, reservation, contract, *, detailed=False, ad
         row = current(request, session, reservation["reservation_id"])
     criteria = (reservation or {}).get("required_criteria_json") or {}
     currency = (criteria.get("quote") or {}).get("currency")
-    vehicle_id = (contract or {}).get("vehicle_id") or (reservation or {}).get("assigned_vehicle_id") or criteria.get("onsiteVehicleId")
+    vehicle_id = ((contract or {}).get("vehicle_id") or (reservation or {}).get("assigned_vehicle_id")
+                  or criteria.get("requestedVehicleId") or criteria.get("onsiteVehicleId"))
     values = {"handoverId": row["handover_id"] if row else None, "finalPrice": row["final_price"] if row else None,
         "depositAmount": (row.get("deposit_amount") or 0) if row else 0,
         "currency": currency, "handover": eligibility(request, session, row, admin_id=admin_id) if row else None,
         "vehicleId": vehicle_id, "form": None, "media": media_summary(row) if row and detailed else None}
+    values["requestedVehicleId"] = criteria.get("requestedVehicleId") or criteria.get("onsiteVehicleId")
     if detailed:
         if row:
             if not admin_id or row.get("submitted_at"):

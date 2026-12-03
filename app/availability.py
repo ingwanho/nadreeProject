@@ -80,12 +80,12 @@ def compute_assignment(request, session, spot, vehicles, contracts, *, candidate
     if len(models) != 1:
         raise Problem(409, "MODEL_ASSIGNMENT_INCONSISTENT")
     t = request.app.state.db.table("MSP_RESERVATION")
-    # REQUESTED 예약도 승인 전까지는 선착순 용량을 점유한다. 그렇지 않으면
-    # 같은 모델·기간의 동시 요청이 모두 통과한 뒤 승인 순서가 결과를 바꾼다.
+    # Request-time vehicle links are informational; capacity is held on approval.
     reservations = (rows(session, t, t.c.spot_master_id == spot["spot_master_id"],
-                         t.c.model_id.in_(models), t.c.reservation_status.in_(("REQUESTED", "APPROVED")))
+                         t.c.model_id.in_(models), t.c.reservation_status == "APPROVED")
                     if search_inputs is None else search_inputs["reservations"])
-    reservations = [r for r in reservations if r["reservation_id"] != omit_reservation and reservation_end(request, r) > at]
+    reservations = [r for r in reservations if r["reservation_status"] == "APPROVED"
+                    and r["reservation_id"] != omit_reservation and reservation_end(request, r) > at]
     started_handovers = set()
     v2_ids = [r["reservation_id"] for r in reservations
               if (r.get("required_criteria_json") or {}).get("handoverFlowVersion") == 2]
@@ -152,6 +152,8 @@ def compute_assignment(request, session, spot, vehicles, contracts, *, candidate
                     or ident == r.get("assigned_vehicle_id") or ident == onsite_vehicle]
         if onsite_vehicle:
             eligible = [ident for ident in eligible if ident == onsite_vehicle]
+        if r.get("reservation_status") == "APPROVED" or (r.get("required_criteria_json") or {}).get("requestedVehicleId"):
+            eligible = [ident for ident in eligible if ident == r["assigned_vehicle_id"]]
         if r["vehicle_assignment_status"] == "LOCKED" or r["reservation_id"] in started_handovers:
             eligible = [ident for ident in eligible if ident == r["assigned_vehicle_id"]]
         elif r["vehicle_assignment_status"] not in MOVABLE + ("SOFT_HOLD",):
@@ -190,8 +192,7 @@ def apply_assignments(request, session, assignments, reservations, actor_id, *, 
     table = request.app.state.db.table("MSP_RESERVATION")
     for ident, vehicle_id in assignments.items():
         previous = reservations[ident]
-        # Pending requests participate in capacity planning, but their solver
-        # assignments are hypothetical until that request itself is approved.
+        # Pending requests do not participate in other reservations' assignments.
         if previous["reservation_status"] == "REQUESTED":
             continue
         if ident == skip or previous["assigned_vehicle_id"] == vehicle_id:

@@ -112,10 +112,11 @@ def scenario(ctx, case):
 
 
 @pytest.mark.parametrize("case", CASES)
-def test_availability_matches_pre_optimization_response(inventory, case):
+def test_availability_preserves_contract_with_approved_only_occupancy(inventory, case):
     body = scenario(inventory, case)
     response = inventory["client"].post(PATH, json=body)
-    expected = json.loads(GOLDEN.read_text())[case]
+    # Pending links no longer consume capacity; all other golden cases stay unchanged.
+    expected = json.loads(GOLDEN.read_text())["prices" if case == "requested" else case]
     assert {"status": response.status_code, "body": response.json()} == expected
 
 

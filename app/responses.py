@@ -339,6 +339,8 @@ class ReceiptInfo(BaseModel):
 class CustomerRecord(ReceiptInfo):
     vehicleId: str | None = None
     vehicleNo: str | None = None
+    requestedVehicleId: str | None = Field(default=None, description="Original request vehicle, retained separately from later assignment changes. Null if no historical vehicle was recorded.")
+    vehicle: dict[str, Any] | None = Field(default=None, description="Linked vehicle ID, plate, model and display image. Present for new pending/rejected requests; this information alone does not mean capacity is occupied.")
     handoverId: str | None = None
     finalPrice: int | None = None
     depositAmount: int = Field(default=0, ge=0, description="USD deposit included in finalPrice. Returned as 0 before approval or when a historical deposit is missing or null. Rental amount is finalPrice minus depositAmount once approved.")
@@ -425,6 +427,10 @@ class CustomerAvailability(Status):
 
 
 class CustomerRequest(Status):
+    vehicleId: str | None = None
+    vehicleNo: str | None = None
+    requestedVehicleId: str | None = Field(default=None, description="Original request vehicle, retained separately from later assignment changes. Null if no historical vehicle was recorded.")
+    vehicle: dict[str, Any] | None = Field(default=None, description="Linked vehicle ID, plate, model and display image. Present for new pending/rejected requests; this information alone does not mean capacity is occupied.")
     paymentMethod: Literal["EXTERNAL", "PAYPAL"]
     onlinePaymentEnabled: bool
     paymentDeadline: str | None = None
