@@ -41,7 +41,7 @@ EC2 역할에 [S3 추가 정책](../deployment/s3-handover-policy.json)의 버�
 
 기본 업로드 제한은 MP4 영상 50MiB·실제 0초 초과~10초 이하, JPEG/PNG/WebP 사진 10MiB다. 서버가 발급한 POST의 모든 fields와 실제 파일을 S3로 전송하고, API complete 성공 후 READY로 표시한다. 임시 업로드 주소는 조회 주소로 쓰지 않는다. 완료 시 HEAD→다운로드 검사→ETag/VersionId 고정 복사하며, 사진·영상 조회 API에서 임시 GET URL을 발급한다. [POST 정책](https://docs.aws.amazon.com/boto3/latest/reference/services/s3/client/generate_presigned_post.html), [다운로드 조건](https://docs.aws.amazon.com/boto3/latest/reference/services/s3/client/get_object.html), [복사 조건](https://docs.aws.amazon.com/boto3/latest/reference/services/s3/client/copy_object.html), [ffprobe](https://ffmpeg.org/ffprobe.html) 계약을 따른다.
 
-확정 자료의 자동 보관·삭제 기간은 정하지 않았고 채팅 90일 정책을 적용하지 않는다. 임시 prefix만 별도 lifecycle로 정리할 수 있으며 기간은 운영에서 정한다. 버전 관리 버킷이면 임시 비현재 버전 정리도 함께 검토한다. S3 정책·CORS·lifecycle·ffprobe 설치는 이번 로컬 작업에서 실행하지 않았다.
+2026-12-04 정책 갱신: 인계의 확정·임시 S3 파일은 채팅과 동일한 실제 렌트 종료 후90일 기준의 전용 배치로 삭제한다. 별도 백업은 사용자가 서버에서 없음으로 확인해 이번 작업에서 제외했다. 이전의 보관기간 미정 정책을 대체한다. [최신 삭제 계약·권한·배치 적용](handover-media-retention-2026-12-04.md)을 따르며, 새 삭제 기능의 서버 적용은 별도다.
 
 ## 서버 적용 순서
 

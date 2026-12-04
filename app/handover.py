@@ -663,7 +663,7 @@ def get_media(handover_id: str, request: Request, session=DB):
     items = [{"assetId": slot["uploadId"], "kind": kind, "contentType": slot["contentType"],
         "durationSeconds": slot.get("durationSeconds"), "url": adapter.url(slot["key"]),
         "expiresAt": iso(request, now() + timedelta(seconds=adapter.ttl))}
-        for kind, slot in (h.get("media_state_json") or {}).items() if slot.get("status") == "READY"]
+        for kind, slot in (h.get("media_state_json") or {}).items() if kind in SLOTS and slot.get("status") == "READY"]
     return {"status": "success", "handoverId": h["handover_id"], "items": items}
 
 

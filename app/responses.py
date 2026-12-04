@@ -57,7 +57,8 @@ class HandoverProgress(BaseModel):
 
 class HandoverMediaState(BaseModel):
     required: bool
-    status: Literal["NOT_UPLOADED", "UPLOADING", "READY", "SKIPPED"]
+    status: Literal["NOT_UPLOADED", "UPLOADING", "READY", "SKIPPED", "DELETED"] = Field(
+        description="DELETED means the returned rental's 90-day media retention expired. No asset URL is available; form and rental records remain.")
     contentType: str | None = None
     sizeBytes: int | None = None
     durationSeconds: float | None = None

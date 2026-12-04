@@ -1,7 +1,8 @@
 """Read-only list batching regressions on disposable, synthetic SQLite data.
 
 The golden hashes cover complete HTTP JSON from the pre-optimization ee1985c
-source. Only expiring S3 signing query parameters are normalized. No customer
+source. The OpenAPI hash alone includes the approved 2026-12-04 retention
+contract update. Only expiring S3 signing query parameters are normalized. No customer
 data, real credentials, network services or service database are used.
 """
 import copy

@@ -974,3 +974,21 @@ OPENAPI_STATUS_EXAMPLES[("POST", "/nadreego/booking/action")] = {200: {
         "data": {"bookedNo": "BONRTEST-RES-REQ-001", "reservationStatus": "REJECTED", "vehicleAssignmentStatus": "RELEASED",
             "vehicleId": _REQUEST_VEHICLE["vehicleId"], "rejectionReasonCode": "VEHICLE_UNAVAILABLE"}},
 }}
+
+# Expired handover media keep the contract/form; media queries return no URLs.
+_EXPIRED_HANDOVER = {**OPENAPI_EXAMPLES['HandoverResult'], 'item': {
+    **OPENAPI_EXAMPLES['HandoverResult']['item'], 'handoverStatus': 'STARTED',
+    'canStartRental': False, 'startBlockedReasons': ['HANDOVER_CLOSED'],
+    'rentalContractId': 'NRTEST-CONTRACT-RETURNED-001',
+    'customerStatus': 'CONFIRMED', 'adminStatus': 'CONFIRMED', 'signatureStatus': 'COMPLETED',
+    'signatureCompletedAt': '2026-09-01T12:00:00+08:00', 'signatureActorUid': 'NRTEST-USER-001',
+    'form': {**OPENAPI_EXAMPLES['HandoverResult']['item']['form'], 'startDate': '2026-09-01', 'returnDate': '2026-09-04'},
+    'media': {name: {'required': slot['required'], 'status': 'DELETED'}
+              for name, slot in OPENAPI_EXAMPLES['HandoverResult']['item']['media'].items()},
+}}
+for _path in ('/api/v1/nadree/rental/handovers/{handover_id}', '/nadreego/handovers/{handover_id}'):
+    OPENAPI_STATUS_EXAMPLES.setdefault(('GET', _path), {}).setdefault(200, {}).update({
+        'available': OPENAPI_EXAMPLES['HandoverResult'], 'retentionDeleted': _EXPIRED_HANDOVER})
+    OPENAPI_STATUS_EXAMPLES.setdefault(('GET', _path + '/media'), {}).setdefault(200, {}).update({
+        'available': OPENAPI_EXAMPLES['HandoverMediaResult'],
+        'retentionDeleted': {'status': 'success', 'handoverId': _TEST_HANDOVER_ID, 'items': []}})

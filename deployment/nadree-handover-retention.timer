@@ -1,0 +1,10 @@
+[Unit]
+Description=Run handover retention daily at 04:30 Bali time
+
+[Timer]
+OnCalendar=*-*-* 20:30:00 UTC
+Persistent=true
+Unit=nadree-handover-retention.service
+
+[Install]
+WantedBy=timers.target

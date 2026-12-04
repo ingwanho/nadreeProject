@@ -1,5 +1,5 @@
 purpose:
-  stands_in_for: S3 HeadObject, GetObject and CopyObject on a synthetic private bucket.
+  stands_in_for: S3 HeadObject, GetObject, CopyObject, ListObjectVersions and DeleteObjects on a synthetic private bucket.
   unblocks: Local verification of source-version pinning and storage failure handling; does not verify AWS IAM or media decoding.
 assumptions:
   - id: source-pinning
@@ -28,3 +28,14 @@ fingerprints:
     date: '2026-11-24'
     commit: f974fc2 plus uncommitted handover changes
     cli: 1.74.0
+
+  # Retention extension below is supported by local protocol checks, not by a live IAM test.
+retention_2026_12_04:
+  source_policy: Actual returned rental age >= 90 days; original and temporary handover prefixes only.
+  backup_scope: User confirmed no existing backup data; separate backup audit/deletion excluded.
+  storage_contract_sources:
+    - https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectVersions.html
+    - https://docs.aws.amazon.com/boto3/latest/reference/services/s3/client/list_object_versions.html
+  wire_evidence: '2026-12-04: actual boto3 HTTP list/delete, version and null-version deletion, marker cleanup and partial-200-error detection passed against the local Postman simulation. Existing upload/copy failure scenarios also passed; total 24 checks, no skips.'
+  logical_evidence: SQL tests cover 90-day boundaries, status/identity matching, rollback and retries; protocol mocks do not prove the policy clock.
+  live_limitations: 'No live deletion, IAM, versioning, Object Lock or production database verification. Source AWS read authentication failed; user supplied server backup absence confirmation.'

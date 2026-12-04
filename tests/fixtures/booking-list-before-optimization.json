@@ -143,7 +143,14 @@
     },
     "openapi": {
       "httpStatus": 200,
-      "sha256": "bfba733d1e84819895d87d823b0a638fb320fa31e335d5f0616ff64426e4fa4a"
+      "sha256": "073500a5b97b10845dbbad7ad7920c6e8fb5e052f9ca9dfdbae8fdfc809993e0"
     }
-  }
+  },
+  "contractUpdates": [
+    {
+      "date": "2026-12-04",
+      "case": "openapi",
+      "reason": "Approved 90-day media deletion: DELETED state and expired-media response examples. Original 35 HTTP response hashes remain unchanged."
+    }
+  ]
 }
