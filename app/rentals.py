@@ -245,15 +245,30 @@ def check_handover_reservation(request, r, item, vehicles, tiers):
         raise Problem(409, "ONSITE_REQUEST_EXPIRED")
 
 
-def booking_handover_status(request, session, root, reservation, *, payments=None, cache=None):
+def booking_handover_status(request, session, root, reservation, *, payments=None, cache=None, read_context=None):
     """Read-only action eligibility using the same guards as the locked write API."""
+    if read_context is not None:
+        key = root["spot_master_id"], (reservation or {}).get("reservation_id"), read_context.admin_id
+        if key not in read_context.status_cache:
+            read_context.status_cache[key] = _booking_handover_status(
+                request, session, root, reservation, payments=payments,
+                cache=read_context.model_cache, read_context=read_context)
+        return dict(read_context.status_cache[key])
+    return _booking_handover_status(request, session, root, reservation, payments=payments, cache=cache)
+
+
+def _booking_handover_status(request, session, root, reservation, *, payments=None, cache=None, read_context=None):
     if not reservation or reservation["reservation_status"] != "APPROVED":
         return {"canHandOver": False, "handoverBlockedReason": "RESERVATION_NOT_APPROVED"}
     from app.handover import current, is_v2, summary
     if is_v2(reservation):
-        h = current(request, session, reservation["reservation_id"], include_canceled=False)
-        from app.security import principal
-        admin_id = principal(request, session).admin["admin_id"]
+        h = (read_context.current(reservation["reservation_id"], include_canceled=False) if read_context is not None else
+             current(request, session, reservation["reservation_id"], include_canceled=False))
+        if read_context is not None and read_context.admin_id is not None:
+            admin_id = read_context.admin_id
+        else:
+            from app.security import principal
+            admin_id = principal(request, session).admin["admin_id"]
         if not h:
             return {"canHandOver": False, "handoverBlockedReason": "HANDOVER_REQUIRED"}
         status = summary(h, admin_id=admin_id)
@@ -262,29 +277,45 @@ def booking_handover_status(request, session, root, reservation, *, payments=Non
     try:
         cache = cache if cache is not None else {}
         model_id = reservation["model_id"]
-        if model_id not in cache:
+        cache_key = (root["spot_master_id"], model_id) if read_context is not None else model_id
+        if cache_key not in cache:
             vehicles = fleet(request, session, root, model_id=model_id)
-            cache[model_id] = (vehicles, contracts_for(request, session, list(vehicles)),
+            cache[cache_key] = (vehicles, contracts_for(request, session, list(vehicles)),
                                load_tiers(request, session, root["spot_master_id"]))
-        vehicles, contracts, tiers = cache[model_id]
+        vehicles, contracts, tiers = cache[cache_key]
         item = vehicles.get(reservation["assigned_vehicle_id"])
         if item is None:
             raise Problem(404, "VEHICLE_NOT_FOUND")
-        require_no_contract(request, session, reservation)
+        if read_context is None:
+            require_no_contract(request, session, reservation)
+        else:
+            read_context.require_no_contract(reservation)
         check_handover_vehicle(request, item, contracts, tiers)
         check_handover_reservation(request, reservation, item, vehicles, tiers)
-        customer(request, session, reservation["uid_token"])
+        if read_context is None:
+            customer(request, session, reservation["uid_token"])
+        else:
+            read_context.customer(reservation["uid_token"])
         if payment_method(reservation) == EXTERNAL:
-            require_no_payment_records(request.app.state.db, session, reservation)
+            if read_context is None:
+                require_no_payment_records(request.app.state.db, session, reservation)
+            else:
+                read_context.require_no_payment_records(reservation)
         else:
             if payments is None:
-                t = request.app.state.db.table("MSP_RENTAL_PAYMENT")
-                payments = session.execute(select(t).where(t.c.reservation_id == reservation["reservation_id"],
-                    t.c.payment_environment == request.app.state.settings.paypal_environment)).mappings().all()
+                if read_context is None:
+                    t = request.app.state.db.table("MSP_RENTAL_PAYMENT")
+                    payments = session.execute(select(t).where(t.c.reservation_id == reservation["reservation_id"],
+                        t.c.payment_environment == request.app.state.settings.paypal_environment)).mappings().all()
+                else:
+                    payments = [p for p in read_context.payments(reservation["reservation_id"])
+                                if p["payment_environment"] == request.app.state.settings.paypal_environment]
             paid_booking_payment(payments)
+        inputs = ({"search_inputs": read_context.assignment_inputs(root, model_id, tiers)}
+                  if read_context is not None else {})
         compute_assignment(request, session, root, vehicles, contracts,
             checkout=(item["vehicle"]["vehicle_id"], now(), day_end(request, local_date(request, reservation["end_datetime"]))),
-            omit_reservation=reservation["reservation_id"])
+            omit_reservation=reservation["reservation_id"], **inputs)
     except Problem as error:
         return {"canHandOver": False, "handoverBlockedReason": error.code}
     return {"canHandOver": True, "handoverBlockedReason": None}

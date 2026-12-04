@@ -7,7 +7,7 @@ from time import perf_counter
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import String, func, literal, or_, select, union_all, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -43,6 +43,7 @@ user_router = APIRouter(prefix="/api/v1/nadree/user", tags=["Nadree customer use
 DB = Depends(transaction, scope="function")
 PAYMENT_DB = Depends(payment_transaction, scope="function")
 USER_REFRESH_PREFIX = "nadri.rt."
+_NOT_LOADED = object()
 firebase_id_token = HTTPBearer(auto_error=False, scheme_name="FirebaseIDToken",
                                description="Firebase ID token used for customer sign-in")
 customer_access_token = HTTPBearer(auto_error=False, scheme_name="NadreeUserAccessToken",
@@ -409,6 +410,41 @@ def _latest_payment(request, session, reservation_id=None, contract_id=None):
                            .order_by(table.c.payment_id.desc())).mappings().first()
 
 
+def _page_payments(request, session, records):
+    """Keep the existing reservation-OR-contract lookup and payment-id priority."""
+    keys = [((contract or {}).get("reservation_id") if contract else (reservation or {}).get("reservation_id"),
+             (contract or {}).get("rental_contract_id")) for reservation, contract in records]
+    if not keys:
+        return []
+    table = _db(request).table("MSP_RENTAL_PAYMENT")
+    sources = [select(literal(index).label("record_key"),
+                      literal(rid, type_=String(50)).label("reservation_id"),
+                      literal(cid, type_=String(50)).label("rental_contract_id"))
+               for index, (rid, cid) in enumerate(keys)]
+    page = (union_all(*sources) if len(sources) > 1 else sources[0]).cte("customer_page_records")
+    ranked = select(page.c.record_key, table, func.row_number().over(
+        partition_by=page.c.record_key, order_by=table.c.payment_id.desc()).label("rn")).select_from(
+        page.join(table, or_(table.c.reservation_id == page.c.reservation_id,
+                            table.c.rental_contract_id == page.c.rental_contract_id))).where(
+        table.c.payment_environment == request.app.state.settings.paypal_environment).subquery()
+    latest = {row["record_key"]: {column.name: row[column.name] for column in table.c}
+              for row in session.execute(select(ranked).where(ranked.c.rn == 1)).mappings()}
+    return [latest.get(index) for index in range(len(keys))]
+
+
+def _page_approval_times(request, session, records):
+    ids = {reservation["reservation_id"] for reservation, _ in records
+           if reservation and payment_method(reservation) == PAYPAL}
+    if not ids:
+        return {}
+    history = _db(request).table("MSP_RESERVATION_HISTORY")
+    ranked = select(history.c.reservation_id, history.c.created_at, func.row_number().over(
+        partition_by=history.c.reservation_id, order_by=history.c.created_at.asc()).label("rn")).where(
+        history.c.reservation_id.in_(ids), history.c.event_type == "APPROVED").subquery()
+    return {row["reservation_id"]: row["created_at"]
+            for row in session.execute(select(ranked).where(ranked.c.rn == 1)).mappings()}
+
+
 def _record_vehicle_id(reservation, contract):
     criteria = (reservation or {}).get("required_criteria_json") or {}
     onsite_vehicle = criteria.get("onsiteVehicleId") if isinstance(criteria, dict) else None
@@ -425,7 +461,8 @@ def _vehicle_summary(ident, number, model):
             "vehicleImageKey": model.get("modelImageKey"), "vehicleImageUrl": model.get("modelImageUrl")}
 
 
-def _record_view(request, reservation, contract, payment, spot, model, *, session=None, vehicle_images=None, vehicle_numbers=None, detailed=False):
+def _record_view(request, reservation, contract, payment, spot, model, *, session=None, vehicle_images=None,
+                 vehicle_numbers=None, detailed=False, read_context=None, approved_at=_NOT_LOADED, model_views=None):
     from app.booking_lifecycle import projected
     reservation = projected(request.app.state.settings, reservation, now())
     if not spot:
@@ -444,7 +481,7 @@ def _record_view(request, reservation, contract, payment, spot, model, *, sessio
     pstatus = payment.get("payment_status") if payment else None
     flags = payment_flags(request.app.state.settings, reservation)
     external = flags["paymentMethod"] == EXTERNAL
-    window = _payment_window(request, session, reservation, payment) if reservation and session is not None else {}
+    window = _payment_window(request, session, reservation, payment, approved_at=approved_at) if reservation and session is not None else {}
     if external:
         availability = "WAITING_APPROVAL" if reservation_status == "REQUESTED" else "EXTERNAL_PAYMENT"
     elif contract:
@@ -493,6 +530,15 @@ def _record_view(request, reservation, contract, payment, spot, model, *, sessio
             vehicles = _db(request).table("MSP_RENTAL_VEHICLE")
             vehicle_image_key = session.scalar(select(vehicles.c.vehicle_image_key).where(
                 vehicles.c.vehicle_id == vehicle_id))
+    model_view = None
+    if model:
+        key = (id(model), vehicle_image_key)
+        if model_views is not None and key in model_views:
+            model_view = model_views[key]
+        else:
+            model_view = _model_view(request, model, vehicle_image_key=vehicle_image_key)
+            if model_views is not None:
+                model_views[key] = model_view
     result = {"recordType": "RENTAL" if contract else "RESERVATION",
             **receipt_view(request, reservation, contract),
             "reservationId": (reservation or {}).get("reservation_id"),
@@ -511,7 +557,7 @@ def _record_view(request, reservation, contract, payment, spot, model, *, sessio
             "spot": dict(_spot_view(spot), location=(criteria.get("pickupLocationSnapshot") or {})) if reservation else _spot_view(spot),
             "pickupLocationSnapshot": (contract or {}).get("pickup_location_snapshot") if contract else criteria.get("pickupLocationSnapshot"),
             "returnLocationSnapshot": (contract or {}).get("return_location_snapshot") if contract else criteria.get("returnLocationSnapshot"),
-            "model": _model_view(request, model, vehicle_image_key=vehicle_image_key) if model else None,
+            "model": model_view,
             "startDate": start_date.isoformat() if start_date else None,
             "returnDate": return_date.isoformat() if isinstance(return_date, date) else None,
             "actualStartTime": iso(request, (contract or {}).get("actual_start_time")),
@@ -530,7 +576,7 @@ def _record_view(request, reservation, contract, payment, spot, model, *, sessio
             "payment": _payment_view(payment)}
     if session is not None:
         from app.handover import detail_fields
-        extra = detail_fields(request, session, reservation, contract, detailed=detailed)
+        extra = detail_fields(request, session, reservation, contract, detailed=detailed, read_context=read_context)
         result.update(extra)
         if extra["finalPrice"] is not None:
             result["price"]["finalTotal"] = extra["finalPrice"]
@@ -559,6 +605,31 @@ def _customer_records(request, session, uid, *, completed=False, page=1, size=20
         reservations = [r for r in reservations if r["reservation_status"] in ("REQUESTED", "APPROVED", "HANDOVER_PENDING", "HANDED_OVER")]
         contracts = [c for c in contracts if c["contract_status"] in ("ON_RENT", "OVERDUE") and c["actual_end_time"] is None]
     reservation_by_id = {r["reservation_id"]: r for r in reservations}
+    records, linked = [], set()
+    for contract in contracts:
+        reservation = reservation_by_id.get(contract.get("reservation_id"))
+        if reservation:
+            linked.add(reservation["reservation_id"])
+        records.append((reservation, contract))
+    records.extend((reservation, None) for reservation in reservations if reservation["reservation_id"] not in linked)
+
+    def order(record):
+        reservation, contract = record
+        if completed:
+            return (iso(request, (contract or {}).get("actual_end_time")) or "",
+                    (contract or {}).get("rental_contract_id") or "")
+        actual = (contract or {}).get("actual_start_time")
+        begin = actual or (reservation or {}).get("start_datetime")
+        start_date = local_date(request, begin).isoformat() if begin else ""
+        return (iso(request, actual) or start_date, (reservation or {}).get("reservation_id") or "")
+
+    records.sort(key=order, reverse=completed)
+    total = len(records)
+    records = records[(page - 1) * size:page * size]
+    if not records:
+        return [], total
+    reservations = [r for r, _ in records if r]
+    contracts = [c for _, c in records if c]
     vehicle_ids = {_record_vehicle_id(r, None) for r in reservations} | {c["vehicle_id"] for c in contracts}
     vehicle_ids.discard(None)
     vehicle_models, vehicle_images, vehicle_numbers = {}, {}, {}
@@ -581,30 +652,19 @@ def _customer_records(request, session, uid, *, completed=False, page=1, size=20
     if model_ids:
         mt = db.table("MSP_VEHICLE_MODEL")
         models = {row["model_id"]: dict(row) for row in session.execute(select(mt).where(mt.c.model_id.in_(model_ids))).mappings()}
-    records = []
-    linked = set()
-    for contract in contracts:
-        reservation = reservation_by_id.get(contract.get("reservation_id"))
-        if reservation:
-            linked.add(reservation["reservation_id"])
+    from app.handover_reads import HandoverReads
+    context = HandoverReads(request, session, reservations, contracts)
+    payments = _page_payments(request, session, records)
+    approved_times = _page_approval_times(request, session, records)
+    result, model_views = [], {}
+    for (reservation, contract), payment in zip(records, payments):
         model = models.get(reservation["model_id"]) if reservation else vehicle_models.get(contract["vehicle_id"])
-        payment = _latest_payment(request, session, reservation_id=contract.get("reservation_id"), contract_id=contract["rental_contract_id"])
         spot_id = reservation["spot_master_id"] if reservation else contract["pickup_spot_master_id"]
-        records.append(_record_view(request, reservation, contract, payment, spots.get(spot_id), model,
-            session=session, vehicle_images=vehicle_images, vehicle_numbers=vehicle_numbers))
-    for reservation in reservations:
-        if reservation["reservation_id"] in linked:
-            continue
-        payment = _latest_payment(request, session, reservation_id=reservation["reservation_id"])
-        records.append(_record_view(request, reservation, None, payment, spots.get(reservation["spot_master_id"]),
-            models.get(reservation["model_id"]), session=session, vehicle_images=vehicle_images, vehicle_numbers=vehicle_numbers))
-    if completed:
-        records.sort(key=lambda item: (item.get("actualEndTime") or "", item.get("rentalContractId") or ""), reverse=True)
-    else:
-        records.sort(key=lambda item: (item.get("actualStartTime") or item.get("startDate") or "", item.get("reservationId") or ""))
-    total = len(records)
-    start = (page - 1) * size
-    return records[start:start + size], total
+        result.append(_record_view(request, reservation, contract, payment, spots.get(spot_id), model,
+            session=session, vehicle_images=vehicle_images, vehicle_numbers=vehicle_numbers,
+            read_context=context, approved_at=approved_times.get(reservation["reservation_id"]) if reservation else None,
+            model_views=model_views))
+    return result, total
 
 
 def _user_view(request, session, user):
@@ -919,15 +979,16 @@ def _reservation_for_payment(request, session, user, reservation_id):
     return dict(row)
 
 
-def _payment_window(request, session, reservation, payment=None):
+def _payment_window(request, session, reservation, payment=None, *, approved_at=_NOT_LOADED):
     flags = payment_flags(request.app.state.settings, reservation)
     if flags["paymentMethod"] == EXTERNAL:
         return {**flags, "paymentDeadline": None, "canPay": False,
                 "cannotPayReason": "ONLINE_PAYMENT_NOT_REQUIRED"}
-    history = _db(request).table("MSP_RESERVATION_HISTORY")
-    approved_at = session.execute(select(history.c.created_at).where(
-        history.c.reservation_id == reservation["reservation_id"], history.c.event_type == "APPROVED")
-        .order_by(history.c.created_at.asc()).limit(1)).scalar()
+    if approved_at is _NOT_LOADED:
+        history = _db(request).table("MSP_RESERVATION_HISTORY")
+        approved_at = session.execute(select(history.c.created_at).where(
+            history.c.reservation_id == reservation["reservation_id"], history.c.event_type == "APPROVED")
+            .order_by(history.c.created_at.asc()).limit(1)).scalar()
     approved_at = approved_at or reservation.get("created_at")
     deadline = payment_deadline(approved_at, reservation["start_datetime"])
     status = payment.get("payment_status") if payment else None

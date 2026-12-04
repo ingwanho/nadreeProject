@@ -219,13 +219,18 @@ def summary(row, *, admin_id=None):
         "startBlockedReasons": reasons}
 
 
-def eligibility(request, session, row, *, admin_id=None):
+def eligibility(request, session, row, *, admin_id=None, read_context=None):
     result = summary(row, admin_id=admin_id)
     if result["canStartRental"]:
         from app.rentals import booking_handover_status
-        master = request.app.state.db.table("MSP_SPOT_MASTER")
-        root = session.execute(select(master).where(master.c.spot_master_id == row["spot_master_id"])).mappings().one()
-        status = booking_handover_status(request, session, root, reservation_row(request, session, row["reservation_id"]))
+        if read_context is None:
+            master = request.app.state.db.table("MSP_SPOT_MASTER")
+            root = session.execute(select(master).where(master.c.spot_master_id == row["spot_master_id"])).mappings().one()
+            status = booking_handover_status(request, session, root, reservation_row(request, session, row["reservation_id"]))
+        else:
+            root = read_context.spot(row["spot_master_id"])
+            status = booking_handover_status(request, session, root,
+                read_context.reservation(row["reservation_id"]), read_context=read_context)
         if not status["canHandOver"]:
             result.update(canStartRental=False, startBlockedReasons=[status["handoverBlockedReason"]])
     return result
@@ -270,20 +275,22 @@ def resource(request, session, row, *, admin_id=None):
         "media": media_summary(row)}
 
 
-def detail_fields(request, session, reservation, contract, *, detailed=False, admin_id=None):
+def detail_fields(request, session, reservation, contract, *, detailed=False, admin_id=None, read_context=None):
     """Both detail surfaces use the same form; lists contain no personal form."""
     row = None
     if contract and contract.get("handover_id"):
-        row = session.execute(select(table(request)).where(table(request).c.handover_id == contract["handover_id"])).mappings().first()
+        row = (read_context.for_contract(contract) if read_context is not None else
+               session.execute(select(table(request)).where(table(request).c.handover_id == contract["handover_id"])).mappings().first())
     elif is_v2(reservation):
-        row = current(request, session, reservation["reservation_id"])
+        row = (read_context.current(reservation["reservation_id"]) if read_context is not None else
+               current(request, session, reservation["reservation_id"]))
     criteria = (reservation or {}).get("required_criteria_json") or {}
     currency = (criteria.get("quote") or {}).get("currency")
     vehicle_id = ((contract or {}).get("vehicle_id") or (reservation or {}).get("assigned_vehicle_id")
                   or criteria.get("requestedVehicleId") or criteria.get("onsiteVehicleId"))
     values = {"handoverId": row["handover_id"] if row else None, "finalPrice": row["final_price"] if row else None,
         "depositAmount": (row.get("deposit_amount") or 0) if row else 0,
-        "currency": currency, "handover": eligibility(request, session, row, admin_id=admin_id) if row else None,
+        "currency": currency, "handover": eligibility(request, session, row, admin_id=admin_id, read_context=read_context) if row else None,
         "vehicleId": vehicle_id, "form": None, "media": media_summary(row) if row and detailed else None}
     values["requestedVehicleId"] = criteria.get("requestedVehicleId") or criteria.get("onsiteVehicleId")
     if detailed:

@@ -187,7 +187,7 @@ def masked_address(value):
     return " ".join(value.split()[:2]) + " ***"
 
 
-def operation_details(request, session, root, records, *, detailed=False, admin_id=None):
+def operation_details(request, session, root, records, *, detailed=False, admin_id=None, actor=None):
     if not records:
         return []
     db = request.app.state.db
@@ -230,7 +230,12 @@ def operation_details(request, session, root, records, *, detailed=False, admin_
         order_by=[e.c.processed_at.desc(), e.c.webhook_event_id.desc()]).label("rn")).where(
         e.c.payment_id.in_([p["payment_id"] for p in payments]), e.c.processing_status == "PROCESSED").subquery()
     last_events = {e["payment_id"]: e["event_type"] for e in session.execute(select(ranked).where(ranked.c.rn == 1)).mappings()}
-    result, handover_cache = [], {}
+    from app.handover_reads import HandoverReads
+    # Records have already passed the operation query's spot/permission filter.
+    # Share handover misses and hits across the two views built for each row.
+    handover_reads = HandoverReads(request, session, reservations, contracts, actor=actor, root=root)
+    result, handover_cache = [], handover_reads.model_cache
+    contract_rows, vehicle_views = list(contracts.values()), {}
     for rec in records:
         r, c = reservations.get(rec["reservation_id"]), contracts.get(rec["rental_contract_id"])
         vid, rid, cid = rec["vehicle_id"], rec["reservation_id"], rec["rental_contract_id"]
@@ -238,13 +243,16 @@ def operation_details(request, session, root, records, *, detailed=False, admin_
         item = None
         if vid in vehicles and vid in extras:
             item = dict(vehicle=vehicles[vid], rental=extras[vid], model=models.get(extras[vid]["model_id"]), state=states.get(vid))
-        vehicle = vehicle_view(request, item, list(contracts.values())) if item else {}
+        if vid not in vehicle_views:
+            vehicle_views[vid] = vehicle_view(request, item, contract_rows) if item else {}
+        vehicle = vehicle_views[vid]
         reservation = reservation_view(request, r, item)
         if reservation:
             reservation["requestedModelName"] = (models.get(r["model_id"]) or {}).get("model_name")
         payment = next((p for p in payments if rid and p["reservation_id"] == rid or cid and p["rental_contract_id"] == cid), None)
         handover = booking_handover_status(request, session, root, r,
-            payments=[p for p in payments if rid and p["reservation_id"] == rid], cache=handover_cache) if not c else {
+            payments=[p for p in payments if rid and p["reservation_id"] == rid], cache=handover_cache,
+            read_context=handover_reads) if not c else {
                 "canHandOver": False, "handoverBlockedReason": "RESERVATION_ALREADY_HANDED_OVER"}
         payment_view = None
         if payment:
@@ -272,7 +280,8 @@ def operation_details(request, session, root, records, *, detailed=False, admin_
                 startDeliveryFee=r["start_delivery_fee_snapshot"], returnDeliveryFee=r["return_delivery_fee_snapshot"],
                 deliveryTotalFee=r["delivery_total_fee_snapshot"])
         from app.handover import detail_fields
-        form_fields = detail_fields(request, session, r, c, detailed=detailed, admin_id=admin_id)
+        form_fields = detail_fields(request, session, r, c, detailed=detailed, admin_id=admin_id,
+                                    read_context=handover_reads)
         result.append(dict(bookedNo=rec["booked_no"], reservationId=rid,
             recordType=rec["record_type"], reservationStatus=rec["reservation_status"],
             **receipt_view(request, r, c),
@@ -293,7 +302,7 @@ def operations(body: Operations, request: Request, session: Session = DB):
     records = session.execute(select(base).select_from(source).where(where).order_by(base.c.begin.is_(None),
         base.c.begin.desc(), base.c.booked_no).offset((body.page - 1) * body.pageSize).limit(body.pageSize)).mappings().all()
     return page_result(operation_details(request, session, root, records, detailed=bool(body.bookedNo),
-        admin_id=actor.admin["admin_id"]), body.page, body.pageSize, total)
+        admin_id=actor.admin["admin_id"], actor=actor), body.page, body.pageSize, total)
 
 
 def calendar_vehicle_page(request, session, spot, body, keyword):
@@ -480,7 +489,7 @@ def dashboard(request: Request, session: Session = DB):
     records = session.execute(select(base).select_from(source).where(or_(where, base.c.reservation_id.in_(protected)))
         .order_by(base.c.begin, base.c.booked_no)).mappings().all()
     work = [dict(detail, vehicleId=row["vehicle_id"], startAt=iso(request, row["begin"]))
-            for row, detail in zip(records, operation_details(request, session, root, records))]
+            for row, detail in zip(records, operation_details(request, session, root, records, actor=actor))]
     for ident, item in vehicles.items():
         s = item["state"]
         if s and s["status"] == "MAINTENANCE" and s["maintenance_until"] is not None and s["maintenance_until"] >= today:

@@ -1,0 +1,149 @@
+{
+  "baselineCommit": "ee1985cdd045ad7149b720250a99dd48d7927b46",
+  "cases": {
+    "customer-ongoing-1-4": {
+      "httpStatus": 200,
+      "sha256": "20d6b5bb5f7395eebfeec698e39e6aecd2385160d67c8e5e893ccf685a346e2a"
+    },
+    "customer-ongoing-2-4": {
+      "httpStatus": 200,
+      "sha256": "a8b8b0049ed9204c244fe0f46fa2d06b0d28c42d1811f191c2491838e77eacc8"
+    },
+    "customer-ongoing-1-50": {
+      "httpStatus": 200,
+      "sha256": "7a4d3f9953f8343df0efe49444df233a23010f4dc58c58f8797acf046c1b7635"
+    },
+    "customer-ongoing-99-4": {
+      "httpStatus": 200,
+      "sha256": "ba41c255c28cc6f542450ed231dc53e389c5a1a4d1a2b09dbf19520bc2f9d309"
+    },
+    "customer-completed-1-4": {
+      "httpStatus": 200,
+      "sha256": "e129cbaa0d2d5f51ec6cfb652e7d399908d4815fbf8e776440c3370a37229ea6"
+    },
+    "customer-completed-2-4": {
+      "httpStatus": 200,
+      "sha256": "f485011a7493e2baa8b147d21d092b4c0c7ad49eaba2bd177ead8e0fb5b7cd62"
+    },
+    "customer-completed-1-50": {
+      "httpStatus": 200,
+      "sha256": "9f8b607979c339bc79369ef2dede18a267e29a2c00477519f4bd21de43b54aed"
+    },
+    "customer-completed-99-4": {
+      "httpStatus": 200,
+      "sha256": "7b92bd83d1c173b6467dc8bdfa1b99cf5510bef3580227e0737eddd69ea2b7c0"
+    },
+    "customer-detail-list-active": {
+      "httpStatus": 200,
+      "sha256": "742513539a20c9a6a458fdb2cfa5400f65a1a2a2b8f020c8b916578fa78e8e59"
+    },
+    "customer-detail-list-pointer": {
+      "httpStatus": 200,
+      "sha256": "04b22bf3aa1b05940532d1e47628f05ba22972fce4fc99b8602d9b00e78e1dae"
+    },
+    "customer-detail-list-invalid-pointer": {
+      "httpStatus": 200,
+      "sha256": "927b20e1d5f62b6d229510cdb7f725b34b7ba0b7a13faa1e1b73ca28e2a61fcd"
+    },
+    "customer-detail-list-latest": {
+      "httpStatus": 200,
+      "sha256": "5e38cdcedfafc3f04567616e0660d2e221172b304577e28013cc30da5184b760"
+    },
+    "customer-detail-list-legacy": {
+      "httpStatus": 200,
+      "sha256": "ede831e7480db0ec568285e4e06cc372094b07735936b35648435a01abfa8065"
+    },
+    "customer-detail-list-rental": {
+      "httpStatus": 200,
+      "sha256": "6da9b58c90ba442830d3c27032342e9c9046c9cf2da8e71e326739cff2d85764"
+    },
+    "customer-detail-list-returned": {
+      "httpStatus": 200,
+      "sha256": "ed3df64e8b6d7796f43d6637bd68a68c058112d90246a9af52a078f9afb0ed3a"
+    },
+    "customer-detail-list-paypal": {
+      "httpStatus": 200,
+      "sha256": "c52e9fbfa67b266ae34184ce8ad31e5bda74f39e99bbe7af299195ec2ced1252"
+    },
+    "customer-detail-list-ready": {
+      "httpStatus": 200,
+      "sha256": "124f54e67762be67307f5083a88181104eb06cd2632667dbff7d255c0cd7155a"
+    },
+    "admin-{\"page\": 1, \"pageSize\": 50}": {
+      "httpStatus": 200,
+      "sha256": "b1122f12cacd98bccd7329be2f83a99beb514343f8c2302920b3b9edd1026da3"
+    },
+    "admin-{\"page\": 2, \"pageSize\": 4}": {
+      "httpStatus": 200,
+      "sha256": "2a8df639e79e0f47ebcf7ac4074288ca81d1add53c3757e005254901f1353b9d"
+    },
+    "admin-{\"page\": 99, \"pageSize\": 4}": {
+      "httpStatus": 200,
+      "sha256": "e8d8a45a508572a4677af5163be3028c9e45651a29a43d2f4e60ed1b2b86c27e"
+    },
+    "admin-{\"page\": 1, \"pageSize\": 50, \"reservationStatus\": \"REQUESTED\"}": {
+      "httpStatus": 200,
+      "sha256": "1bc966c4ea82559612de9c1bfd7c8dad5d5195536e6940b8903da20a1dcbaecf"
+    },
+    "admin-{\"keyword\": \"PENDING-0\", \"page\": 1, \"pageSize\": 50}": {
+      "httpStatus": 200,
+      "sha256": "0bbddaa5352fbeba72e980b3390c0dac59d4ffcf4c2025b90a960205f1487597"
+    },
+    "admin-detail-list-active": {
+      "httpStatus": 200,
+      "sha256": "07dcff5fea68fc749688eeedce9601a953934daea5bbb2d7c366bb088628af50"
+    },
+    "admin-detail-list-pointer": {
+      "httpStatus": 200,
+      "sha256": "eee802bae7d47394d378345295c9c283c70b76c5a8a1535b625d89b512647127"
+    },
+    "admin-detail-list-invalid-pointer": {
+      "httpStatus": 200,
+      "sha256": "3ec072dbe7340948919528a13ce4703c17ce8bc1a0660de6570a97f5aa2fa636"
+    },
+    "admin-detail-list-latest": {
+      "httpStatus": 200,
+      "sha256": "9388f1434a212f61c057c471e694d36d04cd36b07ab4e53f0b1d68a36e057aa8"
+    },
+    "admin-detail-list-legacy": {
+      "httpStatus": 200,
+      "sha256": "8e69844aa1b84d19d3ddd7b1909ee1c22864fbbd682a0731b5397fe7856a239f"
+    },
+    "admin-detail-list-rental": {
+      "httpStatus": 200,
+      "sha256": "b218e6db6c9783602355614a96d068971be8451aa54ca98eb0df4e7360eece1d"
+    },
+    "admin-detail-list-paypal": {
+      "httpStatus": 200,
+      "sha256": "cc9a5d6bc451cd3a0e94b7151c3bcc9b63665897ab89f431ffac66afed0bc9a0"
+    },
+    "admin-detail-list-ready": {
+      "httpStatus": 200,
+      "sha256": "d2556206b5b5f89209534c861d19202d8dfd37dc28ef8f4e2df4b68ae81beae8"
+    },
+    "admin-role-general": {
+      "httpStatus": 200,
+      "sha256": "b1122f12cacd98bccd7329be2f83a99beb514343f8c2302920b3b9edd1026da3"
+    },
+    "admin-role-outsider": {
+      "httpStatus": 200,
+      "sha256": "9cb0131b1a4e6ba50a3afda75c5b10fd15d9cb549e43a713a8f97e62c0f616ba"
+    },
+    "customer-other-owner": {
+      "httpStatus": 404,
+      "sha256": "3cfa5823fdbedb8acc1ee77db719730b09e2faa8b332eb381ae992352bd0f2c5"
+    },
+    "customer-unauthenticated": {
+      "httpStatus": 401,
+      "sha256": "c467aa1de9da7a06b3b3c26e1bd4b25034b673e7132919bcc75e8ec63c51be42"
+    },
+    "admin-unauthenticated": {
+      "httpStatus": 401,
+      "sha256": "dc591fd660afceb823840c5d9f122ec95ff733f9410d594f8b71dc06d6375dde"
+    },
+    "openapi": {
+      "httpStatus": 200,
+      "sha256": "bfba733d1e84819895d87d823b0a638fb320fa31e335d5f0616ff64426e4fa4a"
+    }
+  }
+}
