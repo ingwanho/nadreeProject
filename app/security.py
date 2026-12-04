@@ -114,7 +114,7 @@ def user_principal(request, session):
     if not row:
         raise Problem(401, "INVALID_NADRI_USER_TOKEN")
     revoked = row.get("user_access_revoked_at")
-    if revoked is not None and claims["auth_time"] <= int(revoked.replace(tzinfo=timezone.utc).timestamp()):
+    if row.get('account_deleted_at') is not None or revoked is not None and claims["auth_time"] <= int(revoked.replace(tzinfo=timezone.utc).timestamp()):
         raise Problem(401, "INVALID_NADRI_USER_TOKEN")
     return UserPrincipal(claims["sub"], claims["auth_time"])
 

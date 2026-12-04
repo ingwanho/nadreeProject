@@ -43,8 +43,8 @@ class FirebaseChat:
         self.settings = settings
         self.identity = CustomerFirebaseAuth(settings)
 
-    def store(self):
-        if not self.settings.fcm_chat_enabled or not self.identity.configured:
+    def store(self, *, erasure=False):
+        if (not self.settings.fcm_chat_enabled and not erasure) or not self.identity.configured:
             raise Problem(503, "CHAT_NOT_CONFIGURED")
         from firebase_admin import firestore
         from chat.functions.chat_core import ChatStore
@@ -63,11 +63,11 @@ class FirebaseChat:
         auth.delete_user(admin_uid(admin_id), app=app)
         return True
 
-    def revoke(self, uid):
-        if not self.settings.fcm_chat_enabled:
+    def revoke(self, uid, *, erasure=False):
+        if not self.settings.fcm_chat_enabled and not erasure:
             return
         try:
-            store = self.store()
+            store = self.store(erasure=True) if erasure else self.store()
             # Gate checked by both Rules and callable transactions; invalidate
             # before SQL commits. A SQL rollback can only remove access, not grant it.
             user = store.ref("chatUsers/" + uid)
@@ -135,7 +135,7 @@ class FirebaseChat:
         table = db.table("MSP_RESERVATION")
         with Session(db.engine) as session, session.begin():
             row = session.execute(select(table).where(table.c.reservation_id == ident).with_for_update()).mappings().first()
-            if row:
+            if row and row['uid_token'] is not None:
                 self.store().sync_booking(ident, row["uid_token"], row["spot_master_id"], row["reservation_status"])
 
 

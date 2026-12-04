@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from pydantic import Field, SecretStr, model_validator
 
 from app.rental_inputs import Address
-from app.rental_profile import DocumentNumber, SnsInfo
+from app.rental_profile import DocumentNumber, SnsInfo, encode_sns
 from app.schemas import Body, Identifier
 
 RequestKey = Annotated[str, Field(min_length=16, max_length=64, pattern=r"^[a-z0-9_-]+$")]
@@ -30,8 +30,11 @@ class FormPatch(Body):
 
     @model_validator(mode="after")
     def supplied(self):
-        if not self.model_fields_set or any(getattr(self, key) is None for key in self.model_fields_set):
-            raise ValueError("Supply at least one non-null form field")
+        if not self.model_fields_set or any(getattr(self, key) is None
+                for key in self.model_fields_set - {"driverLicenseNumber", "snsInfo"}):
+            raise ValueError("Supply form fields; only optional license and SNS fields accept null")
+        if self.snsInfo is not None:
+            encode_sns(self.snsInfo)
         return self
 
 

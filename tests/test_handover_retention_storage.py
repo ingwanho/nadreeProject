@@ -62,6 +62,14 @@ def test_delete_batches_are_limited_to_one_thousand_objects():
     storage.close()
 
 
+def test_real_sdk_presigned_url_uses_the_bounded_lifetime():
+    from urllib.parse import parse_qs, urlsplit
+    storage = adapter()
+    value = storage.adapter.url(PREFIXES[0] + 'file.jpg', ttl=30)
+    assert parse_qs(urlsplit(value).query)['X-Amz-Expires'] == ['30']
+    storage.close()
+
+
 def test_unexpected_prefix_is_not_deleted():
     storage = adapter()
     with Stubber(storage.adapter.client()) as s3:

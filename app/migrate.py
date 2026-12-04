@@ -61,6 +61,16 @@ def migration_plan(db):
     if missing_tables:
         raise ValueError("Existing service tables missing: " + ", ".join(sorted(missing_tables)))
     operations = []
+    for name in ('MSP_RESERVATION', 'MSP_RENTAL_CONTRACT', 'MSP_RENTAL_HANDOVER'):
+        if name not in tables:
+            continue
+        uid = next((column for column in inspector.get_columns(name) if column['name'] == 'uid_token'), None)
+        if uid and not uid['nullable']:
+            definition = CreateColumn(Column('uid_token', uid['type'], nullable=True,
+                server_default=text(uid['default']) if uid.get('default') is not None else None,
+                comment=uid.get('comment'))).compile(dialect=mysql.dialect())
+            operations.append(('allow deleted customer NULL ' + name + '.uid_token',
+                f'ALTER TABLE {name} MODIFY COLUMN {definition}', {}))
     from app.rental_schema import metadata as rental_metadata
     if {"MSP_RESERVATION", "MSP_RENTAL_USER"}.issubset(tables):
         handover = rental_metadata.tables["MSP_RENTAL_HANDOVER"]
@@ -304,6 +314,9 @@ def migration_plan(db):
         if "user_access_revoked_at" not in user_columns:
             operations.append(("add MSP_RENTAL_USER.user_access_revoked_at",
                 "ALTER TABLE MSP_RENTAL_USER ADD COLUMN user_access_revoked_at DATETIME DEFAULT NULL", {}))
+        if "account_deleted_at" not in user_columns:
+            operations.append(('add MSP_RENTAL_USER.account_deleted_at',
+                'ALTER TABLE MSP_RENTAL_USER ADD COLUMN account_deleted_at DATETIME DEFAULT NULL', {}))
         for column in ("passport_number_enc", "driver_license_number_enc", "sns_info"):
             if column not in user_columns:
                 operations.append(("add MSP_RENTAL_USER." + column,

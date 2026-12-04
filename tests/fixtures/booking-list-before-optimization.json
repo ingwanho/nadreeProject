@@ -3,15 +3,15 @@
   "cases": {
     "customer-ongoing-1-4": {
       "httpStatus": 200,
-      "sha256": "20d6b5bb5f7395eebfeec698e39e6aecd2385160d67c8e5e893ccf685a346e2a"
+      "sha256": "280580808c427e773ebc3f0728526ba30ac07d90e7749b3cd87307029a929369"
     },
     "customer-ongoing-2-4": {
       "httpStatus": 200,
-      "sha256": "a8b8b0049ed9204c244fe0f46fa2d06b0d28c42d1811f191c2491838e77eacc8"
+      "sha256": "29362c0481c40abdf73ec973a3705c947d7fd1de70d5d437b640743648cd3816"
     },
     "customer-ongoing-1-50": {
       "httpStatus": 200,
-      "sha256": "7a4d3f9953f8343df0efe49444df233a23010f4dc58c58f8797acf046c1b7635"
+      "sha256": "95ea949301563e628d02234c710b03cc46094061ef62550c95873b415c914772"
     },
     "customer-ongoing-99-4": {
       "httpStatus": 200,
@@ -19,15 +19,15 @@
     },
     "customer-completed-1-4": {
       "httpStatus": 200,
-      "sha256": "e129cbaa0d2d5f51ec6cfb652e7d399908d4815fbf8e776440c3370a37229ea6"
+      "sha256": "3e84f954500063c31277c4eea0477402550e0a049019b9be8f66b2d0985afa1b"
     },
     "customer-completed-2-4": {
       "httpStatus": 200,
-      "sha256": "f485011a7493e2baa8b147d21d092b4c0c7ad49eaba2bd177ead8e0fb5b7cd62"
+      "sha256": "0f8bb85f90f2e9eed5d711f8cf7fb3f27d8829a134becf01f45fe0c7d45d42ef"
     },
     "customer-completed-1-50": {
       "httpStatus": 200,
-      "sha256": "9f8b607979c339bc79369ef2dede18a267e29a2c00477519f4bd21de43b54aed"
+      "sha256": "479267600a6cc9a729317976666c934cb42e551e7954e440d6cbe6d48c75ea53"
     },
     "customer-completed-99-4": {
       "httpStatus": 200,
@@ -35,47 +35,47 @@
     },
     "customer-detail-list-active": {
       "httpStatus": 200,
-      "sha256": "742513539a20c9a6a458fdb2cfa5400f65a1a2a2b8f020c8b916578fa78e8e59"
+      "sha256": "47983bb0303b6d2d632f7a63faf76aed8bec38cbd5683609287f77e310c3db30"
     },
     "customer-detail-list-pointer": {
       "httpStatus": 200,
-      "sha256": "04b22bf3aa1b05940532d1e47628f05ba22972fce4fc99b8602d9b00e78e1dae"
+      "sha256": "779b992ddcf61f141d85a4e17777c5bc972b394cd02a7641af809629fc3d0102"
     },
     "customer-detail-list-invalid-pointer": {
       "httpStatus": 200,
-      "sha256": "927b20e1d5f62b6d229510cdb7f725b34b7ba0b7a13faa1e1b73ca28e2a61fcd"
+      "sha256": "dcedc5bcf9f82308a08029ebc8f2f03d7c345a29595756855510fd3ed1c420af"
     },
     "customer-detail-list-latest": {
       "httpStatus": 200,
-      "sha256": "5e38cdcedfafc3f04567616e0660d2e221172b304577e28013cc30da5184b760"
+      "sha256": "9f02dbd8b34b360b794024b713bcc90ac482be1ce5553c8a879145918e467820"
     },
     "customer-detail-list-legacy": {
       "httpStatus": 200,
-      "sha256": "ede831e7480db0ec568285e4e06cc372094b07735936b35648435a01abfa8065"
+      "sha256": "7e5ca01257f5f5371072a6e5778e0e13f514db9cab0b7e0ea09f5e90ffd7e10e"
     },
     "customer-detail-list-rental": {
       "httpStatus": 200,
-      "sha256": "6da9b58c90ba442830d3c27032342e9c9046c9cf2da8e71e326739cff2d85764"
+      "sha256": "0c12d1d4bba91afe15217af13fa52862d9a35eb2099bcdb482a3e26a11093248"
     },
     "customer-detail-list-returned": {
       "httpStatus": 200,
-      "sha256": "ed3df64e8b6d7796f43d6637bd68a68c058112d90246a9af52a078f9afb0ed3a"
+      "sha256": "bb9f1805856ed7eadc58a44b5731846fef714338027ee4c32646f73d79c01d63"
     },
     "customer-detail-list-paypal": {
       "httpStatus": 200,
-      "sha256": "c52e9fbfa67b266ae34184ce8ad31e5bda74f39e99bbe7af299195ec2ced1252"
+      "sha256": "415c38352082efccc269018154d7eab15d4f7a2bb7944fae923a6d5ece57d92d"
     },
     "customer-detail-list-ready": {
       "httpStatus": 200,
-      "sha256": "124f54e67762be67307f5083a88181104eb06cd2632667dbff7d255c0cd7155a"
+      "sha256": "7e071aaaae47b05eb7ad41d49927c4283c58c0832f997f42e50ddeaa70decd5f"
     },
     "admin-{\"page\": 1, \"pageSize\": 50}": {
       "httpStatus": 200,
-      "sha256": "b1122f12cacd98bccd7329be2f83a99beb514343f8c2302920b3b9edd1026da3"
+      "sha256": "ca1a5f784203bffda5d2610fe6547630dcbc5a9a5ff8675346b0f16d660460b3"
     },
     "admin-{\"page\": 2, \"pageSize\": 4}": {
       "httpStatus": 200,
-      "sha256": "2a8df639e79e0f47ebcf7ac4074288ca81d1add53c3757e005254901f1353b9d"
+      "sha256": "4791503fbc6813d54c33604895e23c2f24c0fcf4029ca3eeb357374f0010e500"
     },
     "admin-{\"page\": 99, \"pageSize\": 4}": {
       "httpStatus": 200,
@@ -83,51 +83,51 @@
     },
     "admin-{\"page\": 1, \"pageSize\": 50, \"reservationStatus\": \"REQUESTED\"}": {
       "httpStatus": 200,
-      "sha256": "1bc966c4ea82559612de9c1bfd7c8dad5d5195536e6940b8903da20a1dcbaecf"
+      "sha256": "def21938c8cc1efdb1cc044588d2cfb56d38d55c2785384f957cfa8880a4d2ed"
     },
     "admin-{\"keyword\": \"PENDING-0\", \"page\": 1, \"pageSize\": 50}": {
       "httpStatus": 200,
-      "sha256": "0bbddaa5352fbeba72e980b3390c0dac59d4ffcf4c2025b90a960205f1487597"
+      "sha256": "ebec28f2f0062a04b236437a408967f1ee582e53ddc25f8cc4704a42913b57c2"
     },
     "admin-detail-list-active": {
       "httpStatus": 200,
-      "sha256": "07dcff5fea68fc749688eeedce9601a953934daea5bbb2d7c366bb088628af50"
+      "sha256": "37ccef31131b77dc4d9fa706e3280d58b5b3727483826fc22bc53ad5e2d252f2"
     },
     "admin-detail-list-pointer": {
       "httpStatus": 200,
-      "sha256": "eee802bae7d47394d378345295c9c283c70b76c5a8a1535b625d89b512647127"
+      "sha256": "19f99f1e4ad66019094d98d58006c9883b811fecba91f0765d692a0cc1c89cbb"
     },
     "admin-detail-list-invalid-pointer": {
       "httpStatus": 200,
-      "sha256": "3ec072dbe7340948919528a13ce4703c17ce8bc1a0660de6570a97f5aa2fa636"
+      "sha256": "48f182de7500140fba9216b1a1fb2ff85a56f4c23007f2d366d4725a08cf3a98"
     },
     "admin-detail-list-latest": {
       "httpStatus": 200,
-      "sha256": "9388f1434a212f61c057c471e694d36d04cd36b07ab4e53f0b1d68a36e057aa8"
+      "sha256": "155bfc00e33501e96183a2ae66eaad02a666386452bb00e55272e099c1446aaf"
     },
     "admin-detail-list-legacy": {
       "httpStatus": 200,
-      "sha256": "8e69844aa1b84d19d3ddd7b1909ee1c22864fbbd682a0731b5397fe7856a239f"
+      "sha256": "5d4454887d697ca507b55db6b0b2b4ab7f8ccf926c03298739ab9b9b99bea286"
     },
     "admin-detail-list-rental": {
       "httpStatus": 200,
-      "sha256": "b218e6db6c9783602355614a96d068971be8451aa54ca98eb0df4e7360eece1d"
+      "sha256": "3fa7d9163116c0a6a79185ee724bb92dec22848da7e036cdb674a142c566497b"
     },
     "admin-detail-list-paypal": {
       "httpStatus": 200,
-      "sha256": "cc9a5d6bc451cd3a0e94b7151c3bcc9b63665897ab89f431ffac66afed0bc9a0"
+      "sha256": "bc3fdde431122b6770164e21fb3f5d67ae1894064c9a93e3a9447090c464b19c"
     },
     "admin-detail-list-ready": {
       "httpStatus": 200,
-      "sha256": "d2556206b5b5f89209534c861d19202d8dfd37dc28ef8f4e2df4b68ae81beae8"
+      "sha256": "9386580fc7787959c8bab6e9544fa5e1ccb92a5f7ca90510e8b22a50adb56c2e"
     },
     "admin-role-general": {
       "httpStatus": 200,
-      "sha256": "b1122f12cacd98bccd7329be2f83a99beb514343f8c2302920b3b9edd1026da3"
+      "sha256": "ca1a5f784203bffda5d2610fe6547630dcbc5a9a5ff8675346b0f16d660460b3"
     },
     "admin-role-outsider": {
       "httpStatus": 200,
-      "sha256": "9cb0131b1a4e6ba50a3afda75c5b10fd15d9cb549e43a713a8f97e62c0f616ba"
+      "sha256": "981a58ed9407bb196db9d4c691870cb17d4fa8be4aaf38d79d296f2e81637f0b"
     },
     "customer-other-owner": {
       "httpStatus": 404,
@@ -143,7 +143,7 @@
     },
     "openapi": {
       "httpStatus": 200,
-      "sha256": "073500a5b97b10845dbbad7ad7920c6e8fb5e052f9ca9dfdbae8fdfc809993e0"
+      "sha256": "29097be18d958cb330a15811beb09c11de58e038df5a0521ce52ebdb05c794a4"
     }
   },
   "contractUpdates": [
@@ -151,6 +151,11 @@
       "date": "2026-12-04",
       "case": "openapi",
       "reason": "Approved 90-day media deletion: DELETED state and expired-media response examples. Original 35 HTTP response hashes remain unchanged."
+    },
+    {
+      "date": "2026-12-04",
+      "case": "privacy retention",
+      "reason": "Approved private-data status/expiry fields and redaction of forms/media when a terminal record has no provable closure time. Price/deposit/vehicle/period and other business values were compared with the previous synthetic capture and preserved."
     }
   ]
 }

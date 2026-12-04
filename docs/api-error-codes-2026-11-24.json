@@ -1,10 +1,10 @@
 {
-  "generated_at_utc": "2026-12-03T00:51:53.294041+00:00",
-  "git_base": "5246656 plus local request vehicle and approval-only occupancy (2026-12-03)",
-  "provenance": "Static current-source definitions, preserving reviewed prior dynamic resolutions. Not a live endpoint error test.",
+  "generated_at_utc": "2026-12-04T07:14:50.955112+00:00",
+  "git_base": "4e78b9c plus approved privacy working tree (2026-12-04)",
+  "provenance": "Static current-source definitions. Prior reviewed dynamic resolutions reused only for identical Problem AST expressions; locations remapped from verified ee1985c source. New literal calls included. Not a live endpoint test or complete endpoint call graph.",
   "coverage": {
-    "problem_calls": 617,
-    "unique_codes": 317,
+    "problem_calls": 629,
+    "unique_codes": 320,
     "unresolved_dynamic_sources": 1,
     "exhaustive_endpoint_call_graph_computed": false
   },
@@ -1081,7 +1081,7 @@
       "sources": [
         {
           "file": "app/rentals.py",
-          "line": 440,
+          "line": 471,
           "function": "approve_rent",
           "scope": "HTTP",
           "context": "http_handler",
@@ -1172,7 +1172,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 352,
+          "line": 353,
           "function": "_quote_for_request",
           "scope": "conditional",
           "context": "shared_helper",
@@ -1186,7 +1186,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 327,
+          "line": 358,
           "function": "booking_action",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -1195,6 +1195,120 @@
           "notes": [
             "Static definition; not endpoint reachability evidence."
           ]
+        }
+      ]
+    },
+    {
+      "code": "CUSTOMER_DELETION_IDENTITY_CHANGED",
+      "defined_http_statuses": [
+        409
+      ],
+      "scopes": [
+        "HTTP"
+      ],
+      "sources": [
+        {
+          "file": "app/customer_privacy.py",
+          "line": 29,
+          "function": "capture",
+          "scope": "HTTP",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(409, 'CUSTOMER_DELETION_IDENTITY_CHANGED')",
+          "notes": [
+            "Static definition; caller handling and runtime reachability are not inferred."
+          ],
+          "route_decorators": [],
+          "http_status": 409,
+          "condition_assignments": {}
+        },
+        {
+          "file": "app/customer_privacy.py",
+          "line": 33,
+          "function": "capture",
+          "scope": "HTTP",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(409, 'CUSTOMER_DELETION_IDENTITY_CHANGED')",
+          "notes": [
+            "Static definition; caller handling and runtime reachability are not inferred."
+          ],
+          "route_decorators": [],
+          "http_status": 409,
+          "condition_assignments": {}
+        }
+      ]
+    },
+    {
+      "code": "CUSTOMER_DELETION_IN_PROGRESS",
+      "defined_http_statuses": [
+        409
+      ],
+      "scopes": [
+        "HTTP"
+      ],
+      "sources": [
+        {
+          "file": "app/customer_rentals.py",
+          "line": 688,
+          "function": "nadree_login",
+          "scope": "HTTP",
+          "context": "http_handler",
+          "source_kind": "Problem",
+          "expression": "Problem(409, 'CUSTOMER_DELETION_IN_PROGRESS')",
+          "notes": [
+            "Static definition; caller handling and runtime reachability are not inferred."
+          ],
+          "route_decorators": [
+            {
+              "method": "POST",
+              "path_suffix": "/login",
+              "prefix_note": "Router prefix must be resolved separately; this is the source decorator path."
+            }
+          ],
+          "http_status": 409,
+          "condition_assignments": {}
+        }
+      ]
+    },
+    {
+      "code": "CUSTOMER_DELETION_SCHEMA_UPDATE_REQUIRED",
+      "defined_http_statuses": [
+        503
+      ],
+      "scopes": [
+        "HTTP"
+      ],
+      "sources": [
+        {
+          "file": "app/customer_privacy.py",
+          "line": 21,
+          "function": "capture",
+          "scope": "HTTP",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(503, 'CUSTOMER_DELETION_SCHEMA_UPDATE_REQUIRED')",
+          "notes": [
+            "Static definition; caller handling and runtime reachability are not inferred."
+          ],
+          "route_decorators": [],
+          "http_status": 503,
+          "condition_assignments": {}
+        },
+        {
+          "file": "app/customer_privacy.py",
+          "line": 23,
+          "function": "capture",
+          "scope": "HTTP",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(503, 'CUSTOMER_DELETION_SCHEMA_UPDATE_REQUIRED')",
+          "notes": [
+            "Static definition; caller handling and runtime reachability are not inferred."
+          ],
+          "route_decorators": [],
+          "http_status": 503,
+          "condition_assignments": {}
         }
       ]
     },
@@ -1336,7 +1450,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 506,
+          "line": 534,
           "function": "review",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -1348,7 +1462,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 478,
+          "line": 506,
           "function": "complete_signature",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -1360,7 +1474,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 587,
+          "line": 614,
           "function": "_media_write",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -1408,7 +1522,7 @@
       "sources": [
         {
           "file": "app/rentals.py",
-          "line": 434,
+          "line": 465,
           "function": "approve_rent",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -1645,6 +1759,27 @@
             {
               "method": "GET",
               "path_suffix": "/account-deletion-context",
+              "prefix_note": "Router prefix must be resolved separately; this is the source decorator path."
+            }
+          ],
+          "http_status": 503,
+          "condition_assignments": {}
+        },
+        {
+          "file": "app/customer_rentals.py",
+          "line": 815,
+          "function": "nadree_delete_account",
+          "scope": "HTTP",
+          "context": "http_handler",
+          "source_kind": "Problem",
+          "expression": "Problem(503, 'DELETION_NOT_CONFIGURED')",
+          "notes": [
+            "Static definition; caller handling and runtime reachability are not inferred."
+          ],
+          "route_decorators": [
+            {
+              "method": "DELETE",
+              "path_suffix": "/account",
               "prefix_note": "Router prefix must be resolved separately; this is the source decorator path."
             }
           ],
@@ -2483,7 +2618,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 190,
+          "line": 191,
           "function": "_delivery",
           "scope": "conditional",
           "context": "shared_helper",
@@ -2497,7 +2632,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 198,
+          "line": 199,
           "function": "_delivery",
           "scope": "conditional",
           "context": "shared_helper",
@@ -2552,7 +2687,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 203,
+          "line": 204,
           "function": "_delivery",
           "scope": "conditional",
           "context": "shared_helper",
@@ -2579,7 +2714,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 203,
+          "line": 204,
           "function": "_delivery",
           "scope": "conditional",
           "context": "shared_helper",
@@ -2637,7 +2772,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 80,
+          "line": 81,
           "function": "prepare",
           "scope": "conditional",
           "context": "shared_helper",
@@ -2651,7 +2786,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 333,
+          "line": 364,
           "function": "booking_action",
           "scope": "HTTP",
           "context": "http_handler",
@@ -2676,7 +2811,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 842,
+          "line": 911,
           "function": "nadree_request",
           "scope": "HTTP",
           "context": "http_handler",
@@ -2859,7 +2994,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 696,
+          "line": 763,
           "function": "nadree_profile",
           "scope": "HTTP",
           "context": "http_handler",
@@ -2890,7 +3025,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 78,
+          "line": 79,
           "function": "prepare",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -2902,7 +3037,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 331,
+          "line": 362,
           "function": "booking_action",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3003,7 +3138,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 646,
+          "line": 708,
           "function": "nadree_login",
           "scope": "HTTP",
           "context": "http_handler",
@@ -3058,7 +3193,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 406,
+          "line": 434,
           "function": "start",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3081,7 +3216,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 494,
+          "line": 522,
           "function": "claim",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3104,7 +3239,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 159,
+          "line": 164,
           "function": "assignee",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -3127,7 +3262,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 480,
+          "line": 508,
           "function": "complete_signature",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3139,7 +3274,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 517,
+          "line": 545,
           "function": "review",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3151,7 +3286,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 525,
+          "line": 553,
           "function": "review",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3174,7 +3309,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 547,
+          "line": 575,
           "function": "respond",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3186,7 +3321,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 525,
+          "line": 553,
           "function": "review",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3198,7 +3333,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 527,
+          "line": 555,
           "function": "review",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3210,7 +3345,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 543,
+          "line": 571,
           "function": "respond",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3234,7 +3369,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 154,
+          "line": 159,
           "function": "_open",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -3246,7 +3381,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 449,
+          "line": 478,
           "function": "update_form",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3258,7 +3393,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 148,
+          "line": 153,
           "function": "_load",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -3270,31 +3405,31 @@
         },
         {
           "file": "app/handover.py",
-          "line": 584,
-          "function": "_media_write",
-          "scope": "conditional",
-          "source_kind": "Problem",
-          "expression": "Problem(409, 'HANDOVER_CLOSED')",
-          "http_status": 409,
-          "notes": [
-            "Static definition; not endpoint reachability evidence."
-          ]
-        },
-        {
-          "file": "app/handover.py",
-          "line": 589,
-          "function": "_media_write",
-          "scope": "conditional",
-          "source_kind": "Problem",
-          "expression": "Problem(409, 'HANDOVER_CLOSED')",
-          "http_status": 409,
-          "notes": [
-            "Static definition; not endpoint reachability evidence."
-          ]
-        },
-        {
-          "file": "app/handover.py",
           "line": 611,
+          "function": "_media_write",
+          "scope": "conditional",
+          "source_kind": "Problem",
+          "expression": "Problem(409, 'HANDOVER_CLOSED')",
+          "http_status": 409,
+          "notes": [
+            "Static definition; not endpoint reachability evidence."
+          ]
+        },
+        {
+          "file": "app/handover.py",
+          "line": 616,
+          "function": "_media_write",
+          "scope": "conditional",
+          "source_kind": "Problem",
+          "expression": "Problem(409, 'HANDOVER_CLOSED')",
+          "http_status": 409,
+          "notes": [
+            "Static definition; not endpoint reachability evidence."
+          ]
+        },
+        {
+          "file": "app/handover.py",
+          "line": 638,
           "function": "prepare_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3303,6 +3438,21 @@
           "notes": [
             "Static definition; not endpoint reachability evidence."
           ]
+        },
+        {
+          "file": "app/handover.py",
+          "line": 149,
+          "function": "_load",
+          "scope": "HTTP",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(409, 'HANDOVER_CLOSED')",
+          "notes": [
+            "Static definition; caller handling and runtime reachability are not inferred."
+          ],
+          "route_decorators": [],
+          "http_status": 409,
+          "condition_assignments": {}
         }
       ]
     },
@@ -3317,7 +3467,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 339,
+          "line": 367,
           "function": "start_rental",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -3342,7 +3492,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 125,
+          "line": 126,
           "function": "_load",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -3354,7 +3504,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 319,
+          "line": 347,
           "function": "start_rental",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -3366,7 +3516,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 395,
+          "line": 423,
           "function": "start",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3378,7 +3528,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 129,
+          "line": 130,
           "function": "_load",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -3390,7 +3540,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 134,
+          "line": 135,
           "function": "_load",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -3399,6 +3549,21 @@
           "notes": [
             "Static definition; not endpoint reachability evidence."
           ]
+        },
+        {
+          "file": "app/handover.py",
+          "line": 147,
+          "function": "_load",
+          "scope": "HTTP",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(404, 'HANDOVER_REQUIRED')",
+          "notes": [
+            "Static definition; caller handling and runtime reachability are not inferred."
+          ],
+          "route_decorators": [],
+          "http_status": 404,
+          "condition_assignments": {}
         }
       ]
     },
@@ -3413,7 +3578,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 48,
+          "line": 49,
           "function": "require_schema",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -3425,7 +3590,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 50,
+          "line": 51,
           "function": "require_schema",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -3842,7 +4007,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 464,
+          "line": 494,
           "function": "submit_form",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3890,7 +4055,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 324,
+          "line": 355,
           "function": "booking_action",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3926,7 +4091,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 321,
+          "line": 352,
           "function": "booking_action",
           "scope": "HTTP",
           "context": "http_handler",
@@ -3952,7 +4117,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 730,
+          "line": 797,
           "function": "nadree_profile_view",
           "scope": "HTTP",
           "context": "http_handler",
@@ -3971,7 +4136,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 730,
+          "line": 797,
           "function": "nadree_profile_view",
           "scope": "HTTP",
           "context": "http_handler",
@@ -3995,7 +4160,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 779,
+          "line": 848,
           "function": "nadree_logout",
           "scope": "HTTP",
           "context": "http_handler",
@@ -4014,7 +4179,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 779,
+          "line": 848,
           "function": "nadree_logout",
           "scope": "HTTP",
           "context": "http_handler",
@@ -4269,7 +4434,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 59,
+          "line": 60,
           "function": "_user_refresh_raw",
           "scope": "conditional",
           "context": "shared_helper",
@@ -4283,7 +4448,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 59,
+          "line": 60,
           "function": "_user_refresh_raw",
           "scope": "HTTP",
           "context": "http_handler",
@@ -4307,7 +4472,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 72,
+          "line": 73,
           "function": "_user_refresh_row",
           "scope": "conditional",
           "context": "shared_helper",
@@ -4321,7 +4486,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 72,
+          "line": 73,
           "function": "_user_refresh_row",
           "scope": "HTTP",
           "context": "http_handler",
@@ -4345,7 +4510,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 671,
+          "line": 738,
           "function": "nadree_refresh",
           "scope": "conditional",
           "context": "shared_helper",
@@ -4359,7 +4524,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 671,
+          "line": 738,
           "function": "nadree_refresh",
           "scope": "HTTP",
           "context": "http_handler",
@@ -4383,7 +4548,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 674,
+          "line": 741,
           "function": "nadree_refresh",
           "scope": "conditional",
           "context": "shared_helper",
@@ -4397,7 +4562,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 674,
+          "line": 741,
           "function": "nadree_refresh",
           "scope": "HTTP",
           "context": "http_handler",
@@ -4421,7 +4586,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 681,
+          "line": 748,
           "function": "nadree_refresh",
           "scope": "conditional",
           "context": "shared_helper",
@@ -4435,7 +4600,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 681,
+          "line": 748,
           "function": "nadree_refresh",
           "scope": "HTTP",
           "context": "http_handler",
@@ -5006,7 +5171,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 513,
+          "line": 541,
           "function": "review",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -5182,7 +5347,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 600,
+          "line": 627,
           "function": "prepare_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -5230,7 +5395,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 598,
+          "line": 625,
           "function": "prepare_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -5314,7 +5479,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 633,
+          "line": 660,
           "function": "complete_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -5326,7 +5491,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 642,
+          "line": 669,
           "function": "complete_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -5468,7 +5633,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 157,
+          "line": 158,
           "function": "_model",
           "scope": "conditional",
           "context": "shared_helper",
@@ -5553,7 +5718,7 @@
       "sources": [
         {
           "file": "app/rentals.py",
-          "line": 536,
+          "line": 567,
           "function": "recover_receipt",
           "scope": "HTTP",
           "context": "http_handler",
@@ -5819,7 +5984,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1347,
+          "line": 1417,
           "function": "cancel_request",
           "scope": "HTTP",
           "context": "http_handler",
@@ -5871,7 +6036,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 339,
+          "line": 370,
           "function": "booking_action",
           "scope": "conditional",
           "context": "shared_helper",
@@ -5885,7 +6050,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 339,
+          "line": 370,
           "function": "booking_action",
           "scope": "HTTP",
           "context": "http_handler",
@@ -5904,7 +6069,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 364,
+          "line": 395,
           "function": "booking_action",
           "scope": "conditional",
           "context": "shared_helper",
@@ -5918,7 +6083,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 364,
+          "line": 395,
           "function": "booking_action",
           "scope": "HTTP",
           "context": "http_handler",
@@ -6721,7 +6886,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 952,
+          "line": 1022,
           "function": "_ensure_payment_window",
           "scope": "conditional",
           "context": "shared_helper",
@@ -6772,7 +6937,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1117,
+          "line": 1187,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -6791,7 +6956,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1074,
+          "line": 1144,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -6959,7 +7124,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1150,
+          "line": 1220,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -6978,7 +7143,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1150,
+          "line": 1220,
           "function": "nadree_payment_capture",
           "scope": "conditional",
           "context": "shared_helper",
@@ -6992,7 +7157,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1159,
+          "line": 1229,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7011,7 +7176,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1159,
+          "line": 1229,
           "function": "nadree_payment_capture",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7025,7 +7190,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1221,
+          "line": 1291,
           "function": "_owned_customer_payment",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7044,7 +7209,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1221,
+          "line": 1291,
           "function": "_owned_customer_payment",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7058,7 +7223,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1238,
+          "line": 1308,
           "function": "_owned_customer_payment",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7077,7 +7242,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1238,
+          "line": 1308,
           "function": "_owned_customer_payment",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7091,7 +7256,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1156,
+          "line": 1226,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7110,7 +7275,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1156,
+          "line": 1226,
           "function": "nadree_payment_capture",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7200,7 +7365,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 960,
+          "line": 1030,
           "function": "_revalidate_reservation_quote",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7214,7 +7379,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 976,
+          "line": 1046,
           "function": "_revalidate_reservation_quote",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7240,7 +7405,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1091,
+          "line": 1161,
           "function": "nadree_payment_order",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7254,40 +7419,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1091,
-          "function": "nadree_payment_order",
-          "scope": "HTTP",
-          "context": "http_handler",
-          "source_kind": "Problem",
-          "expression": "Problem(409, 'PAYMENT_QUOTE_UNAVAILABLE')",
-          "notes": [],
-          "route_decorators": [
-            {
-              "method": "POST",
-              "path_suffix": "/payment/order",
-              "prefix_note": "Router prefix must be resolved separately; this is the source decorator path."
-            }
-          ],
-          "http_status": 409,
-          "condition_assignments": {}
-        },
-        {
-          "file": "app/customer_rentals.py",
-          "line": 1094,
-          "function": "nadree_payment_order",
-          "scope": "conditional",
-          "context": "shared_helper",
-          "source_kind": "Problem",
-          "expression": "Problem(409, 'PAYMENT_QUOTE_UNAVAILABLE')",
-          "notes": [
-            "Shared helper definition; applicability and propagation depend on its caller and current feature policy. No exhaustive endpoint call graph was computed."
-          ],
-          "http_status": 409,
-          "condition_assignments": {}
-        },
-        {
-          "file": "app/customer_rentals.py",
-          "line": 1094,
+          "line": 1161,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7306,7 +7438,40 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 965,
+          "line": 1164,
+          "function": "nadree_payment_order",
+          "scope": "conditional",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(409, 'PAYMENT_QUOTE_UNAVAILABLE')",
+          "notes": [
+            "Shared helper definition; applicability and propagation depend on its caller and current feature policy. No exhaustive endpoint call graph was computed."
+          ],
+          "http_status": 409,
+          "condition_assignments": {}
+        },
+        {
+          "file": "app/customer_rentals.py",
+          "line": 1164,
+          "function": "nadree_payment_order",
+          "scope": "HTTP",
+          "context": "http_handler",
+          "source_kind": "Problem",
+          "expression": "Problem(409, 'PAYMENT_QUOTE_UNAVAILABLE')",
+          "notes": [],
+          "route_decorators": [
+            {
+              "method": "POST",
+              "path_suffix": "/payment/order",
+              "prefix_note": "Router prefix must be resolved separately; this is the source decorator path."
+            }
+          ],
+          "http_status": 409,
+          "condition_assignments": {}
+        },
+        {
+          "file": "app/customer_rentals.py",
+          "line": 1035,
           "function": "_revalidate_reservation_quote",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7320,7 +7485,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 965,
+          "line": 1035,
           "function": "_revalidate_reservation_quote",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7339,7 +7504,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 974,
+          "line": 1044,
           "function": "_revalidate_reservation_quote",
           "scope": "conditional",
           "context": "shared_helper",
@@ -7353,7 +7518,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 974,
+          "line": 1044,
           "function": "_revalidate_reservation_quote",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7384,7 +7549,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1082,
+          "line": 1152,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7624,6 +7789,21 @@
           ],
           "http_status": 409,
           "condition_assignments": {}
+        },
+        {
+          "file": "app/handover_reads.py",
+          "line": 140,
+          "function": "HandoverReads.require_no_payment_records",
+          "scope": "conditional",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(409, 'PAYMENT_STATE_INCONSISTENT')",
+          "notes": [
+            "Static definition; caller handling and runtime reachability are not inferred."
+          ],
+          "route_decorators": [],
+          "http_status": 409,
+          "condition_assignments": {}
         }
       ]
     },
@@ -7638,7 +7818,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1157,
+          "line": 1227,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7657,7 +7837,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1169,
+          "line": 1239,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7676,7 +7856,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1193,
+          "line": 1263,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7695,7 +7875,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1198,
+          "line": 1268,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7714,7 +7894,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1180,
+          "line": 1250,
           "function": "nadree_payment_capture",
           "scope": "HTTP",
           "context": "http_handler",
@@ -7905,7 +8085,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1134,
+          "line": 1204,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -8177,7 +8357,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1064,
+          "line": 1134,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -8505,7 +8685,7 @@
       "sources": [
         {
           "file": "app/paypal.py",
-          "line": 662,
+          "line": 665,
           "scope": "internal",
           "context": "persisted_webhook_last_error",
           "source_kind": "non_http_diagnostic"
@@ -8651,7 +8831,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1127,
+          "line": 1197,
           "function": "nadree_payment_order",
           "scope": "HTTP",
           "context": "http_handler",
@@ -8829,7 +9009,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 580,
+          "line": 607,
           "function": "_media_write",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -8841,7 +9021,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 636,
+          "line": 663,
           "function": "complete_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -8966,7 +9146,7 @@
       "sources": [
         {
           "file": "app/rentals.py",
-          "line": 476,
+          "line": 507,
           "function": "approve_rent",
           "scope": "HTTP",
           "context": "http_handler",
@@ -9035,7 +9215,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 367,
+          "line": 368,
           "function": "_quote_for_request",
           "scope": "conditional",
           "context": "shared_helper",
@@ -9062,7 +9242,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 367,
+          "line": 368,
           "function": "_quote_for_request",
           "scope": "conditional",
           "context": "shared_helper",
@@ -9089,7 +9269,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 362,
+          "line": 363,
           "function": "_quote_for_request",
           "scope": "conditional",
           "context": "shared_helper",
@@ -9946,7 +10126,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 546,
+          "line": 577,
           "function": "recover_receipt",
           "scope": "HTTP",
           "context": "http_handler",
@@ -10285,6 +10465,21 @@
           ],
           "http_status": 404,
           "condition_assignments": {}
+        },
+        {
+          "file": "app/handover_reads.py",
+          "line": 126,
+          "function": "HandoverReads.customer",
+          "scope": "conditional",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(404, 'RENTAL_CUSTOMER_NOT_FOUND')",
+          "notes": [
+            "Static definition; caller handling and runtime reachability are not inferred."
+          ],
+          "route_decorators": [],
+          "http_status": 404,
+          "condition_assignments": {}
         }
       ]
     },
@@ -10299,7 +10494,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1324,
+          "line": 1394,
           "function": "contract_detail",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -10311,7 +10506,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 597,
+          "line": 628,
           "function": "return_vehicle",
           "scope": "HTTP",
           "context": "http_handler",
@@ -10721,7 +10916,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 597,
+          "line": 628,
           "function": "return_vehicle",
           "scope": "HTTP",
           "context": "http_handler",
@@ -10742,7 +10937,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 600,
+          "line": 631,
           "function": "return_vehicle",
           "scope": "HTTP",
           "context": "http_handler",
@@ -10761,7 +10956,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 604,
+          "line": 635,
           "function": "return_vehicle",
           "scope": "HTTP",
           "context": "http_handler",
@@ -10780,7 +10975,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 612,
+          "line": 643,
           "function": "return_vehicle",
           "scope": "HTTP",
           "context": "http_handler",
@@ -10799,7 +10994,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 609,
+          "line": 640,
           "function": "return_vehicle",
           "scope": "HTTP",
           "context": "http_handler",
@@ -10829,7 +11024,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 356,
+          "line": 357,
           "function": "_quote_for_request",
           "scope": "conditional",
           "context": "shared_helper",
@@ -10877,7 +11072,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 785,
+          "line": 854,
           "function": "nadree_logout",
           "scope": "HTTP",
           "context": "http_handler",
@@ -10912,7 +11107,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 637,
+          "line": 699,
           "function": "nadree_login",
           "scope": "HTTP",
           "context": "http_handler",
@@ -10942,7 +11137,7 @@
       "sources": [
         {
           "file": "app/rentals.py",
-          "line": 446,
+          "line": 477,
           "function": "approve_rent",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11117,7 +11312,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 403,
+          "line": 431,
           "function": "start",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -11129,7 +11324,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 603,
+          "line": 630,
           "function": "prepare_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -11141,7 +11336,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 607,
+          "line": 634,
           "function": "prepare_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -11263,7 +11458,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1352,
+          "line": 1422,
           "function": "cancel_request",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11282,7 +11477,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 331,
+          "line": 359,
           "function": "start_rental",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -11303,6 +11498,21 @@
           "notes": [
             "Shared helper definition; applicability and propagation depend on its caller and current feature policy. No exhaustive endpoint call graph was computed."
           ],
+          "http_status": 409,
+          "condition_assignments": {}
+        },
+        {
+          "file": "app/handover_reads.py",
+          "line": 116,
+          "function": "HandoverReads.require_no_contract",
+          "scope": "HTTP",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(409, 'RESERVATION_ALREADY_HANDED_OVER')",
+          "notes": [
+            "Static definition; caller handling and runtime reachability are not inferred."
+          ],
+          "route_decorators": [],
           "http_status": 409,
           "condition_assignments": {}
         }
@@ -11409,7 +11619,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 392,
+          "line": 420,
           "function": "start",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -11421,7 +11631,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 399,
+          "line": 427,
           "function": "start",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -11458,7 +11668,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 918,
+          "line": 987,
           "function": "_reservation_for_payment",
           "scope": "conditional",
           "context": "shared_helper",
@@ -11560,7 +11770,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 903,
+          "line": 972,
           "function": "_owned_locked_reservation",
           "scope": "conditional",
           "context": "shared_helper",
@@ -11574,7 +11784,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 903,
+          "line": 972,
           "function": "_owned_locked_reservation",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11593,7 +11803,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 903,
+          "line": 972,
           "function": "_owned_locked_reservation",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11612,7 +11822,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 910,
+          "line": 979,
           "function": "_owned_locked_reservation",
           "scope": "conditional",
           "context": "shared_helper",
@@ -11626,7 +11836,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 910,
+          "line": 979,
           "function": "_owned_locked_reservation",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11645,7 +11855,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 910,
+          "line": 979,
           "function": "_owned_locked_reservation",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11664,7 +11874,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1304,
+          "line": 1374,
           "function": "nadree_reservation_detail",
           "scope": "conditional",
           "context": "shared_helper",
@@ -11678,7 +11888,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1304,
+          "line": 1374,
           "function": "nadree_reservation_detail",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11697,7 +11907,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 1304,
+          "line": 1374,
           "function": "nadree_reservation_detail",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11716,7 +11926,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 117,
+          "line": 118,
           "function": "reservation_row",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -11728,7 +11938,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 387,
+          "line": 415,
           "function": "start",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -11844,7 +12054,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 528,
+          "line": 559,
           "function": "recover_receipt",
           "scope": "conditional",
           "context": "shared_helper",
@@ -11858,7 +12068,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 528,
+          "line": 559,
           "function": "recover_receipt",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11877,7 +12087,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 528,
+          "line": 559,
           "function": "recover_receipt",
           "scope": "HTTP",
           "context": "http_handler",
@@ -11891,6 +12101,21 @@
               "prefix_note": "Router prefix must be resolved separately; this is the source decorator path."
             }
           ],
+          "http_status": 404,
+          "condition_assignments": {}
+        },
+        {
+          "file": "app/handover_reads.py",
+          "line": 97,
+          "function": "HandoverReads.reservation",
+          "scope": "HTTP",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(404, 'RESERVATION_NOT_FOUND')",
+          "notes": [
+            "Static definition; caller handling and runtime reachability are not inferred."
+          ],
+          "route_decorators": [],
           "http_status": 404,
           "condition_assignments": {}
         }
@@ -11932,7 +12157,7 @@
       "sources": [
         {
           "file": "app/rentals.py",
-          "line": 362,
+          "line": 393,
           "function": "booking_action",
           "scope": "HTTP",
           "context": "http_handler",
@@ -12042,7 +12267,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 836,
+          "line": 905,
           "function": "nadree_request",
           "scope": "HTTP",
           "context": "http_handler",
@@ -12073,7 +12298,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 1345,
+          "line": 1415,
           "function": "cancel_request",
           "scope": "HTTP",
           "context": "http_handler",
@@ -12142,7 +12367,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 342,
+          "line": 373,
           "function": "booking_action",
           "scope": "HTTP",
           "context": "http_handler",
@@ -12161,7 +12386,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 342,
+          "line": 373,
           "function": "booking_action",
           "scope": "HTTP",
           "context": "http_handler",
@@ -12329,7 +12554,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 322,
+          "line": 350,
           "function": "start_rental",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -12341,7 +12566,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 326,
+          "line": 354,
           "function": "start_rental",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -12457,7 +12682,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 543,
+          "line": 574,
           "function": "recover_receipt",
           "scope": "conditional",
           "context": "shared_helper",
@@ -12471,7 +12696,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 543,
+          "line": 574,
           "function": "recover_receipt",
           "scope": "HTTP",
           "context": "http_handler",
@@ -12490,7 +12715,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 543,
+          "line": 574,
           "function": "recover_receipt",
           "scope": "HTTP",
           "context": "http_handler",
@@ -12509,7 +12734,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 456,
+          "line": 487,
           "function": "approve_rent",
           "scope": "conditional",
           "context": "shared_helper",
@@ -12523,7 +12748,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 456,
+          "line": 487,
           "function": "approve_rent",
           "scope": "HTTP",
           "context": "http_handler",
@@ -12542,7 +12767,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 456,
+          "line": 487,
           "function": "approve_rent",
           "scope": "HTTP",
           "context": "http_handler",
@@ -13159,7 +13384,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 359,
+          "line": 360,
           "function": "_quote_for_request",
           "scope": "conditional",
           "context": "shared_helper",
@@ -13440,7 +13665,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 132,
+          "line": 133,
           "function": "_spot",
           "scope": "conditional",
           "context": "shared_helper",
@@ -13519,7 +13744,7 @@
       "sources": [
         {
           "file": "app/customer_rentals.py",
-          "line": 137,
+          "line": 138,
           "function": "_spot",
           "scope": "conditional",
           "context": "shared_helper",
@@ -13533,7 +13758,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 146,
+          "line": 147,
           "function": "_spot",
           "scope": "conditional",
           "context": "shared_helper",
@@ -13875,7 +14100,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 774,
+          "line": 843,
           "function": "nadree_logout",
           "scope": "HTTP",
           "context": "http_handler",
@@ -13899,7 +14124,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 783,
+          "line": 852,
           "function": "nadree_logout",
           "scope": "HTTP",
           "context": "http_handler",
@@ -13999,7 +14224,7 @@
       "sources": [
         {
           "file": "app/rentals.py",
-          "line": 586,
+          "line": 617,
           "function": "return_vehicle",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -14517,7 +14742,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 343,
+          "line": 371,
           "function": "start_rental",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -14545,7 +14770,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 450,
+          "line": 481,
           "function": "approve_rent",
           "scope": "conditional",
           "context": "shared_helper",
@@ -14559,7 +14784,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 450,
+          "line": 481,
           "function": "approve_rent",
           "scope": "HTTP",
           "context": "http_handler",
@@ -14578,7 +14803,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 272,
+          "line": 288,
           "function": "booking_handover_status",
           "scope": "conditional",
           "context": "shared_helper",
@@ -14592,7 +14817,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 272,
+          "line": 288,
           "function": "booking_handover_status",
           "scope": "HTTP",
           "context": "http_handler",
@@ -14762,7 +14987,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 582,
+          "line": 613,
           "function": "return_vehicle",
           "scope": "HTTP",
           "context": "http_handler",
@@ -14806,7 +15031,7 @@
         },
         {
           "file": "app/customer_rentals.py",
-          "line": 215,
+          "line": 216,
           "function": "_price_groups",
           "scope": "conditional",
           "context": "shared_helper",
@@ -14979,7 +15204,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 369,
+          "line": 400,
           "function": "booking_action",
           "scope": "internal",
           "context": "caught_approval_condition",
@@ -14994,7 +15219,7 @@
         },
         {
           "file": "app/rentals.py",
-          "line": 369,
+          "line": 400,
           "function": "booking_action",
           "scope": "internal",
           "context": "caught_approval_condition",
@@ -15106,7 +15331,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 482,
+          "line": 510,
           "function": "complete_signature",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -15137,7 +15362,7 @@
     },
     {
       "file": "app/account_deletion_jobs.py",
-      "sha256": "bff8688c72c6bd5b6ec6e9a85578f9c25cefd49882009e5f4f86bc060dfed7ec"
+      "sha256": "9c6331328871faf17396506b5c984f90bd915b5d6d33766f58d355a6dd2c6b6a"
     },
     {
       "file": "app/account_deletion_ops.py",
@@ -15153,7 +15378,7 @@
     },
     {
       "file": "app/account_deletion_store.py",
-      "sha256": "ab08c15c0e8c47a2f65f7ea6171c2890fe2659e087ebf4cd952f3bff9fefee83"
+      "sha256": "03e051a85141143c60931662231aa1c8b252051f891f521bc6f6679793cd2d63"
     },
     {
       "file": "app/account_deletions.py",
@@ -15193,7 +15418,7 @@
     },
     {
       "file": "app/chat.py",
-      "sha256": "b30c95671e0452603e799260f3b421ad541ee31d0224731eb38d6ea3d6e44cff"
+      "sha256": "0536aa4f235464621cfc85706cc59ca858848634ad7c564ddaf8747491906917"
     },
     {
       "file": "app/chat_push.py",
@@ -15205,7 +15430,7 @@
     },
     {
       "file": "app/chat_retention.py",
-      "sha256": "e671fc676eb5b1ac8731cf6e1613baaf8c1b86426c66c52440e233db927a1020"
+      "sha256": "6dc4017c0cf55a7571e65a25d7e6a4f758916b1b0f3796111d0122437882a741"
     },
     {
       "file": "app/chat_sync.py",
@@ -15216,12 +15441,16 @@
       "sha256": "473e77a927e0bf980366995becf03682cfc3d8b72c132c6ff35fc7e6e12ff9f6"
     },
     {
+      "file": "app/customer_privacy.py",
+      "sha256": "922696d9348ffaede2878912596a6a2ea1c431019e08b66fdabe592abe606e5a"
+    },
+    {
       "file": "app/customer_qr.py",
       "sha256": "f54bd16c148125d6fd83382ad0e69e4ed034233fb53c15685e7abdd4cdd67184"
     },
     {
       "file": "app/customer_rentals.py",
-      "sha256": "56aa88ede980ad40c0076c4f4d3fb803a48fdfbe55e7e92e6e69934d651fd735"
+      "sha256": "4918845ba468db175ea4d56ba7329c2af2bc14d1e9ac450e44cd845a31b4b3e5"
     },
     {
       "file": "app/db.py",
@@ -15245,15 +15474,27 @@
     },
     {
       "file": "app/handover.py",
-      "sha256": "b2c07258409e91561c8e7db4450f4518dd19b52f8658ec1b76c3420299b9cea7"
+      "sha256": "1f45b4e02801f619a44c01f9fc3ec01d0c6fecdc55ea915f22297114e987c257"
     },
     {
       "file": "app/handover_inputs.py",
-      "sha256": "1b4c0a4256c3630eacf975084dba18b10f884f5458230caa5e2d27c696405c31"
+      "sha256": "70f5bf5a32ff5c4cbed2260e472051d11186c727ae000ada3aa39d0f46f61bb2"
     },
     {
       "file": "app/handover_media.py",
-      "sha256": "321848f3c118ccf261aaf38e206d5eb32a38c8b30b06150f78b2c25691fe3259"
+      "sha256": "516f7572655ec7a496c970b2b1e1a110e6c581ddad29596d3a09e2d0e5887fce"
+    },
+    {
+      "file": "app/handover_privacy.py",
+      "sha256": "98c23ce17b94a5e0ec34b32d9b03c23a8ef8f47d43595c0f7b1e31927e7ac316"
+    },
+    {
+      "file": "app/handover_reads.py",
+      "sha256": "bcba38184b627acdd89a67b888656499195bf77308a84f9877495e9f2379129f"
+    },
+    {
+      "file": "app/handover_retention.py",
+      "sha256": "ab1ece41ad8571d906676550f55f5cd8f6a4ceb91c7f570ade55c8da2e5e3970"
     },
     {
       "file": "app/headers.py",
@@ -15293,7 +15534,7 @@
     },
     {
       "file": "app/migrate.py",
-      "sha256": "ce0e13e3eb5cea875325dbf346349f0939ce2e779201f6efd679adcbb1dbc1b2"
+      "sha256": "8201045bd912b5d4e2933cb89b81576d1c4df6acbdeeb510d4630593053e7974"
     },
     {
       "file": "app/notifications.py",
@@ -15305,7 +15546,7 @@
     },
     {
       "file": "app/openapi_examples.py",
-      "sha256": "5c65162787d64e27245226c0c64d01daccd25fb0c3a8380eda6dbc3c7a91705a"
+      "sha256": "dc8dd2edda8154a344916ffd8195cdeb83291bd7487914f688bc221e3aeadea9"
     },
     {
       "file": "app/passport.py",
@@ -15320,12 +15561,16 @@
       "sha256": "613269bc516450bfdec925c8c8d8eb12f7f370b38af25a5b39f9a4115f873371"
     },
     {
+      "file": "app/payment_privacy.py",
+      "sha256": "c4deee7c27756c28e912b6c43cfe0ac0dfd94b0daebea271c278775f282677ea"
+    },
+    {
       "file": "app/payment_recovery.py",
       "sha256": "e65b5479bdeb422014e1e7f8b7faacaf65657aa5e4323223269703f6122bc200"
     },
     {
       "file": "app/paypal.py",
-      "sha256": "87a499ce4ff0f7f2f5acc084b5685917474fbad6cb0933dc8fac3f309c544fac"
+      "sha256": "d8b702185128f79bc38c944b46e49e228c437f6cb72ac32a147bc4338ffd721e"
     },
     {
       "file": "app/paypal_onboarding.py",
@@ -15337,7 +15582,7 @@
     },
     {
       "file": "app/readmodels.py",
-      "sha256": "f40609a328400832b90b124ede39f3621697fadd5917f5e05b717114aff67e33"
+      "sha256": "c4a83c340d98eb6b4170c5094383f9c0010ffef7904c5404d4008aad2b7f3509"
     },
     {
       "file": "app/receipt.py",
@@ -15373,11 +15618,11 @@
     },
     {
       "file": "app/rental_schema.py",
-      "sha256": "6abc2556248a023984167a9a2823d54e3b396e498a1631af5f97fcbaa1bba0b8"
+      "sha256": "fe6fbf4b5608b441aac35369dcd2c8c24e8673ee36a89563fbc666140275d851"
     },
     {
       "file": "app/rentals.py",
-      "sha256": "1a738d418de322fb9c96f4aeba4260a2fc417ee6857bf983522090d2c3b35c03"
+      "sha256": "ac89c7d55b4017b9e6677608e47a8a244ee4abb97a120834d0fdf462e6732956"
     },
     {
       "file": "app/reservation_payments.py",
@@ -15385,7 +15630,7 @@
     },
     {
       "file": "app/responses.py",
-      "sha256": "660fcf6564a226549354efaca7dd0a24106df206bc2817c04ab5d116f51fcc16"
+      "sha256": "7731bd0e34f0c4de83fa682992d183aa405153bb7398e13527a5ff7badda01fd"
     },
     {
       "file": "app/schema_check.py",
@@ -15397,7 +15642,7 @@
     },
     {
       "file": "app/security.py",
-      "sha256": "36284b1608b243ff6d5bfd73d7f2f9a8fbb3a5996467b20462d4725c995b6b7f"
+      "sha256": "4d307b589bd4dcada5c1e281f3cd735bab93e7d639a33f0543fee9fbf30174db"
     },
     {
       "file": "app/spot_hierarchy.py",

@@ -185,25 +185,41 @@ def test_independent_completion_and_single_rental(handover, admin_first):
     assert data["price"]["finalTotal"] == data["finalPrice"] == 25
 
 
-def test_form_synchronizes_only_supplied_profile_fields_and_encrypts(handover):
+def test_form_stays_separate_from_profile_and_encrypts(handover):
     ctx = handover
     begin(ctx)
     response = form(ctx, passportNumber="TEST-NEW-PASSPORT", driverLicenseNumber="TEST-LICENSE",
                     snsInfo={"instagram": "test_new"})
     assert response.status_code == 200, response.text
     profile = ctx["client"].get("/api/v1/nadree/user/profile", headers=ctx["headers"]).json()["user"]
-    assert profile["passportNumber"] == "TEST-NEW-PASSPORT"
-    assert profile["driverLicenseNumber"] == "TEST-LICENSE"
-    assert profile["snsInfo"] == {"instagram": "test_new"}
+    assert profile["passportNumber"] is None
+    assert profile["driverLicenseNumber"] is None
+    assert profile["snsInfo"] is None
+    assert response.json()["item"]["form"]["passportNumber"] == "TEST-NEW-PASSPORT"
+    assert response.json()["item"]["form"]["snsInfo"] == {"instagram": "test_new"}
     assert form(ctx, helmetCount=0).status_code == 200
     profile_after = ctx["client"].get("/api/v1/nadree/user/profile", headers=ctx["headers"]).json()["user"]
     assert profile_after == profile
-    users = ctx["db"].table("MSP_RENTAL_USER")
+    handovers = ctx["db"].table("MSP_RENTAL_HANDOVER")
     with ctx["engine"].connect() as connection:
-        stored = connection.execute(select(users).where(users.c.uid_token == "pending-user-0")).mappings().one()
-        assert stored["passport_number_enc"] != profile["passportNumber"]
-        assert stored["driver_license_number_enc"] != profile["driverLicenseNumber"]
+        stored = connection.execute(select(handovers).where(handovers.c.handover_id == ctx["hid"])).mappings().one()
+        assert stored["passport_number_enc"] != "TEST-NEW-PASSPORT"
+        assert stored["driver_license_number_enc"] != "TEST-LICENSE"
     assert form(ctx, uidToken="pending-user-1", passportNumber="OTHER").status_code == 422
+
+
+def test_profile_is_initial_value_only_and_optional_form_values_can_be_cleared(handover):
+    ctx = handover
+    initial = {'passportNumber': 'PROFILE-A', 'driverLicenseNumber': 'LICENSE-A', 'snsInfo': {'instagram': 'profile-a'}}
+    assert ctx['client'].patch('/api/v1/nadree/user/profile', headers=ctx['headers'], json=initial).status_code == 200
+    value = begin(ctx).json()['item']['form']
+    assert all(value[key] == v for key, v in initial.items())
+    assert form(ctx, passportNumber='FORM-B', driverLicenseNumber=None, snsInfo=None).status_code == 200
+    changed = ctx['client'].patch('/api/v1/nadree/user/profile', headers=ctx['headers'],
+        json={'passportNumber': 'PROFILE-C', 'snsInfo': {'instagram': 'profile-c'}}).json()['user']
+    detail = ctx['client'].get(BASE + '/handovers/' + ctx['hid'], headers=ctx['headers']).json()['item']['form']
+    assert detail['passportNumber'] == 'FORM-B' and detail['driverLicenseNumber'] is None and detail['snsInfo'] is None
+    assert changed['driverLicenseNumber'] == 'LICENSE-A'
 
 
 def test_one_claim_and_submitted_form_visibility(handover, signin):
@@ -292,7 +308,7 @@ def test_profile_number_deletion_preserves_submitted_handover_and_admin_view(han
     with ctx["engine"].connect() as conn:
         assert dict(conn.execute(select(h).where(h.c.handover_id == ctx["hid"])).mappings().one()) == before
     rejected = form(ctx, driverLicenseNumber=None)
-    assert rejected.status_code == 422
+    assert rejected.status_code == 409
 
 
 @pytest.mark.parametrize("decision", ["ACCEPT", "REJECT"])
@@ -304,10 +320,10 @@ def test_single_change_proposal_and_customer_decision(handover, decision):
     proposal = {"action": "PROPOSE_CHANGES", "changes": {"passportNumber": "TEST-CORRECTED"}, "reason": "Please confirm."}
     assert command(ctx, "/review", proposal, admin=True).status_code == 200
     profile = lambda: ctx["client"].get("/api/v1/nadree/user/profile", headers=ctx["headers"]).json()["user"]
-    assert profile()["passportNumber"] == "TEST-PASSPORT"
+    assert profile()["passportNumber"] is None
     result = command(ctx, "/changes/respond", {"decision": decision})
     assert result.status_code == 200, result.text
-    assert profile()["passportNumber"] == ("TEST-CORRECTED" if decision == "ACCEPT" else "TEST-PASSPORT")
+    assert profile()["passportNumber"] is None
     if decision == "REJECT":
         assert row(ctx, ctx["rid"])["reservation_status"] == "APPROVED"
         assert result.json()["item"]["handoverStatus"] == "CANCELED"

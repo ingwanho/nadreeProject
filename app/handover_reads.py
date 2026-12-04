@@ -28,6 +28,9 @@ class HandoverReads:
         if root is not None:
             self._spots[root["spot_master_id"]] = dict(root)
         self.active = dict.fromkeys(self.reservations)
+        from app.handover_privacy import ENDED, terminal_times
+        self.ended_at = terminal_times(self.db, session, [ident for ident, row in self.reservations.items()
+            if row['reservation_status'] in ENDED])
         self.display = dict.fromkeys(self.reservations)
         contract_ids = {row["handover_id"] for row in self.contracts.values() if row.get("handover_id")}
         self.by_id = {}

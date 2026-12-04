@@ -256,6 +256,8 @@ def operation_details(request, session, root, records, *, detailed=False, admin_
                 "canHandOver": False, "handoverBlockedReason": "RESERVATION_ALREADY_HANDED_OVER"}
         payment_view = None
         if payment:
+            if (r and r.get('uid_token') is None) or (c and c.get('uid_token') is None):
+                payment = {**payment, 'paypal_order_id': None, 'paypal_capture_id': None, 'paypal_refund_id': None}
             payment_view = {target: payment[key] for key, target in [("payment_id", "paymentId"), ("payment_provider", "paymentProvider"),
                 ("payment_environment", "paymentEnvironment"), ("payment_status", "paymentStatus"), ("paypal_order_id", "paypalOrderId"),
                 ("paypal_capture_id", "paypalCaptureId"), ("currency", "currency"), ("refund_status", "refundStatus"),

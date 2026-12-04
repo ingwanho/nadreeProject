@@ -9,6 +9,12 @@ from app.firebase_auth import CustomerFirebaseAuth
 from app.security import decode_user_access, fingerprint, now
 
 
+@pytest.fixture(autouse=True)
+def customer_erasure_store(setup):
+    from account_deletion_helpers import MemoryDeletionStore
+    setup['app'].state.deletions = MemoryDeletionStore()
+
+
 def rental_tables(setup):
     rental_metadata.create_all(setup["engine"])
     return {name: setup["db"].table(name) for name in ("MSP_RENTAL_USER", "MSP_RENTAL_USER_REFRESH_TOKEN")}
@@ -19,6 +25,17 @@ def login(client, uid):
     assert response.status_code == 200, response.text
     data = response.json()
     return {"Authorization": "Bearer " + data["accessToken"], "X-Refresh-Token": data["refreshToken"]}, data
+
+
+def test_deleted_account_flag_blocks_access_regardless_of_auth_time(setup):
+    from app.security import sign_user_access
+    tables = rental_tables(setup)
+    with setup['engine'].begin() as conn:
+        conn.execute(tables['MSP_RENTAL_USER'].insert().values(uid_token='deleted-flag', account_deleted_at=now()))
+    token = sign_user_access(setup['settings'], 'deleted-flag',
+        auth_time=int((now() + timedelta(seconds=30)).replace(tzinfo=timezone.utc).timestamp()))
+    response = setup['client'].get('/api/v1/nadree/user/profile', headers={'Authorization': 'Bearer ' + token})
+    assert response.status_code == 401 and response.json()['errorCode'] == 'INVALID_NADRI_USER_TOKEN'
 
 
 def test_nadri_login_issues_a_separate_refresh_token(setup):
@@ -141,7 +158,7 @@ def test_nadri_account_deletion_is_unconditional_and_revokes_sessions(setup, mon
     response = setup["client"].delete("/api/v1/nadree/user/account", headers=headers)
     assert response.status_code == 200, response.text
     assert response.json() == {"status": "success", "deleted": True}
-    assert calls == [("delete", "user-delete"), ("revoke", "user-delete")]
+    assert calls == [("revoke", "user-delete"), ("delete", "user-delete")]
     assert setup["client"].get("/api/v1/nadree/user/profile", headers=headers).status_code == 401
     assert setup["client"].post("/api/v1/nadree/user/refresh", headers={
         "X-Refresh-Token": headers["X-Refresh-Token"]}).status_code == 401
@@ -151,7 +168,7 @@ def test_nadri_account_deletion_is_unconditional_and_revokes_sessions(setup, mon
 
 
 @pytest.mark.parametrize("service", ["customer_auth", "chat"])
-def test_withdrawal_external_failure_is_not_reported_as_success(setup, monkeypatch, service):
+def test_withdrawal_external_failure_keeps_access_revoked_and_saves_retry(setup, monkeypatch, service):
     from app.errors import Problem
     tables = rental_tables(setup)
     headers, _ = login(setup["client"], "withdrawal-failure")
@@ -162,12 +179,12 @@ def test_withdrawal_external_failure_is_not_reported_as_success(setup, monkeypat
     monkeypatch.setattr(getattr(setup["app"].state, service),
                         "delete_uid" if service == "customer_auth" else "revoke", fail)
     response = setup["client"].delete("/api/v1/nadree/user/account", headers=headers)
-    assert response.status_code == 503
-    assert response.json()["errorCode"] == "TEST_EXTERNAL_UNAVAILABLE"
+    assert response.status_code == 200
+    assert setup['app'].state.deletions.customer('withdrawal-failure') is not None
     with setup["engine"].connect() as conn:
         user = conn.execute(select(tables["MSP_RENTAL_USER"])).mappings().one()
-        assert user["user_access_revoked_at"] is None
-        assert conn.scalar(select(tables["MSP_RENTAL_USER_REFRESH_TOKEN"].c.revoked_at)) is None
+        assert user["user_access_revoked_at"] is not None
+        assert conn.scalar(select(tables["MSP_RENTAL_USER_REFRESH_TOKEN"].c.revoked_at)) is not None
 
 
 def test_nadri_logout_rejects_a_refresh_token_from_another_user(setup):

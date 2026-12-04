@@ -303,6 +303,36 @@ class ChatStore:
                 "blocked": True, "retentionDeletedAt": utcnow()})
         return result
 
+    def customer_rooms(self, uid):
+        for link in self.db.collection('bookingChatAccess').where(
+                filter=FieldFilter('customerUid', '==', uid)).stream():
+            link.reference.update({'blocked': True, 'closed': True, 'retentionDeletingAt': utcnow()})
+        return [dict(roomId=snapshot.id, shopId=value['shopId'], bookingId=value.get('bookingId'))
+            for snapshot in self.db.collection('chatRoomAccess').where(
+                filter=FieldFilter('customerUid', '==', uid)).stream()
+            for value in [snapshot.to_dict()]]
+
+    def purge_customer(self, uid, rooms):
+        # The private erasure job saves this room list before deleting parents,
+        # so a failed child deletion can still be retried after the parent is gone.
+        for room in rooms:
+            reference = self.ref('chatRoomAccess/' + identifier(room['roomId']))
+            reference.delete()
+            for collection in ('messages', 'reads'):
+                self._delete_documents(reference.collection(collection))
+            self._delete_documents(self.db.collection('chatPushEvents').where(
+                filter=FieldFilter('roomId', '==', room['roomId'])))
+            self.ref('chatInquiryKeys/' + digest(uid + '\n' + room['shopId'])).delete()
+        for snapshot in self.db.collection('bookingChatAccess').where(
+                filter=FieldFilter('customerUid', '==', uid)).stream():
+            value = snapshot.to_dict()
+            snapshot.reference.set({'bookingId': value['bookingId'], 'shopId': value['shopId'],
+                'closed': True, 'blocked': True, 'roomId': None, 'retentionDeletedAt': utcnow()})
+        self._delete_documents(self.db.collection('chatPushTokenOwners').where(
+            filter=FieldFilter('uid', '==', uid)))
+        self.ref('chatPushTokens/' + uid).delete()
+        self.ref('chatUsers/' + uid).delete()
+
     def expire_inquiries(self):
         query = self.db.collection("chatRoomAccess").where(filter=FieldFilter("kind", "==", "inquiry"))
         query = query.where(filter=FieldFilter("status", "==", "open")).where(filter=FieldFilter("expiresAt", "<=", utcnow()))

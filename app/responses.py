@@ -58,13 +58,20 @@ class HandoverProgress(BaseModel):
 class HandoverMediaState(BaseModel):
     required: bool
     status: Literal["NOT_UPLOADED", "UPLOADING", "READY", "SKIPPED", "DELETED"] = Field(
-        description="DELETED means the returned rental's 90-day media retention expired. No asset URL is available; form and rental records remain.")
+        description="DELETED means retention expiry or account deletion removed access to this slot. No asset URL is issued. A withdrawn account's external cleanup can still be retried; operational rental records remain.")
     contentType: str | None = None
     sizeBytes: int | None = None
     durationSeconds: float | None = None
 
 
-class HandoverItem(HandoverProgress):
+class PersonalDataRetention(BaseModel):
+    personalDataStatus: Literal['AVAILABLE', 'EXPIRED', 'DELETED', 'UNAVAILABLE'] = Field(default='AVAILABLE',
+        description='EXPIRED blocks private form/media reads before cleanup. DELETED means private fields/read references were removed; external cleanup can still retry after withdrawal. UNAVAILABLE means a missing provable expiry clock. Operational summary remains.')
+    personalDataExpiresAt: str | None = Field(default=None,
+        description='UTC expiry of the handover private data. Actual return or first recorded cancellation/expiry plus 90 days; never extended by edits or reads. Ongoing records have no deadline yet.')
+
+
+class HandoverItem(HandoverProgress, PersonalDataRetention):
     handoverId: str
     reservationId: str
     rentalContractId: str | None
@@ -124,7 +131,7 @@ class HandoverMediaAsset(BaseModel):
     expiresAt: str
 
 
-class HandoverMediaResult(Status):
+class HandoverMediaResult(Status, PersonalDataRetention):
     handoverId: str
     items: list[HandoverMediaAsset]
 
@@ -337,7 +344,7 @@ class ReceiptInfo(BaseModel):
     vehicleRecoveryRequired: bool = False
 
 
-class CustomerRecord(ReceiptInfo):
+class CustomerRecord(ReceiptInfo, PersonalDataRetention):
     vehicleId: str | None = None
     vehicleNo: str | None = None
     requestedVehicleId: str | None = Field(default=None, description="Original request vehicle, retained separately from later assignment changes. Null if no historical vehicle was recorded.")

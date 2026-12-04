@@ -122,12 +122,12 @@ class HandoverMedia:
         except BotoCoreError:
             raise Problem(503, "MEDIA_STORAGE_UNAVAILABLE") from None
 
-    def url(self, key):
+    def url(self, key, *, ttl=None):
         if not key.startswith("handover-media/") or any(p in (".", "..") for p in key.split("/")):
             raise Problem(503, "MEDIA_STORAGE_INVALID")
         try:
             return self.client().generate_presigned_url("get_object", Params={"Bucket": self.bucket, "Key": key},
-                ExpiresIn=self.ttl, HttpMethod="GET")
+                ExpiresIn=self.ttl if ttl is None else min(self.ttl, ttl), HttpMethod="GET")
         except (BotoCoreError, ClientError):
             raise Problem(503, "MEDIA_STORAGE_UNAVAILABLE") from None
 

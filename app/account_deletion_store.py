@@ -86,9 +86,15 @@ class DeletionStore:
         return action(db.transaction())
 
     def records(self):
-        query = self.database().collection(COLLECTION).where(filter=FieldFilter("recordType", "==", "request"))
+        query = self.database().collection(COLLECTION).where(filter=FieldFilter("recordType", "in", ["request", "customer_request"]))
         for snapshot in query.stream():
             yield snapshot.to_dict()
+
+    def customer(self, uid):
+        return self.get('cdr_' + digest(uid)) if self.configured else None
+
+    def finish_customer(self, row):
+        self.ref(row['requestId']).delete()
 
     def pending(self):
         for row in self.records():

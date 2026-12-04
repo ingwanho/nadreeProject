@@ -975,14 +975,15 @@ OPENAPI_STATUS_EXAMPLES[("POST", "/nadreego/booking/action")] = {200: {
             "vehicleId": _REQUEST_VEHICLE["vehicleId"], "rejectionReasonCode": "VEHICLE_UNAVAILABLE"}},
 }}
 
-# Expired handover media keep the contract/form; media queries return no URLs.
+# Expired private data keep only the operational summary; no form or media URL.
 _EXPIRED_HANDOVER = {**OPENAPI_EXAMPLES['HandoverResult'], 'item': {
     **OPENAPI_EXAMPLES['HandoverResult']['item'], 'handoverStatus': 'STARTED',
     'canStartRental': False, 'startBlockedReasons': ['HANDOVER_CLOSED'],
     'rentalContractId': 'NRTEST-CONTRACT-RETURNED-001',
     'customerStatus': 'CONFIRMED', 'adminStatus': 'CONFIRMED', 'signatureStatus': 'COMPLETED',
     'signatureCompletedAt': '2026-09-01T12:00:00+08:00', 'signatureActorUid': 'NRTEST-USER-001',
-    'form': {**OPENAPI_EXAMPLES['HandoverResult']['item']['form'], 'startDate': '2026-09-01', 'returnDate': '2026-09-04'},
+    'form': None, 'pendingChange': None, 'personalDataStatus': 'DELETED',
+    'personalDataExpiresAt': '2026-12-03T04:00:00Z',
     'media': {name: {'required': slot['required'], 'status': 'DELETED'}
               for name, slot in OPENAPI_EXAMPLES['HandoverResult']['item']['media'].items()},
 }}
@@ -991,4 +992,32 @@ for _path in ('/api/v1/nadree/rental/handovers/{handover_id}', '/nadreego/handov
         'available': OPENAPI_EXAMPLES['HandoverResult'], 'retentionDeleted': _EXPIRED_HANDOVER})
     OPENAPI_STATUS_EXAMPLES.setdefault(('GET', _path + '/media'), {}).setdefault(200, {}).update({
         'available': OPENAPI_EXAMPLES['HandoverMediaResult'],
-        'retentionDeleted': {'status': 'success', 'handoverId': _TEST_HANDOVER_ID, 'items': []}})
+        'retentionDeleted': {'status': 'success', 'handoverId': _TEST_HANDOVER_ID, 'items': [],
+            'personalDataStatus': 'DELETED', 'personalDataExpiresAt': '2026-12-03T04:00:00Z'}})
+
+for _method, _path, _codes in [
+    ('POST', '/api/v1/nadree/user/login', {409: ('CUSTOMER_DELETION_IN_PROGRESS',)}),
+    ('DELETE', '/api/v1/nadree/user/account', {
+        409: ('CUSTOMER_DELETION_IDENTITY_CHANGED',),
+        503: ('DELETION_NOT_CONFIGURED', 'CUSTOMER_DELETION_SCHEMA_UPDATE_REQUIRED')})]:
+    for _status, _names in _codes.items():
+        OPENAPI_STATUS_EXAMPLES.setdefault((_method, _path), {}).setdefault(_status, {}).update({
+            _name: {'status': 'fail', 'errorCode': _name} for _name in _names})
+
+
+def _privacy_metadata(value):
+    if isinstance(value, dict):
+        record = value.get('recordType') in ('RESERVATION', 'RENTAL') and 'bookedNo' in value
+        handover = 'handoverId' in value and ('media' in value or 'items' in value)
+        if record or handover:
+            value.setdefault('personalDataStatus', 'AVAILABLE')
+            value.setdefault('personalDataExpiresAt', None)
+        for child in value.values():
+            _privacy_metadata(child)
+    elif isinstance(value, list):
+        for child in value:
+            _privacy_metadata(child)
+
+
+for _examples in (OPENAPI_EXAMPLES, OPENAPI_RESPONSE_EXAMPLES, OPENAPI_STATUS_EXAMPLES):
+    _privacy_metadata(_examples)

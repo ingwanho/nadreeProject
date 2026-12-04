@@ -639,6 +639,9 @@ def handle_webhook(db, client, raw, event, headers, notifier=None, replay_store=
             return 401
         if guard_state != "verified":
             guard.mark_verified(digest)
+        from app.payment_privacy import erased_event
+        if erased_event(db, client.settings.paypal_environment, event):
+            return 200
         stored = save_event(db, client.settings.paypal_environment, event, raw, headers)
         if stored["processing_status"] in ("PROCESSED", "IGNORED"):
             return 200

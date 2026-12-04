@@ -39,3 +39,12 @@ retention_2026_12_04:
   wire_evidence: '2026-12-04: actual boto3 HTTP list/delete, version and null-version deletion, marker cleanup and partial-200-error detection passed against the local Postman simulation. Existing upload/copy failure scenarios also passed; total 24 checks, no skips.'
   logical_evidence: SQL tests cover 90-day boundaries, status/identity matching, rollback and retries; protocol mocks do not prove the policy clock.
   live_limitations: 'No live deletion, IAM, versioning, Object Lock or production database verification. Source AWS read authentication failed; user supplied server backup absence confirmation.'
+
+privacy_followup_2026_12_04:
+  contract: docs/rental-history-privacy-2026-12-04.md
+  source: 4e78b9c plus approved local privacy changes; not deployed here.
+  scope: Profile-to-form defaults only; isolated handover copies, expiry reads and erasure, recoverable withdrawal, local-date history, and minimal unresolved payment IDs.
+  wire_evidence: 'Fresh local S3 simulation: 25 actual SDK checks passed, no skips. Covers upload/copy, version/null-version/marker deletion, partial HTTP-200 errors, HTTP-503, pagination stubs and bounded presigned URL expiry.'
+  logic_evidence: 'Disposable SQL/API tests cover no profile overwrite, expiry/private copies, cancellation clocks, orphan uploads, independent cleanup failures, deletion with chat disabled, rejoining, parent-first chat retries, local business dates and late verified payment event suppression.'
+  consumer_discovery: 'Organization context not queried: installed CLI does not support postman status. Existing repository contracts and supplied frontend request were used.'
+  limits: 'Simulation is not live S3 IAM/Object Lock, Firebase/Auth integration, shared MySQL ALTER/concurrency, device behavior or backup-restore evidence. Current backups absent; no backup tasks added.'

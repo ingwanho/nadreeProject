@@ -58,7 +58,7 @@ def test_feedback_migration_adds_only_nullable_evidence_and_current_state_metada
     operations = migration_plan(setup["db"])
     expected = {"add " + table + "." + column for table, columns in additions.items() for column in columns}
     assert expected.issubset({label for label, _, _ in operations})
-    assert metadata.tables["MSP_RENTAL_CONTRACT"].c.uid_token.nullable is False
+    assert metadata.tables["MSP_RENTAL_CONTRACT"].c.uid_token.nullable is True
     assert not any("uid_token" in sql and "ALTER TABLE MSP_RENTAL_CONTRACT" in sql for _, sql, _ in operations)
     with setup["engine"].begin() as connection:
         for label, sql, params in operations:
@@ -345,6 +345,27 @@ def test_profile_migration_only_adds_missing_columns(setup, monkeypatch, existin
     labels = {label for label, _, _ in plan}
     assert labels == {"index MSP_ADMIN.fcm_token"} | {"add MSP_SPOT_RENT." + name for name in profile - set(existing)}
     assert "introduction" in setup["db"].table("MSP_SPOT_RENT").c
+
+
+def test_customer_privacy_plan_preserves_uid_types_and_does_not_write(setup, monkeypatch):
+    from sqlalchemy.dialects.mysql import VARCHAR
+    from test_nadri_flow import prepare_rental_schema
+    prepare_rental_schema(setup)
+    with setup['engine'].begin() as connection:
+        connection.execute(text('ALTER TABLE MSP_RENTAL_USER DROP COLUMN account_deleted_at'))
+    targets = {'MSP_RESERVATION', 'MSP_RENTAL_CONTRACT', 'MSP_RENTAL_HANDOVER'}
+    def older(name, columns):
+        return [{**column, 'nullable': False, 'type': VARCHAR(36, charset='utf8mb4', collation='utf8mb4_unicode_ci'),
+                 'comment': 'customer reference'} if name in targets and column['name'] == 'uid_token' else column
+                for column in columns]
+    reflected_columns(setup, monkeypatch, older)
+    plan = migration_plan(setup['db'])
+    changes = [(label, sql) for label, sql, _ in plan if label.startswith('allow deleted customer NULL')]
+    assert len(changes) == 3
+    assert all('NOT NULL' not in sql and 'CHARACTER SET utf8mb4' in sql and 'COLLATE utf8mb4_unicode_ci' in sql
+               and 'customer reference' in sql for _, sql in changes)
+    assert any(label == 'add MSP_RENTAL_USER.account_deleted_at' for label, _, _ in plan)
+    assert 'account_deleted_at' not in {column['name'] for column in inspect(setup['engine']).get_columns('MSP_RENTAL_USER')}
 
 
 def test_new_spot_table_plan_includes_profile_columns(setup):

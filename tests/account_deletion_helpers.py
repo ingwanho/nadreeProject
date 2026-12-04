@@ -18,7 +18,7 @@ class MemoryDeletionStore(DeletionStore):
         self.rows[ident] = deepcopy(values)
 
     def records(self):
-        return (deepcopy(row) for row in list(self.rows.values()) if row.get("recordType") == "request")
+        return (deepcopy(row) for row in list(self.rows.values()) if row.get("recordType") in ('request', 'customer_request'))
 
     def update(self, ident, values):
         if self.failure:
@@ -43,8 +43,11 @@ class MemoryDeletionStore(DeletionStore):
 
     def pending(self):
         for row in list(self.rows.values()):
-            if row.get("recordType") == "request" and row["requestState"] not in TERMINAL:
+            if row.get("recordType") in ('request', 'customer_request') and row["requestState"] not in TERMINAL:
                 yield deepcopy(row)
+
+    def finish_customer(self, row):
+        self.rows.pop(row['requestId'], None)
 
     def finish(self, row, values):
         current = self.rows[row["requestId"]]

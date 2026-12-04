@@ -253,6 +253,13 @@ def run(db, settings, store, chat, mailer, *, at=None):
                         continue
                     counts["processed"] += 1
                     try:
+                        if row.get('recordType') == 'customer_request':
+                            from app.customer_privacy import process as process_customer
+                            from app.firebase_auth import CustomerFirebaseAuth
+                            completed = process_customer(db, settings, store, chat, CustomerFirebaseAuth(settings), row)
+                            counts['completed'] += int(completed)
+                            counts['deferred'] += int(not completed)
+                            continue
                         process(db, settings, store, chat, mailer, row, at)
                         latest = store.get(row["requestId"])
                         counts["completed"] += latest["requestState"] in TERMINAL
@@ -272,6 +279,8 @@ def run(db, settings, store, chat, mailer, *, at=None):
                         if needs_operator:
                             logger.error("Deletion operator action required: %s", row["requestId"])
             counts["expiredReceipts"] = store.remove_expired(at)
+            from app.customer_privacy import minimize_completed
+            minimize_completed(db, settings.business_timezone)
         finally:
             if mysql:
                 connection.execute(text("SELECT RELEASE_LOCK(:name)"), {"name": name})

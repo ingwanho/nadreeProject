@@ -2,9 +2,8 @@
 import argparse
 import logging
 from collections import Counter
-from datetime import timedelta
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.chat import FirebaseChat
@@ -12,21 +11,22 @@ from app.config import Settings
 from app.db import Database
 from app.errors import Problem
 from app.security import now
+from app.handover_privacy import RETENTION, closure
 
 
 logger = logging.getLogger(__name__)
-RETENTION = timedelta(days=90)
 
 
 def eligible(db, cutoff):
     contracts, reservations = db.table("MSP_RENTAL_CONTRACT"), db.table("MSP_RESERVATION")
-    return (select(contracts.c.rental_contract_id, contracts.c.reservation_id,
+    ended_at = closure(db, reservations, contracts)
+    return (select(contracts.c.rental_contract_id, reservations.c.reservation_id,
                    reservations.c.uid_token, reservations.c.spot_master_id)
-        .join(reservations, contracts.c.reservation_id == reservations.c.reservation_id)
-        .where(contracts.c.contract_status == "RETURNED", reservations.c.reservation_status == "RETURNED",
-               contracts.c.actual_end_time.is_not(None), contracts.c.actual_end_time <= cutoff,
-               contracts.c.uid_token == reservations.c.uid_token,
-               contracts.c.pickup_spot_master_id == reservations.c.spot_master_id))
+        .select_from(reservations.outerjoin(contracts, contracts.c.reservation_id == reservations.c.reservation_id))
+        .where(ended_at.is_not(None), ended_at <= cutoff, reservations.c.uid_token.is_not(None),
+               or_(contracts.c.rental_contract_id.is_(None),
+                   (contracts.c.uid_token == reservations.c.uid_token) &
+                   (contracts.c.pickup_spot_master_id == reservations.c.spot_master_id))))
 
 
 def run(db, chat, *, apply=False, at=None):
@@ -51,13 +51,13 @@ def run(db, chat, *, apply=False, at=None):
 
 
 def _apply(db, chat, query, cutoff):
-    contracts = db.table("MSP_RENTAL_CONTRACT")
+    reservations = db.table("MSP_RESERVATION")
     counters = Counter(eligibleRentals=0, deleted=0, alreadyDeleted=0, noRoom=0, changed=0, failed=0)
     last = ""
     while True:
         with db.engine.connect() as connection:
-            ids = list(connection.scalars(query.with_only_columns(contracts.c.rental_contract_id)
-                .where(contracts.c.rental_contract_id > last).order_by(contracts.c.rental_contract_id).limit(200)))
+            ids = list(connection.scalars(query.with_only_columns(reservations.c.reservation_id)
+                .where(reservations.c.reservation_id > last).order_by(reservations.c.reservation_id).limit(200)))
         if not ids:
             break
         for ident in ids:
@@ -66,7 +66,7 @@ def _apply(db, chat, query, cutoff):
                 # Recheck the current joined SQL rows under a lock; never delete
                 # from a scheduled return date or a stale candidate snapshot.
                 with Session(db.engine) as session, session.begin():
-                    row = session.execute(query.where(contracts.c.rental_contract_id == ident)
+                    row = session.execute(query.where(reservations.c.reservation_id == ident)
                         .with_for_update()).mappings().first()
                     if row is None:
                         counters["changed"] += 1

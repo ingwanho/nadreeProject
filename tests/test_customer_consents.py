@@ -117,6 +117,8 @@ def test_failed_firebase_auth_does_not_record_or_register_consents(setup, monkey
 
 
 def test_account_deletion_clears_member_consent_and_rejoining_does_not_restore_it(setup, monkeypatch):
+    from account_deletion_helpers import MemoryDeletionStore
+    setup['app'].state.deletions = MemoryDeletionStore()
     rental_tables(setup)
     at = now()
     monkeypatch.setattr("app.customer_rentals.now", lambda: at)

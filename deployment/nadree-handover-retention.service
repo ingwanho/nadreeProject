@@ -1,5 +1,5 @@
 [Unit]
-Description=Delete Nadree handover S3 media 90 days after actual rental return
+Description=Delete expired Nadree handover private data and S3 media
 After=network-online.target
 Wants=network-online.target
 

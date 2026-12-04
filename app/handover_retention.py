@@ -1,13 +1,13 @@
-"""Delete handover S3 media for rentals actually returned at least 90 days ago."""
+"""Delete handover private data and S3 media 90 days after a proven ending."""
 import argparse
 import json
 import logging
 from collections import Counter
 
-from sqlalchemy import func, select, text, update
+from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.orm import Session
 
-from app.chat_retention import RETENTION
+from app.handover_privacy import PRIVATE_COLUMNS, RETENTION, closure, scrub_booking
 from app.config import Settings
 from app.db import Database
 from app.handover import SLOTS
@@ -73,13 +73,14 @@ def candidates(db, cutoff):
         # Older handover tables inherit the database default for this column.
         # Keep the shared reservation's comparison rules without altering it.
         handover_spot = handover_spot.collate(r.c.spot_master_id.type.collation)
-    source = c.join(r, c.c.reservation_id == r.c.reservation_id).join(h, h.c.reservation_id == r.c.reservation_id)
-    return (select(h, c.c.actual_end_time).select_from(source)
-        .where(c.c.contract_status == 'RETURNED', r.c.reservation_status == 'RETURNED',
-               c.c.actual_end_time.is_not(None), c.c.actual_end_time <= cutoff,
-               c.c.uid_token == r.c.uid_token, c.c.pickup_spot_master_id == r.c.spot_master_id,
+    ended_at = closure(db, r, c)
+    source = r.outerjoin(c, c.c.reservation_id == r.c.reservation_id).join(h, h.c.reservation_id == r.c.reservation_id)
+    return (select(h, ended_at.label('ended_at')).select_from(source)
+        .where(ended_at.is_not(None), ended_at <= cutoff,
+               or_(c.c.rental_contract_id.is_(None),
+                   (c.c.uid_token == r.c.uid_token) & (c.c.pickup_spot_master_id == r.c.spot_master_id)),
                h.c.uid_token == r.c.uid_token, handover_spot == r.c.spot_master_id,
-               h.c.media_state_json['_retention']['deletedAt'].as_string().is_(None)))
+               h.c.media_state_json['_retention']['personalDataDeletedAt'].as_string().is_(None)))
 
 
 def run(db, storage, *, apply=False, at=None):
@@ -114,9 +115,12 @@ def run(db, storage, *, apply=False, at=None):
                                 continue
                             storage.purge(validate_references(row))
                             states = {kind: {'status': 'DELETED'} for kind in SLOTS}
-                            states['_retention'] = {'deletedAt': at.isoformat()}
+                            states['_retention'] = {'deletedAt': at.isoformat(), 'personalDataDeletedAt': at.isoformat(),
+                                'expiresAt': (row['ended_at'] + RETENTION).isoformat() + 'Z'}
                             session.execute(update(h).where(h.c.handover_id == ident).values(
-                                media_state_json=states, **{column: None for _, column in SLOTS.values()}))
+                                media_state_json=states, **{column: None for _, column in SLOTS.values()},
+                                **{column: None for column in PRIVATE_COLUMNS}))
+                            scrub_booking(db, session, row['reservation_id'])
                         counters['deleted'] += 1
                     except Exception as error:
                         counters['failed'] += 1

@@ -1,5 +1,5 @@
 [Unit]
-Description=Process saved Nadree administrator privacy requests
+Description=Process saved Nadree administrator and customer privacy requests
 After=network-online.target
 Wants=network-online.target
 

@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.availability import compute_assignment, reservation_history
 from app.availability_guard import search_guard
 from app.availability_read import load_search, search_metrics, remaining_seconds
-from app.db import payment_transaction, require_columns, transaction
+from app.db import payment_transaction, request_transaction, require_columns, transaction
 from app.errors import Problem
 from app.spot_hierarchy import unit_name
 from app.fcm import queue_reservation_request
@@ -684,6 +684,8 @@ def nadree_login(body: NadriLogin, request: Request, session: Session = DB,
     table = db.table("MSP_RENTAL_USER")
     lock_key(session, "nadri-user", body.UID)
     claims = request.app.state.customer_auth.verify_uid(body.UID, id_token)
+    if request.app.state.deletions.customer(body.UID):
+        raise Problem(409, 'CUSTOMER_DELETION_IN_PROGRESS')
     row = session.execute(select(table).where(table.c.uid_token == body.UID).with_for_update()).mappings().first()
     is_new = row is None
     if row is None:
@@ -704,6 +706,11 @@ def nadree_login(body: NadriLogin, request: Request, session: Session = DB,
     revoked = user.get("user_access_revoked_at")
     if revoked is not None and auth_time <= int(revoked.replace(tzinfo=timezone.utc).timestamp()):
         raise Problem(401, "FIREBASE_REAUTHENTICATION_REQUIRED")
+    if user.get('account_deleted_at'):
+        is_new = True
+        session.execute(update(table).where(table.c.uid_token == body.UID).values(
+            account_deleted_at=None, created_at=current, updated_at=current))
+        user.update(account_deleted_at=None, created_at=current, updated_at=current)
     if body.fcmToken is not None:
         values = {"fcm_token": body.fcmToken, "fcm_token_updated_at": current, "updated_at": current}
         require_columns(table, values)
@@ -795,26 +802,28 @@ def nadree_profile_view(request: Request, session: Session = DB):
 
 @user_router.delete("/account", response_model=CustomerAccountDeletion,
                     summary="Delete the Nadree customer account",
-                    description="Deletes the account regardless of ongoing reservations or payments. Rental history is preserved while customer profile information, FCM tokens, and sessions are removed or revoked.",
+                    description="Revokes access and removes customer/profile links immediately. A durable private job erases handover data, media and chats with retries; no email request is needed. Vehicle operations remain. Completed withdrawn-customer history keeps dates only. deleted=true means access is revoked and erasure is durably scheduled, not that every external file is already gone.",
                     dependencies=[Depends(customer_access_token)])
-def nadree_delete_account(request: Request, session: Session = DB):
+def nadree_delete_account(request: Request, background: BackgroundTasks,
+                         session: Session = Depends(request_transaction, scope='function')):
     user = user_principal(request, session)
     lock_key(session, "nadri-user", user.uid_token)
-    request.app.state.customer_auth.delete_uid(user.uid_token)
-    from app.chat import revoke_customer_chat
-    revoke_customer_chat(request, user.uid_token)
-    table = _db(request).table("MSP_RENTAL_USER")
-    refresh_table = _db(request).table("MSP_RENTAL_USER_REFRESH_TOKEN")
-    current = now()
-    values = {"name": None, "age": None, "gender": None, "nationality": None,
-              "passport_number_enc": None, "driver_license_number_enc": None, "sns_info": None,
-              "privacy_policy_agreed_at": None, "terms_agreed_at": None,
-              "fcm_token": None, "fcm_token_updated_at": current,
-              "user_access_revoked_at": current, "updated_at": current}
-    require_columns(table, values)
-    session.execute(update(table).where(table.c.uid_token == user.uid_token).values(**values))
-    session.execute(update(refresh_table).where(refresh_table.c.uid_token == user.uid_token,
-                                                refresh_table.c.revoked_at.is_(None)).values(revoked_at=current))
+    user_principal(request, session)
+    from app.customer_privacy import capture, detach, execute
+    db, store = _db(request), request.app.state.deletions
+    if not store.configured:
+        raise Problem(503, 'DELETION_NOT_CONFIGURED')
+    row = store.customer(user.uid_token)
+    if not row:
+        row = capture(db, session, user.uid_token, now(), request.app.state.settings.business_timezone)
+        store.put(row['requestId'], row)
+    if not row.get('steps', {}).get('sql'):
+        detach(db, session, row, now())
+        session.commit()
+        row['steps']['sql'] = True
+        store.update(row['requestId'], {'steps': row['steps']})
+    background.add_task(execute, db, request.app.state.settings, store, request.app.state.chat,
+        request.app.state.customer_auth, row['requestId'])
     return {"status": "success", "deleted": True}
 
 

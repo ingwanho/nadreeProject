@@ -4,7 +4,7 @@ import uuid
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, Query, Request
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import NoSuchTableError
 
 from app.db import transaction
@@ -15,7 +15,8 @@ from app.handover_inputs import (ClaimHandover, EmptyCommand, FormPatch, Prepare
 from app.handover_media import MIME_EXTENSIONS, PHOTO_LIMIT
 from app.headers import bearer
 from app.rental_common import context, iso, local_date
-from app.rental_profile import NUMBER_FIELDS, decrypt, encrypt, read_sns, sync_personal
+from app.rental_profile import NUMBER_FIELDS, decrypt, encrypt, read_sns, encode_sns
+from app.handover_privacy import hidden, policy
 from app.responses import (AccommodationHistory, HandoverList, HandoverMediaResult,
                            HandoverResult, HandoverUploadResult)
 from app.security import now, user_principal
@@ -142,6 +143,10 @@ def _load(request, session, ident, *, admin=False, write=False):
     reservation_row(request, session, initial["reservation_id"], lock=write)
     query = select(h).where(h.c.handover_id == ident)
     row = session.execute(query.with_for_update() if write else query).mappings().one()
+    if not admin and row['uid_token'] != actor_id:
+        raise Problem(404, 'HANDOVER_REQUIRED')
+    if write and row['uid_token'] is None:
+        raise Problem(409, 'HANDOVER_CLOSED')
     if write and row["handover_status"] not in CLOSED:
         r = reservation_row(request, session, row["reservation_id"])
         if r["reservation_status"] != "APPROVED":
@@ -150,7 +155,7 @@ def _load(request, session, ident, *, admin=False, write=False):
 
 
 def _open(row):
-    if row["handover_status"] in CLOSED or row["handover_status"] == "NOT_STARTED":
+    if row.get('uid_token') is None or row["handover_status"] in CLOSED or row["handover_status"] == "NOT_STARTED":
         raise Problem(409, "HANDOVER_CLOSED")
 
 
@@ -164,12 +169,12 @@ def pending(request, row):
     return json.loads(decrypt(request.app.state.settings, value)) if value else None
 
 
-def media_summary(row):
+def media_summary(row, *, deleted=False):
     states = row.get("media_state_json") or {}
     return {slot: {"required": kind in ("VEHICLE_VIDEO", "EXTRA_PHOTO"), **{k: value[k] for k in (
         "status", "contentType", "sizeBytes", "durationSeconds") if k in value}}
         for kind, (slot, _) in SLOTS.items()
-        for value in [states.get(kind, {"status": "NOT_UPLOADED"})]}
+        for value in [{'status': 'DELETED'} if deleted else states.get(kind, {"status": "NOT_UPLOADED"})]}
 
 
 def photos_ready(row):
@@ -179,6 +184,8 @@ def photos_ready(row):
 
 
 def blocked(row):
+    if row.get('uid_token') is None:
+        return ['CUSTOMER_ACCOUNT_DELETED']
     if row["handover_status"] in CLOSED:
         return ["HANDOVER_CLOSED"]
     reasons = []
@@ -256,23 +263,26 @@ def form_view(request, session, row):
         "modelName": (model or {}).get("model_name"), **result,
         "startDate": row["start_date"].isoformat(), "returnDate": row["return_date"].isoformat(),
         "snsInfo": json.loads(decrypt(request.app.state.settings, row["sns_snapshot_enc"]))
-            if row.get("sns_snapshot_enc") else read_sns(user.get("sns_info"))}
+            if row.get("sns_snapshot_enc") else read_sns(user.get("sns_info"))
+            if row.get("handover_status") == "NOT_STARTED" else None}
 
 
 def resource(request, session, row, *, admin_id=None):
     r = reservation_row(request, session, row["reservation_id"])
     ct = request.app.state.db.table("MSP_RENTAL_CONTRACT")
-    cid = session.scalar(select(ct.c.rental_contract_id).where(ct.c.handover_id == row["handover_id"]))
-    changes = pending(request, row)
+    contract = session.execute(select(ct).where(ct.c.reservation_id == row["reservation_id"])).mappings().first()
+    cid = contract['rental_contract_id'] if contract and contract.get('handover_id') == row['handover_id'] else None
+    retention = policy(request.app.state.db, session, row, r, contract, now())
+    changes = None if hidden(retention) else pending(request, row)
     return {"handoverId": row["handover_id"], "reservationId": row["reservation_id"],
         "rentalContractId": cid, "spotMasterId": row["spot_master_id"], "vehicleId": row["vehicle_id"],
         "finalPrice": row["final_price"], "depositAmount": (row.get("deposit_amount") or 0),
         "currency": ((r.get("required_criteria_json") or {}).get("quote") or {}).get("currency"),
-        **eligibility(request, session, row, admin_id=admin_id), "form": form_view(request, session, row)
-            if not admin_id or row.get("submitted_at") else None,
+        **eligibility(request, session, row, admin_id=admin_id), **retention, "form": form_view(request, session, row)
+            if not hidden(retention) and (not admin_id or row.get("submitted_at")) else None,
         "pendingChange": changes if changes and changes.get("decision") is None else None,
         "restartHandoverId": changes.get("restartHandoverId") if changes else None,
-        "media": media_summary(row)}
+        "media": media_summary(row, deleted=hidden(retention))}
 
 
 def detail_fields(request, session, reservation, contract, *, detailed=False, admin_id=None, read_context=None):
@@ -293,6 +303,17 @@ def detail_fields(request, session, reservation, contract, *, detailed=False, ad
         "currency": currency, "handover": eligibility(request, session, row, admin_id=admin_id, read_context=read_context) if row else None,
         "vehicleId": vehicle_id, "form": None, "media": media_summary(row) if row and detailed else None}
     values["requestedVehicleId"] = criteria.get("requestedVehicleId") or criteria.get("onsiteVehicleId")
+    privacy_row = row or ({'uid_token': reservation.get('uid_token'), 'reservation_id': reservation['reservation_id']}
+        if reservation else {'uid_token': contract.get('uid_token'), 'reservation_id': contract.get('reservation_id')}
+        if contract else None)
+    if privacy_row:
+        retention = policy(request.app.state.db, session, privacy_row, reservation, contract, now(),
+            ended_at=read_context.ended_at.get(privacy_row['reservation_id']) if read_context is not None else ...)
+        values.update(retention)
+        if hidden(retention):
+            if detailed and row:
+                values['media'] = media_summary(row, deleted=True)
+            return values
     if detailed:
         if row:
             if not admin_id or row.get("submitted_at"):
@@ -416,7 +437,8 @@ def start(reservation_id: str, body: StartHandover, request: Request, session=DB
         profile = session.execute(select(users).where(users.c.uid_token == user.uid_token)).mappings().one()
         save(request, session, h, client_request_id=body.clientRequestId, customer_started_at=now(),
              customer_status="DRAFT", handover_status="IN_PROGRESS", passport_number_enc=profile.get("passport_number_enc"),
-             driver_license_number_enc=profile.get("driver_license_number_enc"))
+             driver_license_number_enc=profile.get("driver_license_number_enc"),
+             sns_snapshot_enc=encrypt(request.app.state.settings, encode_sns(read_sns(profile.get("sns_info")))))
     return {"status": "success", "item": resource(request, session, h)}
 
 
@@ -457,7 +479,8 @@ def update_form(handover_id: str, body: FormPatch, request: Request, session=DB)
     fields = body.model_dump(exclude_unset=True)
     values = {FORM_COLUMNS[key]: value if key == "helmetCount" else encrypt(request.app.state.settings, value)
               for key, value in fields.items() if key in FORM_COLUMNS}
-    sync_personal(request, session, h["uid_token"], fields)
+    if "snsInfo" in fields:
+        values["sns_snapshot_enc"] = encrypt(request.app.state.settings, encode_sns(fields["snsInfo"]))
     save(request, session, h, **values)
     return {"status": "success", "item": resource(request, session, h)}
 
@@ -469,10 +492,8 @@ def submit_form(handover_id: str, body: EmptyCommand, request: Request, session=
     if h.get("submitted_at") is None:
         if not h.get("passport_number_enc") or not h.get("accommodation_location_enc") or h.get("helmet_count") is None:
             raise Problem(422, "INVALID_INPUT")
-        users = request.app.state.db.table("MSP_RENTAL_USER")
-        sns = session.scalar(select(users.c.sns_info).where(users.c.uid_token == h["uid_token"]).with_for_update())
         save(request, session, h, customer_status="SUBMITTED", submitted_at=now(),
-             sns_snapshot_enc=encrypt(request.app.state.settings, json.dumps(read_sns(sns))))
+             sns_snapshot_enc=h.get("sns_snapshot_enc") or encrypt(request.app.state.settings, "null"))
     return {"status": "success", "item": resource(request, session, h)}
 
 
@@ -557,9 +578,8 @@ def respond(handover_id: str, body: RespondHandover, request: Request, session=D
         fields = value["changes"]
         updates = {FORM_COLUMNS[key]: val if key == "helmetCount" else encrypt(request.app.state.settings, val)
                    for key, val in fields.items() if key in FORM_COLUMNS}
-        sync_personal(request, session, h["uid_token"], fields)
         if "snsInfo" in fields:
-            updates["sns_snapshot_enc"] = encrypt(request.app.state.settings, json.dumps(fields["snsInfo"]))
+            updates["sns_snapshot_enc"] = encrypt(request.app.state.settings, encode_sns(fields["snsInfo"]))
         save(request, session, h, **updates, pending_changes_enc=encrypt(request.app.state.settings, json.dumps(value)),
              admin_status="CONFIRMED", admin_confirmed_at=now(),
              customer_status="CONFIRMED" if h["signature_status"] == "COMPLETED" else "SUBMITTED")
@@ -660,11 +680,28 @@ def complete_media(handover_id: str, upload_id: str, body: EmptyCommand, request
 def get_media(handover_id: str, request: Request, session=DB):
     h, _, _ = _media_actor(request, session, handover_id)
     adapter = request.app.state.handover_media
+    r = reservation_row(request, session, h['reservation_id'])
+    c = request.app.state.db.table('MSP_RENTAL_CONTRACT')
+    contract = session.execute(select(c).where(c.c.reservation_id == h['reservation_id'])).mappings().first()
+    retention = policy(request.app.state.db, session, h, r, contract, now())
+    if hidden(retention):
+        return {'status': 'success', 'handoverId': h['handover_id'], 'items': [], **retention}
+    expires_at = now() + timedelta(seconds=adapter.ttl)
+    ttl = adapter.ttl
+    if retention['personalDataExpiresAt']:
+        from datetime import datetime
+        remaining = (datetime.fromisoformat(retention['personalDataExpiresAt'].removesuffix('Z')) - now()).total_seconds()
+        ttl = min(ttl, int(remaining))
+        if ttl <= 0:
+            return {'status': 'success', 'handoverId': h['handover_id'], 'items': [], **retention}
+        expires_at = min(now() + timedelta(seconds=ttl),
+            datetime.fromisoformat(retention['personalDataExpiresAt'].removesuffix('Z')))
     items = [{"assetId": slot["uploadId"], "kind": kind, "contentType": slot["contentType"],
-        "durationSeconds": slot.get("durationSeconds"), "url": adapter.url(slot["key"]),
-        "expiresAt": iso(request, now() + timedelta(seconds=adapter.ttl))}
+        "durationSeconds": slot.get("durationSeconds"),
+        "url": adapter.url(slot["key"], ttl=ttl) if ttl != adapter.ttl else adapter.url(slot["key"]),
+        "expiresAt": iso(request, expires_at)}
         for kind, slot in (h.get("media_state_json") or {}).items() if kind in SLOTS and slot.get("status") == "READY"]
-    return {"status": "success", "handoverId": h["handover_id"], "items": items}
+    return {"status": "success", "handoverId": h["handover_id"], "items": items, **retention}
 
 
 @router.get("/api/v1/nadree/user/accommodation-history", response_model=AccommodationHistory)
@@ -673,7 +710,9 @@ def accommodation_history(request: Request, page: int = Query(1, ge=1), pageSize
     h, c = table(request), request.app.state.db.table("MSP_RENTAL_CONTRACT")
     used = session.execute(select(h.c.accommodation_location_enc, c.c.actual_start_time)
         .join(c, c.c.handover_id == h.c.handover_id).where(h.c.uid_token == user.uid_token,
-            c.c.uid_token == user.uid_token, c.c.actual_start_time.is_not(None), c.c.contract_status != "CANCELED")
+            c.c.uid_token == user.uid_token, c.c.actual_start_time.is_not(None), c.c.contract_status != "CANCELED",
+            or_(c.c.contract_status != 'RETURNED', c.c.actual_end_time > now() - timedelta(days=90)),
+            h.c.media_state_json['_retention']['personalDataDeletedAt'].as_string().is_(None))
         .order_by(c.c.actual_start_time.desc(), c.c.rental_contract_id)).mappings()
     addresses = {}
     for row in used:

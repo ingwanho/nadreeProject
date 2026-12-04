@@ -29,10 +29,16 @@ class Query:
         paths = sorted(path for path, value in self.store.data.items()
                        if path.startswith(self.path + "/") and path.count("/") == self.path.count("/") + 1
                        and (self.field is None or value.get(self.field) == self.value))
-        return iter(SimpleNamespace(reference=self.store.ref(path)) for path in paths[:self.maximum])
+        return iter(SimpleNamespace(reference=self.store.ref(path), id=path.rsplit('/', 1)[-1],
+            to_dict=self.store.ref(path).get().to_dict) for path in paths[:self.maximum])
 
 
 class PurgeRef(Ref):
+    def update(self, values):
+        if self.path not in self.db.data:
+            raise KeyError(self.path)
+        self.set(values, merge=True)
+
     def collection(self, name):
         return Query(self.db, self.path + "/" + name)
 
