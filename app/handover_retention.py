@@ -68,12 +68,17 @@ class Storage:
 
 def candidates(db, cutoff):
     h, c, r = (db.table(name) for name in ('MSP_RENTAL_HANDOVER', 'MSP_RENTAL_CONTRACT', 'MSP_RESERVATION'))
+    handover_spot = h.c.spot_master_id
+    if db.engine.dialect.name == 'mysql' and r.c.spot_master_id.type.collation:
+        # Older handover tables inherit the database default for this column.
+        # Keep the shared reservation's comparison rules without altering it.
+        handover_spot = handover_spot.collate(r.c.spot_master_id.type.collation)
     source = c.join(r, c.c.reservation_id == r.c.reservation_id).join(h, h.c.reservation_id == r.c.reservation_id)
     return (select(h, c.c.actual_end_time).select_from(source)
         .where(c.c.contract_status == 'RETURNED', r.c.reservation_status == 'RETURNED',
                c.c.actual_end_time.is_not(None), c.c.actual_end_time <= cutoff,
                c.c.uid_token == r.c.uid_token, c.c.pickup_spot_master_id == r.c.spot_master_id,
-               h.c.uid_token == r.c.uid_token, h.c.spot_master_id == r.c.spot_master_id,
+               h.c.uid_token == r.c.uid_token, handover_spot == r.c.spot_master_id,
                h.c.media_state_json['_retention']['deletedAt'].as_string().is_(None)))
 
 
