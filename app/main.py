@@ -36,6 +36,7 @@ from app.rentals import router as rentals_router
 from app.rental_changes import router as rental_changes_router
 from app.vehicles import router as vehicles_router
 from app.responses import Error
+from app.spot_statistics import router as spot_statistics_router
 from app.account_deletions import router as account_deletions_router
 from app.account_deletion_store import DeletionStore
 from app.schema_check import check_schema
@@ -204,6 +205,7 @@ def create_app(settings=None, db=None, limiter=None, mailer=None, fcm=None, loca
     application.include_router(customer_users_router)
     application.include_router(handover_router)
     application.include_router(rental_changes_router)
+    application.include_router(spot_statistics_router)
 
     def custom_openapi():
         if application.openapi_schema:

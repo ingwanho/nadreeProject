@@ -1,10 +1,10 @@
 {
-  "generated_at_utc": "2026-12-04T07:14:50.955112+00:00",
+  "generated_at_utc": "2026-12-08T08:04:16.805394+00:00",
   "git_base": "4e78b9c plus approved privacy working tree (2026-12-04)",
-  "provenance": "Static current-source definitions. Prior reviewed dynamic resolutions reused only for identical Problem AST expressions; locations remapped from verified ee1985c source. New literal calls included. Not a live endpoint test or complete endpoint call graph.",
+  "provenance": "Static current-source definitions. Prior reviewed dynamic resolutions reused only for identical Problem AST expressions; locations remapped from verified ee1985c source. New literal calls included. Not a live endpoint test or complete endpoint call graph. 2026-12-08: statistics-only login/summary definitions and changed source positions/hashes synchronized; no live service evidence implied. 2026-12-08: video maximum is 20 seconds; handover/media error source positions and hashes synchronized, codes and statuses unchanged.",
   "coverage": {
-    "problem_calls": 629,
-    "unique_codes": 320,
+    "problem_calls": 634,
+    "unique_codes": 321,
     "unresolved_dynamic_sources": 1,
     "exhaustive_endpoint_call_graph_computed": false
   },
@@ -634,6 +634,34 @@
           "expression": "Problem(401, 'AUTH_REQUIRED')",
           "notes": [
             "Shared helper definition; applicability and propagation depend on its caller and current feature policy. No exhaustive endpoint call graph was computed."
+          ],
+          "http_status": 401,
+          "condition_assignments": {}
+        },
+        {
+          "file": "app/spot_statistics.py",
+          "line": 66,
+          "function": "require_session",
+          "scope": "conditional",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(401, \"AUTH_REQUIRED\")",
+          "notes": [
+            "Shared helper used by the statistics-only routes."
+          ],
+          "http_status": 401,
+          "condition_assignments": {}
+        },
+        {
+          "file": "app/spot_statistics.py",
+          "line": 74,
+          "function": "require_session",
+          "scope": "conditional",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(401, \"AUTH_REQUIRED\")",
+          "notes": [
+            "Shared helper used by the statistics-only routes."
           ],
           "http_status": 401,
           "condition_assignments": {}
@@ -1419,7 +1447,7 @@
         },
         {
           "file": "app/main.py",
-          "line": 181,
+          "line": 182,
           "function": "ready",
           "scope": "HTTP",
           "context": "http_handler",
@@ -1588,7 +1616,7 @@
         },
         {
           "file": "app/main.py",
-          "line": 168,
+          "line": 169,
           "function": "ready",
           "scope": "HTTP",
           "context": "http_handler",
@@ -3429,7 +3457,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 638,
+          "line": 639,
           "function": "prepare_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -3858,6 +3886,25 @@
           ],
           "http_status": 401,
           "condition_assignments": {}
+        },
+        {
+          "file": "app/spot_statistics.py",
+          "line": 96,
+          "function": "login",
+          "scope": "HTTP",
+          "context": "http_handler",
+          "source_kind": "Problem",
+          "expression": "Problem(401, \"INVALID_CREDENTIALS\")",
+          "notes": [],
+          "http_status": 401,
+          "condition_assignments": {},
+          "route_decorators": [
+            {
+              "method": "POST",
+              "path_suffix": "/api/login",
+              "prefix_note": "Router prefix /rental-stats. Statistics-only cookie session; independent of app administrator tokens."
+            }
+          ]
         }
       ]
     },
@@ -5194,7 +5241,7 @@
       "sources": [
         {
           "file": "app/handover_media.py",
-          "line": 88,
+          "line": 89,
           "function": "finalize",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5206,7 +5253,7 @@
         },
         {
           "file": "app/handover_media.py",
-          "line": 105,
+          "line": 106,
           "function": "finalize",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5218,7 +5265,7 @@
         },
         {
           "file": "app/handover_media.py",
-          "line": 101,
+          "line": 102,
           "function": "finalize",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5241,7 +5288,7 @@
       "sources": [
         {
           "file": "app/handover_media.py",
-          "line": 127,
+          "line": 128,
           "function": "url",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5264,7 +5311,7 @@
       "sources": [
         {
           "file": "app/handover_media.py",
-          "line": 62,
+          "line": 63,
           "function": "client",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5287,7 +5334,7 @@
       "sources": [
         {
           "file": "app/handover_media.py",
-          "line": 79,
+          "line": 80,
           "function": "prepare",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5299,7 +5346,7 @@
         },
         {
           "file": "app/handover_media.py",
-          "line": 121,
+          "line": 122,
           "function": "finalize",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5311,7 +5358,7 @@
         },
         {
           "file": "app/handover_media.py",
-          "line": 123,
+          "line": 124,
           "function": "finalize",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5323,7 +5370,7 @@
         },
         {
           "file": "app/handover_media.py",
-          "line": 132,
+          "line": 133,
           "function": "url",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5347,7 +5394,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 627,
+          "line": 628,
           "function": "prepare_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -5359,7 +5406,7 @@
         },
         {
           "file": "app/handover_media.py",
-          "line": 73,
+          "line": 74,
           "function": "prepare",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5371,7 +5418,7 @@
         },
         {
           "file": "app/handover_media.py",
-          "line": 90,
+          "line": 91,
           "function": "finalize",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5395,7 +5442,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 625,
+          "line": 626,
           "function": "prepare_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -5407,7 +5454,7 @@
         },
         {
           "file": "app/handover_media.py",
-          "line": 31,
+          "line": 32,
           "function": "inspect_file",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5419,7 +5466,7 @@
         },
         {
           "file": "app/handover_media.py",
-          "line": 48,
+          "line": 49,
           "function": "inspect_file",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5431,7 +5478,7 @@
         },
         {
           "file": "app/handover_media.py",
-          "line": 28,
+          "line": 29,
           "function": "inspect_file",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5443,7 +5490,7 @@
         },
         {
           "file": "app/handover_media.py",
-          "line": 35,
+          "line": 36,
           "function": "inspect_file",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5455,7 +5502,7 @@
         },
         {
           "file": "app/handover_media.py",
-          "line": 39,
+          "line": 40,
           "function": "inspect_file",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5479,7 +5526,7 @@
       "sources": [
         {
           "file": "app/handover.py",
-          "line": 660,
+          "line": 662,
           "function": "complete_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -5491,7 +5538,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 669,
+          "line": 671,
           "function": "complete_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -5503,7 +5550,7 @@
         },
         {
           "file": "app/handover_media.py",
-          "line": 120,
+          "line": 121,
           "function": "finalize",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -5526,7 +5573,7 @@
       "sources": [
         {
           "file": "app/handover_media.py",
-          "line": 26,
+          "line": 27,
           "function": "inspect_file",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -9021,7 +9068,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 663,
+          "line": 665,
           "function": "complete_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -11324,7 +11371,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 630,
+          "line": 631,
           "function": "prepare_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -11336,7 +11383,7 @@
         },
         {
           "file": "app/handover.py",
-          "line": 634,
+          "line": 635,
           "function": "prepare_media",
           "scope": "HTTP",
           "source_kind": "Problem",
@@ -13646,6 +13693,7 @@
         404
       ],
       "scopes": [
+        "HTTP",
         "conditional"
       ],
       "sources": [
@@ -13690,6 +13738,25 @@
           ],
           "http_status": 404,
           "condition_assignments": {}
+        },
+        {
+          "file": "app/spot_statistics.py",
+          "line": 125,
+          "function": "summary",
+          "scope": "HTTP",
+          "context": "http_handler",
+          "source_kind": "Problem",
+          "expression": "Problem(404, \"SPOT_NOT_FOUND\")",
+          "notes": [],
+          "http_status": 404,
+          "condition_assignments": {},
+          "route_decorators": [
+            {
+              "method": "GET",
+              "path_suffix": "/api/summary",
+              "prefix_note": "Router prefix /rental-stats. Statistics-only cookie session; independent of app administrator tokens."
+            }
+          ]
         }
       ]
     },
@@ -13796,6 +13863,31 @@
             "Shared helper definition; applicability and propagation depend on its caller and current feature policy. No exhaustive endpoint call graph was computed."
           ],
           "http_status": 403,
+          "condition_assignments": {}
+        }
+      ]
+    },
+    {
+      "code": "STATISTICS_NOT_CONFIGURED",
+      "defined_http_statuses": [
+        503
+      ],
+      "scopes": [
+        "conditional"
+      ],
+      "sources": [
+        {
+          "file": "app/spot_statistics.py",
+          "line": 60,
+          "function": "session_key",
+          "scope": "conditional",
+          "context": "shared_helper",
+          "source_kind": "Problem",
+          "expression": "Problem(503, \"STATISTICS_NOT_CONFIGURED\")",
+          "notes": [
+            "Shared helper used by the statistics-only routes."
+          ],
+          "http_status": 503,
           "condition_assignments": {}
         }
       ]
@@ -15308,7 +15400,7 @@
       "sources": [
         {
           "file": "app/handover_media.py",
-          "line": 41,
+          "line": 42,
           "function": "inspect_file",
           "scope": "conditional",
           "source_kind": "Problem",
@@ -15438,7 +15530,7 @@
     },
     {
       "file": "app/config.py",
-      "sha256": "473e77a927e0bf980366995becf03682cfc3d8b72c132c6ff35fc7e6e12ff9f6"
+      "sha256": "cf247932de8eba945ad5aa8a37d5415f7f0a51d3425386901c55e819f7bf1936"
     },
     {
       "file": "app/customer_privacy.py",
@@ -15474,7 +15566,7 @@
     },
     {
       "file": "app/handover.py",
-      "sha256": "1f45b4e02801f619a44c01f9fc3ec01d0c6fecdc55ea915f22297114e987c257"
+      "sha256": "e83225fde736feeae169e80077423ff3c3b92dd3008c58c1b5b3be7e487a78ed"
     },
     {
       "file": "app/handover_inputs.py",
@@ -15482,7 +15574,7 @@
     },
     {
       "file": "app/handover_media.py",
-      "sha256": "516f7572655ec7a496c970b2b1e1a110e6c581ddad29596d3a09e2d0e5887fce"
+      "sha256": "3e527f5b7a3fc8a0c5a7a80cb9869405c19f9a1d945c9a13d77322929a7e5470"
     },
     {
       "file": "app/handover_privacy.py",
@@ -15522,7 +15614,7 @@
     },
     {
       "file": "app/main.py",
-      "sha256": "0d567257b3763a791d82bd516eadf7d00a22dec11eabda9a1907db98562523a8"
+      "sha256": "cbcf99a7b82e81c1799170c159a0d3396dc1618031a2c5f80cbb908a9c1ed8fd"
     },
     {
       "file": "app/management.py",
@@ -15651,6 +15743,14 @@
     {
       "file": "app/spot_hierarchy_repair.py",
       "sha256": "9a99ee8229f5de02894b67b028237d5de14ffc15eb8750a12fb0df904cf869b3"
+    },
+    {
+      "file": "app/spot_statistics.py",
+      "sha256": "089cb7c6d79ddb43d69f4444694f65abc058c9fbbbd92ff1113c57168a3029b9"
+    },
+    {
+      "file": "app/statistics_password.py",
+      "sha256": "8d27b85aadc65006760b81d33c65027f641ee4fe4399019dadc885fd9dec8590"
     },
     {
       "file": "app/vehicles.py",

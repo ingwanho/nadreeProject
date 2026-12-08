@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     database_url: SecretStr = SecretStr("")
     redis_url: SecretStr = SecretStr("")
     jwt_secret: SecretStr = SecretStr("")
+    stats_password_hash: SecretStr = SecretStr("")
     jwt_issuer: str = "nadree-api"
     jwt_audience: str = "nadreego"
     user_jwt_audience: str = "nadri"

@@ -100,8 +100,9 @@ def test_size_mismatch_stops_before_download():
         stub.assert_no_pending_responses()
 
 
-@pytest.mark.parametrize("duration,expected", [("10", None), ("10.01", "VIDEO_DURATION_EXCEEDED"),
-    ("0", "VIDEO_DURATION_EXCEEDED"), ("NaN", "VIDEO_DURATION_EXCEEDED")])
+@pytest.mark.parametrize("duration,expected", [("10", None), ("10.01", None), ("19.99", None), ("20", None),
+    ("20.01", "VIDEO_DURATION_EXCEEDED"), ("0", "VIDEO_DURATION_EXCEEDED"),
+    ("-1", "VIDEO_DURATION_EXCEEDED"), ("NaN", "VIDEO_DURATION_EXCEEDED"), ("Infinity", "VIDEO_DURATION_EXCEEDED")])
 def test_duration_uses_server_probe_result(monkeypatch, duration, expected):
     payload = {"streams": [{"codec_type": "video", "width": 640, "height": 480, "duration": duration}],
         "format": {"format_name": "mov,mp4,m4a,3gp,3g2,mj2", "duration": duration}}
@@ -115,7 +116,17 @@ def test_duration_uses_server_probe_result(monkeypatch, duration, expected):
             inspect_file("/synthetic.mp4", "video/mp4")
         assert error.value.code == expected
     else:
-        assert inspect_file("/synthetic.mp4", "video/mp4") == 10
+        assert inspect_file("/synthetic.mp4", "video/mp4") == float(duration)
+
+
+@pytest.mark.parametrize("container,stream", [("20.01", "19.5"), ("19.5", "20.01")])
+def test_longer_container_or_stream_duration_cannot_bypass_video_limit(monkeypatch, container, stream):
+    payload = {"streams": [{"codec_type": "video", "width": 640, "height": 480, "duration": stream}],
+        "format": {"format_name": "mov,mp4,m4a,3gp,3g2,mj2", "duration": container}}
+    monkeypatch.setattr("app.handover_media.subprocess.run", lambda *args, **kwargs: SimpleNamespace(stdout=json.dumps(payload)))
+    with pytest.raises(Problem) as error:
+        inspect_file("/synthetic.mp4", "video/mp4")
+    assert error.value.code == "VIDEO_DURATION_EXCEEDED"
 
 
 def test_missing_probe_fails_closed(monkeypatch):

@@ -12,6 +12,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 from app.errors import Problem
 
 VIDEO_LIMIT = 50 * 1024 * 1024
+VIDEO_DURATION_LIMIT = 20
 PHOTO_LIMIT = 10 * 1024 * 1024
 MIME_EXTENSIONS = {"video/mp4": "mp4", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 
@@ -37,7 +38,7 @@ def inspect_file(path, content_type, ffprobe="ffprobe"):
             duration = max(float(value.get("format", {}).get("duration", 0)), float(stream.get("duration", 0)))
         except (ValueError, TypeError):
             raise Problem(422, "MEDIA_TYPE_NOT_ALLOWED") from None
-        if not 0 < duration <= 10:
+        if not 0 < duration <= VIDEO_DURATION_LIMIT:
             raise Problem(422, "VIDEO_DURATION_EXCEEDED")
         return duration
     codecs = {"image/jpeg": "mjpeg", "image/png": "png", "image/webp": "webp"}

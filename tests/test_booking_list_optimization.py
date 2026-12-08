@@ -2,6 +2,8 @@
 
 The golden hashes cover complete HTTP JSON from the pre-optimization ee1985c
 source plus approved 2026-12-04 privacy metadata and private-field redactions.
+The OpenAPI addition of the separate 2026-12-08 statistics routes is recorded
+independently; existing operation/schema and business response hashes are preserved.
 The OpenAPI hash includes the corresponding contract changes. Only expiring S3 signing query parameters are normalized. No customer
 data, real credentials, network services or service database are used.
 """

@@ -12,7 +12,7 @@ from app.errors import Problem
 from app.fcm import _manager_recipients, _queue
 from app.handover_inputs import (ClaimHandover, EmptyCommand, FormPatch, PrepareMedia,
                                  RespondHandover, ReviewHandover, StartHandover)
-from app.handover_media import MIME_EXTENSIONS, PHOTO_LIMIT
+from app.handover_media import MIME_EXTENSIONS, PHOTO_LIMIT, VIDEO_DURATION_LIMIT
 from app.headers import bearer
 from app.rental_common import context, iso, local_date
 from app.rental_profile import NUMBER_FIELDS, decrypt, encrypt, read_sns, encode_sns
@@ -616,7 +616,8 @@ def _media_write(h, actor, admin, kind):
             raise Problem(409, "HANDOVER_CLOSED")
 
 
-@router.post("/api/v1/nadree/rental/handovers/{handover_id}/media/uploads", response_model=HandoverUploadResult)
+@router.post("/api/v1/nadree/rental/handovers/{handover_id}/media/uploads", response_model=HandoverUploadResult,
+    description=f"Prepare the customer's MP4 vehicle video upload, up to 50 MiB. Actual duration must be greater than 0 and at most {VIDEO_DURATION_LIMIT} seconds and is checked by the server during upload completion. Send all returned fields and the file directly to S3, then call complete.")
 @router.post("/nadreego/handovers/{handover_id}/media/uploads", response_model=HandoverUploadResult)
 def prepare_media(handover_id: str, body: PrepareMedia, request: Request, session=DB):
     h, actor, admin = _media_actor(request, session, handover_id, write=True)
@@ -650,7 +651,8 @@ def prepare_media(handover_id: str, body: PrepareMedia, request: Request, sessio
             "method": "POST", "url": upload["url"], "fields": upload["fields"], "expiresAt": iso(request, expires)}}
 
 
-@router.post("/api/v1/nadree/rental/handovers/{handover_id}/media/uploads/{upload_id}/complete", response_model=HandoverResult)
+@router.post("/api/v1/nadree/rental/handovers/{handover_id}/media/uploads/{upload_id}/complete", response_model=HandoverResult,
+    description=f"Finalize the customer's handover video. The server probes the actual MP4 duration: greater than 0 and at most {VIDEO_DURATION_LIMIT} seconds, with a 50 MiB size limit. Longer or zero-duration videos return 422 VIDEO_DURATION_EXCEEDED. Client-provided duration and MIME alone are not trusted. Existing upload IDs, response fields, and idempotent completion are preserved.")
 @router.post("/nadreego/handovers/{handover_id}/media/uploads/{upload_id}/complete", response_model=HandoverResult)
 def complete_media(handover_id: str, upload_id: str, body: EmptyCommand, request: Request, session=DB):
     h, actor, admin = _media_actor(request, session, handover_id, write=True)

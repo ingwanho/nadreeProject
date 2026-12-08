@@ -143,7 +143,7 @@
     },
     "openapi": {
       "httpStatus": 200,
-      "sha256": "29097be18d958cb330a15811beb09c11de58e038df5a0521ce52ebdb05c794a4"
+      "sha256": "d3f738e4a122280fe158e381616bc815ec2f4b26cb2db3518e3e9b6b6c5d24e8"
     }
   },
   "contractUpdates": [
@@ -156,6 +156,16 @@
       "date": "2026-12-04",
       "case": "privacy retention",
       "reason": "Approved private-data status/expiry fields and redaction of forms/media when a terminal record has no provable closure time. Price/deposit/vehicle/period and other business values were compared with the previous synthetic capture and preserved."
+    },
+    {
+      "date": "2026-12-08",
+      "case": "openapi",
+      "reason": "Approved statistics-only cookie login/session/logout and read-only subtree summary: four new operations. All prior 111 operations and existing schemas/security definitions compare unchanged. The original business HTTP response hashes are preserved."
+    },
+    {
+      "date": "2026-12-08",
+      "case": "openapi",
+      "reason": "Approved customer handover video duration extension from 10 to 20 seconds. Only upload preparation/completion descriptions change; request/response schemas, all paths, existing business response hashes and the 50 MiB size limit remain unchanged."
     }
   ]
 }
