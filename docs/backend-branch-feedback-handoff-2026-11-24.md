@@ -157,6 +157,8 @@ END 또는 기존 `POST /nadreego/vehicle/return`에 같은 QR·`untrackedRentId
 
 ### 네이티브 앱 사진·영상
 
+2026-12-08 보완: `item.media` 응답·상태 해석, 앱이 보관할 업로드 식별자, S3 전송과 complete 순서, 만료·재시도 처리는 [인계 사진·영상 업로드 복구 전달 문서](frontend-handover-media-upload-recovery-2026-12-08.md)를 함께 적용한다.
+
 기존 인계 `media/uploads` API에 `clientFileId`, 종류, MIME, 크기를 보내면 `url`과 `fields`를 받는다. **모든 fields와 파일을 multipart POST로 S3에 직접 전송**하고 API의 해당 업로드 `complete`를 호출한다. 2단계 업로드가 끝나야 READY다. 영상은 MP4 최대 50MiB·10초, 사진은 JPEG/PNG/WebP 최대 10MiB다. 서버는 실제 파일의 크기·형식과 영상 최대 10초를 검사하고 확정 비공개 키로 복사한다. 같은 완료 재요청은 저장 결과를 재사용한다.
 
 자료 조회 API의 임시 URL로 사진/영상을 표시한다. URL을 DB/프로필에 영구 저장하지 않고 만료되면 API에서 재발급한다. 네이티브 HTTP 업로드에는 브라우저 CORS 설정이 필요 없다. 웹 관리자나 WebView JavaScript에서 직접 업로드할 때만 S3 버킷 CORS와 실제 프론트 origin을 별도로 설정한다.
