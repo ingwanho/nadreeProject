@@ -86,11 +86,14 @@ def test_openapi_has_exact_work_group_routes(client):
     assert "/api/v1/nadree/rental/requests/{request_id}" not in paths
     parameters = paths["/api/v1/nadree/rental/request"]["post"].get("parameters", [])
     assert not any(p["name"] == "Idempotency-Key" for p in parameters)
-    assert len([path for path in paths if not path.startswith("/health/")]) == 107
+    assert len([path for path in paths if not path.startswith("/health/")]) == 108
     assert {path for path in paths if path.startswith("/rental-stats/")} == {
         "/rental-stats/api/login", "/rental-stats/api/logout",
         "/rental-stats/api/session", "/rental-stats/api/summary"}
     assert "/rental-stats" not in paths  # The browser HTML shell is not a JSON operation.
+    assert "/branch-fleet" not in paths
+    assert "get" in paths["/nadreego/organizations/fleet"]
+    assert paths["/nadreego/organizations/fleet"]["get"]["security"]
     for path in ("/rental-stats/api/session", "/rental-stats/api/summary"):
         assert paths[path]["get"]["security"] == [{"StatisticsSession": []}]
     assert "post" in paths["/api/v1/nadree/rental/reservations/{reservation_id}/receive"]

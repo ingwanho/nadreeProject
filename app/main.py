@@ -1,8 +1,11 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
+import secrets
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
+from fastapi.responses import HTMLResponse
 from sqlalchemy import text
 
 from app.auth import router as auth_router
@@ -37,6 +40,7 @@ from app.rental_changes import router as rental_changes_router
 from app.vehicles import router as vehicles_router
 from app.responses import Error
 from app.spot_statistics import router as spot_statistics_router
+from app.branch_fleet import router as branch_fleet_router
 from app.account_deletions import router as account_deletions_router
 from app.account_deletion_store import DeletionStore
 from app.schema_check import check_schema
@@ -162,6 +166,16 @@ def create_app(settings=None, db=None, limiter=None, mailer=None, fcm=None, loca
     def live():
         return {"status": "ok", "service": "nadree-api"}
 
+    @application.get("/branch-fleet", response_class=HTMLResponse, include_in_schema=False)
+    def branch_fleet_page():
+        nonce = secrets.token_urlsafe(24)
+        page = Path(__file__).parent / "web" / "branch-fleet.html"
+        return HTMLResponse(page.read_text().replace("__NONCE__", nonce), headers={
+            "Content-Security-Policy": "default-src 'self'; script-src 'nonce-" + nonce
+                + "'; style-src 'nonce-" + nonce + "'; img-src 'self' data:; connect-src 'self'; "
+                "frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+            "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY"})
+
     @application.get("/health/ready", tags=["W00 Health"])
     def ready():
         engine = application.state.db.engine
@@ -206,6 +220,7 @@ def create_app(settings=None, db=None, limiter=None, mailer=None, fcm=None, loca
     application.include_router(handover_router)
     application.include_router(rental_changes_router)
     application.include_router(spot_statistics_router)
+    application.include_router(branch_fleet_router)
 
     def custom_openapi():
         if application.openapi_schema:

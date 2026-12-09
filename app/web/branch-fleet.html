@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Sign in to view branch names and registered vehicle counts across your NADREE branch network.">
+<title>Branch Fleet · NADREE</title>
+<style nonce="__NONCE__">
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17362f;background:#f4f7f5;font-synthesis:none;--green:#246c55;--muted:#71827a;--line:#dfe8e1}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.65}[hidden]{display:none!important}h1,h2,p{margin:0}button:focus-visible,input:focus-visible{outline:3px solid #9dc6a7;outline-offset:3px}.brand{font-weight:800;font-size:21px;letter-spacing:3px}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--green)}.primary{border:0;border-radius:9px;background:var(--green);color:white;padding:14px 23px;font-weight:600;min-height:48px}.primary:hover{background:#1b5542}.quiet{border:1px solid var(--line);border-radius:8px;background:white;color:#506b5c;padding:10px 15px;font-size:13px}.field label{display:block;font-size:13px;font-weight:600;margin-bottom:9px}.field input{width:100%;height:49px;border:1px solid #d7e1d9;border-radius:8px;padding:0 14px;color:#17362f;background:#fff}.field input::placeholder{color:#89998e}.error{padding:13px 15px;margin-top:15px;background:#fff0eb;color:#9b412e;border-radius:8px;font-size:13px;line-height:1.6}.login-screen{min-height:100svh;display:grid;place-items:center;padding:24px}.login-card{display:grid;grid-template-columns:1fr 1fr;width:min(900px,100%);background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 25px 70px #183b2610}.login-intro{padding:42px;background:#173c30;color:white;display:flex;flex-direction:column;justify-content:space-between;min-height:565px}.login-intro .eyebrow{color:#b6d79f;margin-bottom:20px}.login-intro h1{font-size:39px;line-height:1.2;letter-spacing:-1.2px}.login-intro p{font-size:14px;color:#bdd2c4;line-height:1.8;margin-top:21px}.login-intro footer{color:#8faf9a;font-size:11px;letter-spacing:1px}.login-form-wrap{padding:62px 40px;display:flex;align-items:center}.login-form-wrap form{width:100%}.login-form-wrap h2{font-size:26px;margin:10px 0 12px;letter-spacing:-.6px}.intro{font-size:14px;line-height:1.7;color:var(--muted);margin-bottom:26px}.login-form-wrap .field{margin-top:20px}.password-wrap{position:relative}.password-wrap input{padding-right:70px}.show-password{position:absolute;right:10px;top:12px;padding:4px;border:0;background:transparent;color:#688173;font-size:12px}.login-form-wrap .primary{width:100%;margin-top:26px}.login-note{font-size:11px;line-height:1.8;color:#87978d;margin-top:20px;text-align:center}.topbar{height:77px;padding:0 max(24px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;background:white;border-bottom:1px solid var(--line)}.account{display:flex;align-items:center;gap:15px;font-size:13px;color:#6a8173}.workspace{width:min(1120px,100%);margin:auto;padding:42px 24px 28px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}.heading h1{font-size:36px;letter-spacing:-1.2px;line-height:1.2;margin:11px 0 13px}.heading p{font-size:14px;line-height:1.8;color:var(--muted)}.pill{background:#e5eee5;border-radius:7px;color:#5b765f;white-space:nowrap;padding:9px 12px;font-size:11px}.search-panel{background:white;border:1px solid var(--line);border-radius:13px;padding:24px;margin-top:28px}.search-row{display:flex;gap:12px;align-items:flex-end}.search-row .field{flex:1}.search-row input{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}.hint{font-size:12px;color:#819085;line-height:1.7;margin-top:12px}.results-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:30px 0 17px}.results-heading h2{font-size:17px;overflow-wrap:anywhere}.timestamp{font-size:11px;color:#829386}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:17px}.metric{background:white;border:1px solid var(--line);border-radius:13px;padding:25px}.metric.featured{background:#205740;color:white;border-color:#205740}.metric h2{font-weight:500;font-size:13px;color:#6c8373}.metric.featured h2,.metric.featured p{color:#b6d4bd}.metric strong{display:block;font-size:43px;font-weight:650;letter-spacing:-1.5px;line-height:1.2;margin:15px 0 12px;font-variant-numeric:tabular-nums}.metric p{font-size:12px;color:#85968a;line-height:1.6}.branch-panel{margin-top:23px;background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden}.table-title{padding:23px 25px;display:flex;align-items:center;justify-content:space-between;gap:12px}.table-title h2{font-size:15px}.table-title span{font-size:11px;color:#7d9180}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse}th{padding:14px 25px;background:#f7faf6;text-align:left;font-size:12px;font-weight:500;color:#78907c;border-top:1px solid #eaf0e8;border-bottom:1px solid #eaf0e8}td{padding:20px 25px;font-size:14px;border-bottom:1px solid #edf2eb}tr:last-child td{border-bottom:0}.number{text-align:right;font-variant-numeric:tabular-nums}.branch-name{font-weight:600;overflow-wrap:anywhere}.branch-code{display:block;margin-top:7px;color:#8c9c90;font:11px ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}.badge{display:inline-block;vertical-align:middle;font-size:10px;font-weight:500;border-radius:4px;background:#eaf2e5;color:#6a875f;margin-left:8px;padding:4px 6px}.badge.inactive{background:#f4eee7;color:#99816a}.empty{padding:48px 22px;text-align:center;color:#8a9c8c}.empty strong{display:block;font-size:14px;font-weight:500;color:#6c846f}.empty p{font-size:12px;line-height:1.8;margin-top:8px}.policy{font-size:12px;line-height:1.9;color:#7d8f80;margin-top:18px;padding:16px 20px;background:#edf3eb;border:1px solid var(--line);border-radius:9px}.page-footer{display:flex;justify-content:space-between;gap:15px;color:#94a496;font-size:10px;letter-spacing:.4px;margin-top:30px}.spinner{display:inline-block;width:15px;height:15px;border:2px solid #ffffff70;border-top-color:white;border-radius:50%;vertical-align:middle;margin-right:8px;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:680px){.login-card{grid-template-columns:1fr;max-width:440px}.login-intro{min-height:0;padding:28px}.login-copy{margin-top:30px}.login-intro h1{font-size:30px}.login-intro p,.login-intro footer{display:none}.login-form-wrap{padding:32px 28px}.topbar{height:67px;padding:0 20px}.brand{font-size:18px}.account{gap:10px}.workspace{padding:29px 20px 24px}.heading h1{font-size:29px}.heading p{font-size:13px}.pill{display:none}.search-panel{padding:20px}.search-row{display:block}.search-row .primary{width:100%;margin-top:13px}.results-heading{display:block}.timestamp{display:block;margin-top:10px}.metrics{gap:12px}.metric{padding:21px 17px}.metric strong{font-size:36px}.metric p{font-size:11px}.table-title{padding:20px}.table-title span{font-size:10px}th,td{padding:16px 20px}.badge{margin:7px 5px 0 0}.page-footer{font-size:9px}.policy{padding:14px 16px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.network-name{font-size:15px}
+</style>
+</head>
+<body>
+<section id="login-screen" class="login-screen" aria-label="Branch fleet sign in">
+  <div class="login-card">
+    <div class="login-intro">
+      <div class="brand">NADREE</div>
+      <div class="login-copy"><div class="eyebrow">BRANCH NETWORK</div><h1>Your branches.<br>Your fleet.</h1><p>See the vehicles registered to each branch, all in one clear overview.</p></div>
+      <footer>YOUR EVERYDAY RENTAL PARTNER</footer>
+    </div>
+    <div class="login-form-wrap"><form id="login-form">
+      <div class="eyebrow">ADMINISTRATOR ACCESS</div><h2>Welcome back</h2><p class="intro">Sign in with your administrator account to view your branch and its network.</p>
+      <div class="field"><label for="username">Email or login ID</label><input id="username" name="username" autocomplete="username" maxlength="200" placeholder="Enter your email or login ID" required></div>
+      <div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" maxlength="200" placeholder="Enter your password" required><button id="show-password" class="show-password" type="button" aria-pressed="false" aria-controls="password">Show</button></div></div>
+      <div id="login-error" class="error" role="alert" hidden></div>
+      <button id="login-button" class="primary" type="submit">Sign in</button><p class="login-note">Signing in here signs out other sessions for this account.</p>
+    </form></div>
+  </div>
+</section>
+<div id="dashboard" hidden>
+  <header class="topbar"><div class="brand">NADREE</div><div class="account"><span>Branch Fleet</span><button id="logout-button" class="quiet" type="button">Sign out</button></div></header>
+  <main class="workspace">
+    <div class="heading"><div><div class="eyebrow">BRANCH NETWORK</div><h1>Branch fleet overview</h1><p>Your branch and all branches beneath it, based on your signed-in account.</p></div><span class="pill">Current registered fleet</span></div>
+    <section class="search-panel" aria-label="Refresh branch fleet"><div class="search-row"><div class="field"><h2 id="account-branch" class="network-name">Your branch network</h2><p class="hint">Your account determines the branch shown here.</p></div><button id="refresh-button" class="primary" type="button">Refresh fleet</button></div><div id="search-error" class="error" role="alert" hidden></div></section>
+    <section id="results" aria-label="Branch fleet results" aria-live="polite" aria-busy="false">
+      <div class="results-heading"><h2 id="result-title">Your branch network</h2><span id="updated-at" class="timestamp">No fleet data loaded</span></div>
+      <div class="metrics"><article class="metric featured"><h2>Total vehicles</h2><strong id="total-vehicles">—</strong><p>Registered across your branch network</p></article><article class="metric"><h2>Branches included</h2><strong id="spot-count">—</strong><p>Your branch and all descendants</p></article></div>
+      <section class="branch-panel" aria-label="Vehicles by branch"><div class="table-title"><h2>Vehicles by branch</h2><span>Current branch registration</span></div><div class="table-scroll"><table><thead><tr><th scope="col">Branch name</th><th scope="col" class="number">Vehicles</th></tr></thead><tbody id="branch-rows"><tr><td colspan="2" class="empty"><strong>Your branch fleet will appear here</strong><p>Refresh to load the latest branch names and vehicle counts.</p></td></tr></tbody></table></div></section>
+    </section>
+    <p class="policy">Each row shows vehicles currently registered to that branch. Vehicles rented out or under maintenance are included; this is not an availability count. Branches with no registered vehicles are also shown.</p>
+    <footer class="page-footer"><span>NADREE · BRANCH NETWORK</span><span>Read-only fleet overview</span></footer>
+  </main>
+</div>
+<script nonce="__NONCE__">
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const number = new Intl.NumberFormat('en-GB');
+  const initialRows = $('branch-rows').innerHTML;
+  let authEpoch = 0;
+  let searchEpoch = 0;
+  let activeSearch = null;
+  let accessToken = '';
+  let refreshToken = '';
+  let refreshRequest = null;
+  const messages = {
+    INVALID_CREDENTIALS: 'Please check your email or login ID and password.',
+    AUTH_REQUIRED: 'Your session has expired. Please sign in again.',
+    INVALID_ACCESS_TOKEN: 'Your session has expired. Please sign in again.',
+    INVALID_REFRESH_TOKEN: 'Your session has expired. Please sign in again.',
+    PERMISSION_DENIED: 'This account does not have permission to view the branch fleet.',
+    MFA_REQUIRED: 'This account requires an additional sign-in method. Please contact your administrator.',
+    RENTAL_ROLE_REQUIRED: 'Please sign in with a rental administrator account.',
+    SPOT_NOT_FOUND: 'Your branch could not be found. Please contact your administrator.',
+    SHOP_REQUIRED: 'A branch must be assigned to your account. Please contact your administrator.',
+    SPOT_REQUIRED: 'A branch must be assigned to your account. Please contact your administrator.',
+    SPOT_UNAVAILABLE: 'Your branch is unavailable. Please contact your administrator.',
+    SPOT_ACCESS_DENIED: 'This account does not have access to the branch fleet.',
+    SPOT_CONTRACT_INACTIVE: 'Your branch contract is inactive. Please contact your administrator.',
+    VEHICLE_SPOT_INCONSISTENT: 'Vehicle registration needs review. Please contact your administrator.',
+    RATE_LIMITED: 'Too many sign-in attempts. Please wait before trying again.',
+    DATABASE_NOT_CONFIGURED: 'The branch directory is not configured. Please contact your administrator.',
+    DATABASE_UNAVAILABLE: 'Branch data is temporarily unavailable. Please try again later.',
+    RATE_LIMIT_NOT_CONFIGURED: 'Sign-in is not configured yet. Please contact your administrator.',
+    RATE_LIMIT_UNAVAILABLE: 'Sign-in is temporarily unavailable. Please try again later.'
+  };
+  function showError(id, message) { $(id).textContent = message; $(id).hidden = !message; }
+  function errorText(error) {
+    if (error.name === 'AbortError') return 'The request timed out. Please try again.';
+    return error.safeMessage || 'Unable to connect. Please check your connection and try again.';
+  }
+  async function request(path, options = {}, controller = new AbortController()) {
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(path, {...options, credentials: 'omit', cache: 'no-store', signal: controller.signal, headers: {...options.headers}});
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error();
+        error.safeMessage = messages[data.errorCode] || (response.status === 422 ? 'Please check the value you entered.' : 'The request could not be completed. Please try again later.');
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    } finally { clearTimeout(timeout); }
+  }
+  async function renewAccess() {
+    if (refreshRequest) return refreshRequest;
+    const current = authEpoch;
+    const originalRefresh = refreshToken;
+    const pending = request('/nadreego/admin/refresh', {headers: {'X-Refresh-Token': originalRefresh}}).then(data => {
+      if (current !== authEpoch) throw new DOMException('Canceled', 'AbortError');
+      accessToken = data.accessToken; refreshToken = data.refreshToken;
+    });
+    refreshRequest = pending;
+    try { await pending; } finally { if (refreshRequest === pending) refreshRequest = null; }
+  }
+  async function authorized(path, options = {}, controller = new AbortController(), pairRequired = false) {
+    const send = () => request(path, {...options, headers: {...options.headers, Authorization: 'Bearer ' + accessToken, ...(pairRequired ? {'X-Refresh-Token': refreshToken} : {})}}, controller);
+    try { return await send(); }
+    catch (error) {
+      if (error.status !== 401 || !refreshToken) throw error;
+      await renewAccess();
+      return send();
+    }
+  }
+  function setLoading(loading) {
+    $('refresh-button').disabled = loading;
+    $('refresh-button').textContent = loading ? 'Loading…' : 'Refresh fleet';
+    $('results').setAttribute('aria-busy', String(loading));
+  }
+  function stopSearch() {
+    searchEpoch++;
+    if (activeSearch) activeSearch.abort();
+    activeSearch = null;
+    setLoading(false);
+  }
+  function clearResults() {
+    $('total-vehicles').textContent = '—';
+    $('spot-count').textContent = '—';
+    $('result-title').textContent = 'Your branch network';
+    $('updated-at').textContent = 'No fleet data loaded';
+    $('branch-rows').innerHTML = initialRows;
+  }
+  function showLogin(message = '') {
+    authEpoch++;
+    accessToken = ''; refreshToken = ''; refreshRequest = null;
+    stopSearch();
+    $('dashboard').hidden = true;
+    $('login-screen').hidden = false;
+    $('password').value = '';
+    $('password').type = 'password';
+    $('show-password').textContent = 'Show';
+    $('show-password').setAttribute('aria-pressed', 'false');
+    $('account-branch').textContent = 'Your branch network';
+    clearResults();
+    showError('search-error', '');
+    showError('login-error', message);
+  }
+  function showDashboard() {
+    $('login-screen').hidden = true;
+    $('dashboard').hidden = false;
+    $('password').value = '';
+    showError('login-error', '');
+  }
+  function render(data) {
+    $('result-title').textContent = data.spotName || data.spotMasterId;
+    $('account-branch').textContent = data.spotName || data.spotMasterId;
+    $('total-vehicles').textContent = number.format(data.totalVehicles);
+    $('spot-count').textContent = number.format(data.spotCount);
+    $('updated-at').textContent = 'Updated ' + new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(data.generatedAt));
+    const fragment = document.createDocumentFragment();
+    for (const branch of data.items) {
+      const row = document.createElement('tr');
+      const nameCell = document.createElement('td');
+      const name = document.createElement('span');
+      name.className = 'branch-name';
+      name.textContent = branch.spotName || branch.spotMasterId;
+      nameCell.append(name);
+      if (branch.spotMasterId === data.spotMasterId) {
+        const badge = document.createElement('span');
+        badge.className = 'badge'; badge.textContent = 'Your branch'; nameCell.append(badge);
+      }
+      if (!branch.isActive) {
+        const badge = document.createElement('span');
+        badge.className = 'badge inactive'; badge.textContent = 'Inactive'; nameCell.append(badge);
+      }
+      const count = document.createElement('td');
+      count.className = 'number'; count.textContent = number.format(branch.vehicleCount);
+      row.append(nameCell, count); fragment.append(row);
+    }
+    $('branch-rows').replaceChildren(fragment);
+  }
+  $('show-password').addEventListener('click', () => {
+    const visible = $('password').type === 'password';
+    $('password').type = visible ? 'text' : 'password';
+    $('show-password').textContent = visible ? 'Hide' : 'Show';
+    $('show-password').setAttribute('aria-pressed', String(visible));
+  });
+  $('login-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if ($('login-button').disabled) return;
+    const current = ++authEpoch;
+    $('login-button').disabled = true; $('login-button').textContent = 'Signing in…'; showError('login-error', '');
+    try {
+      const data = await request('/nadreego/admin/login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: $('username').value.trim(), password: $('password').value})});
+      if (current === authEpoch) { accessToken = data.accessToken; refreshToken = data.refreshToken; showDashboard(); loadFleet(); }
+    } catch (error) { if (current === authEpoch) showError('login-error', errorText(error)); }
+    finally { $('login-button').disabled = false; $('login-button').textContent = 'Sign in'; }
+  });
+  $('logout-button').addEventListener('click', async () => {
+    if ($('logout-button').disabled) return;
+    stopSearch(); clearResults(); $('logout-button').disabled = true;
+    try { if (refreshRequest) await refreshRequest; await authorized('/nadreego/admin/logout', {}, new AbortController(), true); showLogin(); $('username').focus(); }
+    catch (error) { if (error.status === 401) showLogin(); else showError('search-error', 'Unable to sign out. ' + errorText(error)); }
+    finally { $('logout-button').disabled = false; }
+  });
+  async function loadFleet() {
+    if (activeSearch) return;
+    const current = ++searchEpoch;
+    const controller = new AbortController(); activeSearch = controller;
+    setLoading(true); clearResults(); showError('search-error', '');
+    try {
+      const data = await authorized('/nadreego/organizations/fleet', {}, controller);
+      if (current === searchEpoch) render(data);
+    } catch (error) {
+      if (current !== searchEpoch) return;
+      clearResults();
+      if (error.status === 401) showLogin(errorText(error)); else showError('search-error', errorText(error));
+    } finally {
+      if (current === searchEpoch) { activeSearch = null; setLoading(false); }
+    }
+  }
+  $('refresh-button').addEventListener('click', loadFleet);
+  window.addEventListener('pageshow', event => { if (event.persisted) showLogin(); });
+})();
+</script>
+</body>
+</html>
