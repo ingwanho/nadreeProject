@@ -4,6 +4,7 @@ import uuid
 
 from sqlalchemy import delete, inspect, or_, select, update
 
+from app.admin_spot_history import release_assignments
 from app.security import GENERAL, PRIMARY, SESSION_MARKER, now, password_hash, roles
 
 ANONYMOUS_ADMIN = str(uuid.uuid5(uuid.NAMESPACE_URL, "https://na-dree.com/nadree/anonymized-admin"))
@@ -99,6 +100,7 @@ def cleanup_sql(db, session, snapshot, contacts):
                 "retentionUntil": "Until the other active service relationship ends under its policy",
                 "reason": "An active non-rental role or non-Nadree session was verified in SQL."})
         else:
+            release_assignments(db, session, admin_id, released_at=now())
             session.execute(delete(scope).where(scope.c.admin_id == admin_id))
             session.execute(update(admins).where(admins.c.admin_id == admin_id).values(
                 login_id="deleted-" + admin_id, email=None, phone=None, admin_name=None,

@@ -15,7 +15,7 @@ from app.schemas import Email, FcmToken, Login, Profile, SpotCode
 from app.spot_hierarchy import unit_name
 from app.security import (DUMMY_HASH, GENERAL, PRIMARY, SESSION_MARKER, check_contract, lock_account,
                           encrypted_phone, fingerprint, now, password_hash, principal,
-                          roles, sign_access, verify_password)
+                          roles, sign_access, temporary_password, verify_password)
 
 router = APIRouter(prefix="/nadreego/admin", tags=["W01 Accounts"])
 DB = Depends(transaction, scope="function")
@@ -226,7 +226,7 @@ def find_password(body: Email, request: Request, session: Session = DB):
     if not roles(session, request.app.state.db, row["admin_id"]) & {PRIMARY, GENERAL}:
         return {"status": "success"}
     request.app.state.limiter.check("password-reset:account:" + row["admin_id"], limit=1, seconds=300)
-    password = secrets.token_urlsafe(24)
+    password = temporary_password()
     revoke_admin_chat(request, row["admin_id"])
     session.execute(update(admins).where(admins.c.admin_id == row["admin_id"]).values(password_hash=password_hash(password)))
     tokens = request.app.state.db.table("MSP_REFRESH_TOKEN")

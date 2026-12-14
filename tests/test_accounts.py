@@ -1,11 +1,12 @@
 from datetime import timedelta
+import string
 
 import jwt
 import pytest
 from cryptography.fernet import Fernet
 from sqlalchemy import delete, select, update
 
-from app.security import GENERAL, SESSION_MARKER, fingerprint, now
+from app.security import GENERAL, SESSION_MARKER, fingerprint, now, temporary_password
 
 
 def admin_row(setup, ident="primary"):
@@ -244,10 +245,26 @@ def test_password_reset_email_and_session_revocation(client, signin, setup):
     response = client.post("/nadreego/admin/findpswd", json={"email": "primary@example.com"})
     assert response.json() == {"status": "success"}
     assert mailbox.recipient == "primary@example.com"
+    assert len(mailbox.password) == 8
+    assert set(mailbox.password) <= set(string.ascii_letters + string.digits)
+    assert any(char in string.ascii_uppercase for char in mailbox.password)
+    assert any(char in string.ascii_lowercase for char in mailbox.password)
+    assert any(char in string.digits for char in mailbox.password)
     assert mailbox.password not in response.text
     assert client.get("/nadreego/admin/refresh", headers=headers).status_code == 401
     assert client.post("/nadreego/admin/login", json={"email": mailbox.recipient, "password": mailbox.password}).status_code == 200
     assert client.post("/nadreego/admin/findpswd", json={"email": "unknown@example.com"}).json() == response.json()
+
+
+@pytest.mark.parametrize("rejected", ["aBcDeFgH", "AB12CD34", "ab12cd34"])
+def test_temporary_password_rejects_missing_character_classes(monkeypatch, rejected):
+    candidate = "aB3dE6gH"  # Disposable test value, not an account credential.
+    characters = iter(rejected + candidate)
+    def choose(alphabet):
+        assert set(alphabet) == set(string.ascii_letters + string.digits)
+        return next(characters)
+    monkeypatch.setattr("app.security.secrets.choice", choose)
+    assert temporary_password() == candidate
 
 
 def test_password_reset_mail_failure_rolls_back(client, signin, setup):

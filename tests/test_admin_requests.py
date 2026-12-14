@@ -11,13 +11,15 @@ ACTION = "/nadreego/shop/adminRequestAction"
 def state(setup, ident="applicant"):
     db = setup["db"]
     with setup["engine"].connect() as conn:
-        pending, admins, mapping, scope = [db.table(name) for name in
-            ["MSP_RENTAL_ADMIN_REQUEST", "MSP_ADMIN", "MSP_ADMIN_ROLE", "MSP_ADMIN_SPOT_SCOPE"]]
+        pending, admins, mapping, scope, history = [db.table(name) for name in
+            ["MSP_RENTAL_ADMIN_REQUEST", "MSP_ADMIN", "MSP_ADMIN_ROLE", "MSP_ADMIN_SPOT_SCOPE", "MSP_ADMIN_SPOT_HISTORY"]]
         request = dict(conn.execute(select(pending).where(pending.c.admin_id == ident)).mappings().one())
         account = dict(conn.execute(select(admins).where(admins.c.admin_id == ident)).mappings().one())
         roles = set(conn.scalars(select(mapping.c.role_code).where(mapping.c.admin_id == ident)))
         scopes = conn.execute(select(scope).where(scope.c.admin_id == ident)).mappings().all()
-    return request, account, roles, [dict(row) for row in scopes]
+        histories = conn.execute(select(history).where(history.c.admin_id == ident)
+                                 .order_by(history.c.history_id)).mappings().all()
+    return request, account, roles, [dict(row) for row in scopes], [dict(row) for row in histories]
 
 
 def test_list_only_current_spot_pending_requests(client, signin, applicant, setup):
@@ -38,12 +40,16 @@ def test_approve_grants_general_membership_and_records_reviewer(client, signin, 
     assert client.post("/nadreego/admin/login", json={"email": email, "password": "Test-password-123!"}).status_code == 403
     result = client.post(ACTION, headers=signin(), json={"email": email.upper(), "action": "APPROVE"})
     assert result.status_code == 200 and result.json() == {"status": "success"}
-    pending, account, granted, scopes = state(setup)
+    pending, account, granted, scopes, histories = state(setup)
     assert pending["status"] == "APPROVED" and pending["reviewed_by_admin_id"] == "primary"
     assert pending["reviewed_at"] >= pending["requested_at"]
     assert account["primary_spot_master_id"] == "root" and account["contract_id"] == "CT1"
     assert granted == {GENERAL} and scopes[0]["access_type"] == "manage"
     assert scopes[0]["spot_master_id"] == "root" and scopes[0]["granted_by"] == "primary"
+    assert len(histories) == 1
+    assert histories[0]["admin_id"] == "applicant" and histories[0]["spot_master_id"] == "root"
+    assert histories[0]["assigned_by"] == "primary" and histories[0]["assigned_at"] == scopes[0]["granted_at"]
+    assert histories[0]["released_at"] is None
     new_headers = signin("applicant")
     assert client.get("/nadreego/shop/admin", headers=new_headers).status_code == 200
     assert client.get(LIST, headers=new_headers).status_code == 403

@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
+from app.admin_spot_history import record_assignment
 from app.db import require_columns, transaction
 from app.errors import Problem
 from app.reservation_payments import checkout_enabled
@@ -557,6 +558,8 @@ def admin_request_action(body: RequestAction, request: Request, session: Session
             if "spot_id" in scope.c:
                 values["spot_id"] = None
             session.execute(scope.insert().values(**values))
+        record_assignment(db, session, target["admin_id"], row["spot_master_id"],
+                          assigned_at=current, assigned_by=actor.admin["admin_id"])
     result = session.execute(update(pending).where(pending.c.request_id == row["request_id"],
         pending.c.status == "REQUESTED").values(status="APPROVED" if body.action == "APPROVE" else "REJECTED",
             reviewed_at=current, reviewed_by_admin_id=actor.admin["admin_id"]))

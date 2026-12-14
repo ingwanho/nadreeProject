@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.admin_spot_history import record_assignment
 from app.db import lock_email, require_columns, transaction
 from app.errors import Problem
 from app.responses import AdminSignupResult
@@ -186,6 +187,8 @@ def signup(body: AdminSignup, request: Request, session: Session = DB):
         session.execute(db.table("MSP_ADMIN_SPOT_SCOPE").insert().values(
             admin_id=admin_id, spot_master_id=target["spot_master_id"], access_type="manage",
             granted_at=current, granted_by=_representative["admin_id"]))
+        record_assignment(db, session, admin_id, target["spot_master_id"],
+                          assigned_at=current, assigned_by=_representative["admin_id"])
         return {"status": "success", "adminId": admin_id, "requestId": None,
                 "spotMasterId": target["spot_master_id"], "requestStatus": None, "accountStatus": "ACTIVE"}
     request_id = str(uuid.uuid4())

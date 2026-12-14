@@ -1,5 +1,6 @@
 import hashlib
 import secrets
+import string
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -25,6 +26,17 @@ def now():
 
 def fingerprint(value):
     return hashlib.sha256(value.encode()).hexdigest()
+
+
+def temporary_password():
+    """Reset passwords are eight ASCII characters with all three character classes."""
+    alphabet = string.ascii_letters + string.digits
+    while True:
+        password = "".join(secrets.choice(alphabet) for _ in range(8))
+        if (any(char in string.ascii_lowercase for char in password)
+                and any(char in string.ascii_uppercase for char in password)
+                and any(char in string.digits for char in password)):
+            return password
 
 
 def password_hash(password):

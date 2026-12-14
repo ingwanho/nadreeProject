@@ -75,6 +75,12 @@ def schema(engine):
           Column("spot_id", String(36)), Column("unit_code", String(60)), Column("access_type", String(20), default="manage"),
           Column("granted_at", DateTime), Column("granted_by", String(36)),
           UniqueConstraint("admin_id", "spot_master_id", "access_type"))
+    Table("MSP_ADMIN_SPOT_HISTORY", metadata,
+          Column("history_id", Integer, primary_key=True, autoincrement=True),
+          Column("admin_id", String(36), nullable=False), Column("spot_master_id", String(36), nullable=False),
+          Column("access_type", String(20), nullable=False),
+          Column("assigned_at", DateTime, nullable=False, server_default=text("CURRENT_TIMESTAMP")),
+          Column("assigned_by", String(36)), Column("released_at", DateTime), Column("released_by", String(36)))
     Table("MSP_RENTAL_ADMIN_REQUEST", metadata, Column("request_id", String(36), primary_key=True),
           Column("spot_master_id", String(36), nullable=False), Column("admin_id", String(36), nullable=False),
           Column("email", String(200), nullable=False), Column("status", String(20), nullable=False, server_default="REQUESTED"),

@@ -20,7 +20,7 @@ def rental_tables(setup):
 def snapshot(setup):
     with setup["engine"].connect() as conn:
         return {name: conn.execute(select(setup["db"].table(name))).mappings().all()
-                for name in ("MSP_ADMIN", "MSP_ADMIN_ROLE", "MSP_REFRESH_TOKEN", "MSP_ADMIN_SPOT_SCOPE",
+                for name in ("MSP_ADMIN", "MSP_ADMIN_ROLE", "MSP_REFRESH_TOKEN", "MSP_ADMIN_SPOT_SCOPE", "MSP_ADMIN_SPOT_HISTORY",
                              "MSP_SPOT_MASTER", "MSP_SPOT_RENT", "MSP_ORG", "MSP_REGION", "MSP_LOCAL", "MSP_SPOT")}
 
 

@@ -186,3 +186,18 @@ ERDCloud SQL 전체를 운영 DB에 실행하지 않는다. `metadata.create_all
 그 다음 `test_seed_rental_scenarios.sql`을 실행하면 기존 테스트 지점을 기준으로 일반관리자·모델·차량·가격·재고·배송지역·관광객·예약 상태별 행·렌트 계약·결제 상태를 추가한다. 이 파일은 `NRTEST_*` 행만 정리 후 재생성하며, QR 해시는 서버의 `NADREE_QR_HASH_KEY`를 사용하므로 SQL에 넣지 않는다. 고객 API 화면 검증에는 이 파일까지 실행하고, QR 인계 테스트에는 관리자 API로 QR을 별도 발급한다.
 
 웹 고객 API의 가격·배송·상세 응답을 추가 확인하려면 그 다음 `test_seed_web_requirements.sql`을 실행한다. 이 파일은 `NRTEST-WEB-*` 차량·모델과 Canggu 테스트 배송지역만 추가하며, 같은 모델의 BASIC/PREMIUM 가격, 배송지역 불일치, 배송 미지원 모델, 브라우저용 테스트 이미지 URL을 확인할 수 있게 한다. 이 파일도 별도 테스트 DB에서만 실행한다.
+## 관리자·지점 연결 이력 백필 — 2026-12-14
+
+기존 공유 `MSP_ADMIN_SPOT_HISTORY` 구조를 사용하며 새 DDL은 없다. 실제 scope의 권한·부여 시각을 사용하고 같은 열린 이력은 건너뛴다. 주 소속만 보고 관리 권한을 추정하지 않는다. 잘못된 참조·닫힌 이력 충돌·미래 시각은 별도 보고하며 원본 연결을 고치지 않는다. 부여 시각이 없는 scope는 관측 시각으로 기록한 건수를 구분한다.
+
+기본값은 읽기 전용 계획이다. 적용에는 확인한 DB 이름과 접근 제한 백업 경로가 필요하다. 서비스 계정으로 실행하고 백업 부모 폴더는 해당 계정 소유·700 권한으로 미리 준비한다.
+
+```bash
+.venv/bin/python -m app.admin_spot_history_backfill
+.venv/bin/python -m app.admin_spot_history_backfill --apply \
+  --confirm-database RIDERLOG_V2_DATA_TEST \
+  --backup-directory /srv/nadree-api/build/private-backups
+.venv/bin/python -m app.admin_spot_history_backfill
+```
+
+백업600·SQL 트랜잭션·기존 행 보존·재계획 0건을 확인하며, 중복 배치 방지를 위해 MySQL advisory lock을 사용한다. 다른 서버의 직접 SQL 쓰기까지 강제하는 DB 트리거는 추가하지 않는다. [실제 적용 결과·제외 항목·복구 자료](../docs/admin-spot-history-server-result-2026-12-14.md).
