@@ -146,6 +146,19 @@ def dispatch_event(db, chat, notifier, event_id, counters=None):
 def process_event(db, store, notifier, snapshot, counters, settings):
     event, at = snapshot.to_dict(), utc(now())
     delivery = event.get("pushDelivery")
+    def suppressed():
+        if not event.get("policySuppressed") and store.message_delivery_allowed(event):
+            return False
+        state = delivery or {"version": 1, "createdAt": at, "expiresAt": at, "recipients": []}
+        for recipient in state["recipients"]:
+            if recipient["status"] == "pending":
+                recipient.update(status="skipped", lastErrorCode="CHAT_POLICY_CHANGED")
+                counters["skipped"] += 1
+        checkpoint(snapshot.reference, state)
+        snapshot.reference.update({"inboxSynced": True, "policySuppressed": True})
+        return True
+    if suppressed():
+        return
     if delivery is None:
         _, _, recipients = eligible_recipients(db, store, event, settings)
         delivery = {"version": 1, "createdAt": at,
@@ -155,6 +168,8 @@ def process_event(db, store, notifier, snapshot, counters, settings):
         checkpoint(snapshot.reference, delivery)
     if delivery.get("version") != 1:
         raise ValueError("Unsupported chat delivery state")
+    if suppressed():
+        return
     with Session(db.engine) as session, session.begin():
         record_notification(db, session, event["shopId"], "CHAT_MESSAGE", "CHAT", event["roomId"], "chat:" + snapshot.id)
     if event.get("inboxSynced") is not True:
@@ -180,6 +195,8 @@ def process_event(db, store, notifier, snapshot, counters, settings):
             sending.append(item)
     checkpoint(snapshot.reference, delivery)
     if not sending:
+        return
+    if suppressed():
         return
     result = notifier.deliver_chat_once(db, {"event": "CHAT_MESSAGE", "table": table, "key_column": key,
         "recipients": sending, "title": "New chat message", "body": "You have received a new message.",

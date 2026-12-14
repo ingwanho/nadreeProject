@@ -1,5 +1,48 @@
 # 나드리 신규 채팅 연동 계약
 
+## 2026-12-14 고객·매장별 차단·해제
+
+사용자 승인으로 로컬 구현했다. **운영 Firebase 배포·기존 방 이관·실기기 검증은 아직 하지 않았다.** 현재 정본은 이 저장소의 `chat/firebase.json`에 지정한 Python `functions`/`nadree-chat` 코드베이스다. 요청서가 언급한 `Star-pickers/bali-firebase`와 실제 서버의 배포 원본·프로젝트를 배포 계정으로 대조해야 한다. Node.js 프리뷰를 그대로 배포하거나 별도 코드베이스를 중복 생성하지 않는다.
+
+| callable | 호출자 | data |
+| --- | --- | --- |
+| `blockChatShop` | 현재 채팅 세션의 본인 고객 | `roomId`, `blocked` |
+| `blockChatCustomer` | 방과 동일한 지점의 활성 대표관리자 | `roomId`, `blocked` |
+
+기존 FCM/Auth 프로젝트·`asia-southeast2`·Firebase Auth·App Check를 사용한다. `blocked`는 JSON bool만 받으며, 고객/지점/예약/직원 ID나 사유를 요청에서 받지 않는다. 방 ID는 UUID, 소문자 64자리 hex, `inquiry_`+영숫자20자리 또는 소문자 hex64자리다. 현재 세션과 활성 계정·직접 소속·대표 답장 권한을 같은 Firestore 트랜잭션에서 검증한다. 일반관리자는 열람·읽음·앱 이메일 신고를 유지하며 매장 차단은 할 수 없다.
+
+응답과 방 문서는 `customerBlocked`, `shopBlocked`, `blocked`, `status`, `accessRevision`을 일치시킨다. 응답에는 `roomId`, `shopId`도 있다. `blocked`는 고객·매장·기존 미분류/운영 차단의 합이고, `status`는 차단 외의 예약 종료·문의 만료·삭제 제한까지 고려한다. 자신의 차단만 해제하며 다른 쪽 차단이나 종료를 풀지 않는다. 같은 목표 상태는 반전하지 않고 현재 버전을 반환한다. 버전은 방마다 1부터 시작하고 소유자별 설정이나 전송 가능 상태가 바뀔 때만 증가하며 메시지·읽음으로 증가시키지 않는다.
+
+서버 전용 원본은 `customerChatBlocks/{customerUid}/shops/{shopId}`, `shopChatBlocks/{shopId}/customers/{customerUid}`다. `chatBlockPairs/{SHA256(customerUid+개행+shopId)}`에 최신 변경 버전·차단 세대·후속 반영 위치를, 그 하위 `changes/{revision}`에 재처리 신호를 저장한다. 클라이언트 직접 읽기/쓰기는 기존 Rules의 기본 거절을 유지한다. 조회는 기존 shopId/customerUid 인덱스를 재사용한다.
+
+원본과 요청한 방을 한 트랜잭션으로 갱신한다. `applyChatBlockChange`는 같은 쌍의 다른 방을 100개씩 최신 원본 기준으로 반영하고 `retryChatBlockChanges`가 매분 누락을 재시도한다. 구버전 작업과 중복 트리거는 최신 설정을 덮어쓰거나 방 버전을 불필요하게 올리지 않는다. 새 문의·기존 문의 재사용·예약 전환·예약 동기화도 같은 원본을 읽는다. `baseOpen`, `otherBlocked`는 기존 종료와 미분류 차단을 보존하는 내부 근거이며 해제 시 현재 status만으로 방을 열지 않는다.
+
+전송 직전 같은 트랜잭션에서 양측 원본을 확인한다. 차단 후 새 메시지·카운터·채팅 푸시 이벤트를 만들지 않는다. 이미 저장된 동일 메시지 ID/내용의 응답은 기존 멱등성을 유지한다. `lastMessageAt`, 읽음 위치, 문의 만료, 원래 보관기간은 차단으로 갱신하지 않는다. 이전 메시지 열람·읽음은 원래 권한 범위에서 유지한다.
+
+채팅 푸시는 알림함 저장 전과 외부 발송 직전에 다시 확인한다. 차단 세대가 바뀐 이전 대기 이벤트는 영구 억제하며 해제 후 재발송하지 않는다. 필수 예약·결제·인계·반납 알림은 이 채팅 전용 검사와 분리한다. 이미 FCM에 인계한 요청은 회수할 수 없으며 발송 이후 단말 도착 시점까지 보장하는 계약이 아니다.
+
+유효한 차단은 개별 방의 90일 삭제와 분리해 유지한다. 양측 차단과 운영 제한이 모두 해제되고 남은 방도 없으면 원본·후속 작업을 함께 정리한다. 고객 탈퇴 시 채팅 세션을 먼저 회수하고 두 방향 원본과 작업을 지운다. 대표관리자의 지점 삭제는 해당 지점의 관계를 지우며, 일반 직원 탈퇴·대표 교체로 매장 소유 차단을 지우지 않는다. 차단 중 재가입을 연결하는 별도 개인 식별키는 만들지 않는다.
+
+구버전의 새 필드 누락은 앱에서 버전0으로 읽되 서버 이관 전부터 해제 권한으로 해석하지 않는다. `python -m app.chat_policy_migrate`는 읽기 전용 계획이고 `--apply`에서 보수적으로 초기화·동기화한다. 출처 불명 차단은 고객/매장 소유로 추정하지 않고 보존하며 같은 쌍의 새 방에도 반영한다. 일부 필드만 있거나 타입이 틀리면 `failed-precondition / CHAT_DATA_INVALID`로 차단하고 운영 확인 대상으로 남긴다. 삭제 표시·기존 본문·순서·읽음·마지막 메시지 시각은 보존한다.
+
+인증 없음/만료는 `unauthenticated`, 잘못된 입력은 `invalid-argument`, 역할/대화 권한 없음은 기존 `permission-denied`, 없는/삭제/만료된 대상은 `not-found`, 전송 제한은 `failed-precondition / CHAT_READ_ONLY`다. 트랜잭션 경합·일시 장애는 `unavailable / CHAT_RETRY_REQUIRED`이며 앱은 최신 방 상태 확인 후 수동 재시도한다. 응답 유실 후 자동 메시지 전송은 하지 않는다.
+
+신고는 앱이 `support_fms@star-pickers.com`의 메일 초안을 열고 사용자가 직접 전송한다. 고객 제목은 `Nadree chat report`, 관리자 제목은 `NadreeGo chat report`다. 서버 신고 API·사유 저장·자동 제재는 추가하지 않는다. 메시지 본문·사진·개인 문서·토큰을 자동 첨부하지 않는다.
+
+이 절은 아래 초기 구축 당시의 차단 필드·구버전 방 미지원 설명보다 우선한다. MySQL 테이블/컬럼, 새 비밀키, 차량 위치 Firebase 변경은 없다.
+
+로컬 검증은 전체 Python **1,235 passed / 30 skipped**, 별도 demo Firestore 에뮬레이터 **9 passed**, Rules **25 passed**다. 차단 소유권·동시 요청·다른 방 반영·문의 승격·구버전 보존·전송/푸시 억제·탈퇴 정리를 확인했다. 조건부 건너뜀에는 별도로 실행한 에뮬레이터 검증과 외부 환경 검증이 포함된다. 실제 운영 함수 배포·데이터 이관·실기기 App Check·FCM 도착·메일 발송은 이 결과에 포함하지 않는다.
+
+### 적용 순서
+
+1. 서버에서 최신 코드를 받고 API를 재시작해 채팅 푸시의 원본/세대 검사와 새 예약 동기화를 먼저 적용한다. 기존 채팅 세션·FCM 프로젝트/리전·App Check 설정을 보존한다.
+2. 배포 계정에서 실제 함수 목록·Python 런타임·`nadree-chat` 원본을 확인한 뒤 기존 `ensureInquiryChat`, `ensureBookingChat`, `sendChatMessage`, `markChatRead`, `getChatUnreadSummary`, `expireInactiveInquiries`를 먼저 선택 배포한다. 이 단계에는 새 차단 callable을 공개하지 않는다.
+3. `/srv/nadree-api`에서 서비스 계정으로 `.venv/bin/python -m app.chat_policy_migrate` 계획을 확인하고, 승인된 대상에 `--apply`를 실행한다. 이관은 본문을 바꾸지 않으며 미분류 차단을 보존하고 모든 관련 방의 후속 반영까지 처리한다. `invalid`가 있으면 출처를 확인해 해결한 뒤 재실행한다.
+4. `chat` 디렉터리에서 `firebase deploy --project bail-472405 --only functions:nadree-chat`로 새 두 callable·문서 작업자·매분 복구 스케줄을 포함한 정식 코드베이스를 배포한다. 기존 함수 삭제·별도 코드베이스 생성·자격증명 교체를 하지 않는다. 기존 `dispatchChatPushEvent`의 서비스 신원·재시도 정책도 배포 후 대조한다.
+5. 승인된 고객/대표/일반관리자와 같은 지점의 문의·예약방에서 양쪽 차단, 반대편 차단 유지, 다른 방/새 예약, 대표 교체, 전송 경쟁, 역순 후속 처리, 응답 유실, 대기 푸시 취소, 탈퇴 정리를 검증한다. 메일 작성기·실제 App Check/실기기는 앱과 공동 확인한다.
+
+이관 전 Firestore 원본의 비공개 백업과 적용 대상·실제 프로젝트를 배포 계정으로 확인한다. 실패 시 신규 차단 callable 사용을 중지하고 상태를 조사하며 차단 이후에 만든 원본을 구버전으로 덮어쓰지 않는다. 구버전 전송/동기화 코드는 차단 원본을 검사하지 않으므로 단순 코드 롤백으로 차단 보장을 유지할 수 없다. 원본·후속 작업·메시지를 임의 일괄 삭제하지 않는다.
+
 2026-11-06 사용자 요청·**04:08 UTC 서버 적용 완료**: **반납 완료 시각에서 90일 지난 렌트의 예약 채팅을 일일 배치로 삭제**한다. SQL 계약/예약 RETURNED와 actual_end_time으로 판정하며 messages·reads·연결 push 이벤트까지 정리하고, 기존 bookingChatAccess에 내용 없는 삭제 표시를 남겨 재생성을 막는다. 문의·취소/거절/만료·진행/연체는 이번 범위에서 제외한다. callable 4개 업데이트·API/chat_sync 전환·발리 04:15 타이머 활성화 완료, 최초 대상/삭제/실패는 모두 0건이다. 아래 2026-10-18 본문 정리 제외 결정은 당시 기록이다. [정책·배포 순서](../docs/chat-retention-90-days-2026-11-06.md), [실제 적용·미검증 결과](../docs/chat-retention-server-result-2026-11-06.md).
 
 2026-10-18 정정: 개인정보 전용 테이블·자동 정리 타이머·채팅 본문 삭제 및 privacyStatus 추가는 사용자 결정으로 제외한다. 기존 탈퇴 시 계정 삭제·채팅 세션 회수를 검증하며 Functions/Rules 경로는 유지한다. scripts/verify_app_check.py 디버그 검증 도구는 유지하고 실제 검증은 미실행이다. [최신 인수 문서](../docs/nadree-full-change-handoff.md) 참조.

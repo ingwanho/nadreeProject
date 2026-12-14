@@ -15,22 +15,39 @@ from test_chat import MemoryStore, Ref
 
 
 class Query:
-    def __init__(self, store, path, field=None, value=None, maximum=10000):
+    def __init__(self, store, path, field=None, value=None, maximum=10000, filters=(), cursor=None):
         self.store, self.path = store, path
         self.field, self.value, self.maximum = field, value, maximum
+        self.filters = filters + (((field, "==", value),) if field else ())
+        self.cursor = cursor
 
     def where(self, *, filter):
-        return Query(self.store, self.path, filter.field_path, filter.value, self.maximum)
+        return Query(self.store, self.path, maximum=self.maximum,
+                     filters=self.filters + ((filter.field_path, filter.op_string, filter.value),), cursor=self.cursor)
 
     def limit(self, maximum):
-        return Query(self.store, self.path, self.field, self.value, maximum)
+        return Query(self.store, self.path, maximum=maximum, filters=self.filters, cursor=self.cursor)
+
+    def order_by(self, field):
+        assert field == "__name__"
+        return self
+
+    def start_after(self, value):
+        return Query(self.store, self.path, maximum=self.maximum, filters=self.filters, cursor=value["__name__"].path)
 
     def stream(self):
         paths = sorted(path for path, value in self.store.data.items()
                        if path.startswith(self.path + "/") and path.count("/") == self.path.count("/") + 1
-                       and (self.field is None or value.get(self.field) == self.value))
+                       and (self.cursor is None or path > self.cursor)
+                       and all(value.get(field) == expected if op == "==" else value.get(field) <= expected
+                               for field, op, expected in self.filters))
         return iter(SimpleNamespace(reference=self.store.ref(path), id=path.rsplit('/', 1)[-1],
             to_dict=self.store.ref(path).get().to_dict) for path in paths[:self.maximum])
+
+    def get(self, transaction=None):
+        if transaction:
+            assert not transaction.written
+        return list(self.stream())
 
 
 class PurgeRef(Ref):

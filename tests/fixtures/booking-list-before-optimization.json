@@ -143,7 +143,7 @@
     },
     "openapi": {
       "httpStatus": 200,
-      "sha256": "d3f738e4a122280fe158e381616bc815ec2f4b26cb2db3518e3e9b6b6c5d24e8"
+      "sha256": "4af9f80f8f1677ce447e7531a43c5126cd04d57fdf2fcb9e42db37a630b2029f"
     }
   },
   "contractUpdates": [
@@ -166,6 +166,11 @@
       "date": "2026-12-08",
       "case": "openapi",
       "reason": "Approved customer handover video duration extension from 10 to 20 seconds. Only upload preparation/completion descriptions change; request/response schemas, all paths, existing business response hashes and the 50 MiB size limit remain unchanged."
+    },
+    {
+      "date": "2026-12-14",
+      "case": "openapi",
+      "reason": "Record the previously deployed branch-fleet route and its two models. Removing just that addition reproduces the prior specification hash. Existing 35 business response hashes remain unchanged; chat block callables do not add REST paths or change REST schemas."
     }
   ]
 }

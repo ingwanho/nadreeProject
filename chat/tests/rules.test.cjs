@@ -44,6 +44,23 @@ test('all client message writes and membership changes are denied', async () => 
   for (const uid of ['customer', 'primary', 'staff']) await assertFails(setDoc(doc(db(uid), 'chatRoomAccess/room/messages/new'), {text: 'forbidden'}));
   await assertFails(setDoc(doc(db('staff'), 'chatShops/shop/members/staff'), {active: true, canReply: true}));
 });
+test('block originals and reconciliation jobs are server-only for every role', async () => {
+  const paths = ['customerChatBlocks/customer/shops/shop', 'shopChatBlocks/shop/customers/customer',
+    'chatBlockPairs/pair', 'chatBlockPairs/pair/changes/1'];
+  await env.withSecurityRulesDisabled(async context => {
+    const database = context.firestore();
+    for (const path of paths) await setDoc(doc(database, path), {blocked: true});
+    await setDoc(doc(database, 'chatRoomAccess/room'), {customerUid:'customer', shopId:'shop',
+      blocked:true, status:'read_only'});
+  });
+  for (const uid of ['customer','primary','staff']) {
+    for (const path of paths) {
+      await assertFails(getDoc(doc(db(uid),path)));
+      await assertFails(setDoc(doc(db(uid),path),{blocked:false}));
+    }
+    await assertSucceeds(getDoc(doc(db(uid),'chatRoomAccess/room/messages/message')));
+  }
+});
 test('list queries must constrain customer or direct shop', async () => {
   await assertSucceeds(getDocs(query(collection(db('customer'), 'chatRoomAccess'), where('customerUid', '==', 'customer'))));
   await assertSucceeds(getDocs(query(collection(db('staff'), 'chatRoomAccess'), where('shopId', '==', 'shop'))));

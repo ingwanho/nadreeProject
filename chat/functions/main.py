@@ -5,6 +5,7 @@ import os
 import firebase_admin
 from firebase_admin import firestore
 from firebase_functions import https_fn, scheduler_fn, firestore_fn, options
+from google.api_core.exceptions import Aborted, DeadlineExceeded, ServiceUnavailable
 
 from chat_core import ChatError, ChatStore
 from chat_push_dispatch import forward_event
@@ -26,6 +27,12 @@ def invoke(request, operation, fields):
                          request.auth.token.get("chatSessionId"), data)
     except ChatError as error:
         raise https_fn.HttpsError(https_fn.FunctionsErrorCode(error.code), error.message) from None
+    except (Aborted, DeadlineExceeded, ServiceUnavailable):
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "CHAT_RETRY_REQUIRED") from None
+    except ValueError as error:
+        if isinstance(error.__cause__, Aborted):
+            raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAVAILABLE, "CHAT_RETRY_REQUIRED") from None
+        raise
 
 
 @https_fn.on_call(region=REGION, enforce_app_check=APP_CHECK)
@@ -52,6 +59,33 @@ def markChatRead(request: https_fn.CallableRequest):
 @https_fn.on_call(region=REGION, enforce_app_check=APP_CHECK)
 def getChatUnreadSummary(request: https_fn.CallableRequest):
     return invoke(request, lambda s, u, t, d: s.unread(u, t, d.get("shopId")), ["shopId"])
+
+
+@https_fn.on_call(region=REGION, enforce_app_check=APP_CHECK)
+def blockChatShop(request: https_fn.CallableRequest):
+    return invoke(request, lambda s, u, t, d: s.set_block(u, t, d.get("roomId"), d.get("blocked"), side="customer"),
+                  ["roomId", "blocked"])
+
+
+@https_fn.on_call(region=REGION, enforce_app_check=APP_CHECK)
+def blockChatCustomer(request: https_fn.CallableRequest):
+    return invoke(request, lambda s, u, t, d: s.set_block(u, t, d.get("roomId"), d.get("blocked"), side="shop"),
+                  ["roomId", "blocked"])
+
+
+@firestore_fn.on_document_created(document="chatBlockPairs/{pairId}/changes/{revision}", region=REGION,
+                                  timeout_sec=60, max_instances=2)
+def applyChatBlockChange(event: firestore_fn.Event):
+    result = ChatStore(firestore.client()).reconcile_pair(event.params["pairId"])
+    if result["failed"]:
+        raise RuntimeError("CHAT_POLICY_RECONCILIATION_REQUIRED")
+
+
+@scheduler_fn.on_schedule(schedule="* * * * *", region=REGION, timezone="UTC", retry_count=3, max_instances=1)
+def retryChatBlockChanges(event: scheduler_fn.ScheduledEvent):
+    result = ChatStore(firestore.client()).retry_blocks()
+    if result["failed"]:
+        raise RuntimeError("CHAT_POLICY_RECONCILIATION_REQUIRED")
 
 
 @firestore_fn.on_document_created(document="chatPushEvents/{eventId}", region=REGION,

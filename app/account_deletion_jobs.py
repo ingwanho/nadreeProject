@@ -168,6 +168,11 @@ def process(db, settings, store, chat, mailer, row, at):
             review.append("UNRESOLVED_PROFILE_PHONE")
         save(store, row, steps={**row.get("steps", {}), "sql": True}, retainedData=retained, reviewRequired=review)
     done = set(row.get("chatErased", []))
+    if row["snapshot"]["scope"] == "SUBTREE" and not row.get("steps", {}).get("chatBlocks"):
+        block_store = chat.store()
+        for spot in row["snapshot"]["spots"]:
+            block_store.erase_shop_blocks(spot["id"])
+        save(store, row, steps={**row.get("steps", {}), "chatBlocks": True})
     for member in row["snapshot"]["admins"]:
         ident = member["id"]
         if ident in done:

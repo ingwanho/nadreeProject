@@ -6,13 +6,12 @@ from datetime import datetime, timedelta, timezone
 from google.cloud import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
 
+try:
+    from .chat_policy import ChatError, ChatPolicy, base_open
+except ImportError:
+    from chat_policy import ChatError, ChatPolicy, base_open
+
 TERMINAL = {"CANCELLED", "CANCELED", "REJECTED", "EXPIRED", "NO_RESPONSE", "RETURNED"}
-
-
-class ChatError(Exception):
-    def __init__(self, code, message):
-        self.code, self.message = code, message
-        super().__init__(message)
 
 
 def digest(value):
@@ -29,7 +28,7 @@ def utcnow():
     return datetime.now(timezone.utc)
 
 
-class ChatStore:
+class ChatStore(ChatPolicy):
     def __init__(self, db):
         self.db = db
 
@@ -52,7 +51,7 @@ class ChatStore:
         member = self.read(tx, f"chatShops/{identifier(shop)}/members/{uid}")
         return member if member and member.get("active") else None
 
-    def access(self, tx, uid, sid, room, write=False):
+    def access(self, tx, uid, sid, room, write=False, policy=None):
         user = self.user(tx, uid, sid)
         if user["kind"] == "customer" and room["customerUid"] == uid:
             allowed = True
@@ -64,7 +63,12 @@ class ChatStore:
         if room.get("retentionDeletingAt") or room.get("retentionDeletedAt"):
             raise ChatError("not-found", "CHAT_NOT_FOUND")
         if write:
-            if room.get("blocked") or room["status"] != "open" or self.expired(room):
+            shop = self.read(tx, "chatShops/" + room["shopId"])
+            if not shop or not shop.get("active"):
+                raise ChatError("failed-precondition", "CHAT_READ_ONLY")
+            if policy is None:
+                policy, _ = self.room_policy(tx, room)
+            if policy["status"] != "open":
                 raise ChatError("failed-precondition", "CHAT_READ_ONLY")
             if room.get("bookingId"):
                 link = self.read(tx, "bookingChatAccess/" + digest(room["bookingId"]))
@@ -81,6 +85,8 @@ class ChatStore:
         at = utcnow()
         return {"customerUid": uid, "shopId": shop, "bookingId": booking,
                 "kind": "booking" if booking else "inquiry", "status": "open", "blocked": False,
+                "customerBlocked": False, "shopBlocked": False, "accessRevision": 1,
+                "baseOpen": True, "otherBlocked": False,
                 "createdAt": at, "updatedAt": at, "lastMessageAt": None,
                 "expiresAt": None if booking else at + timedelta(hours=168),
                 "lastSequence": 0, "productId": None, "productDisplayName": None}
@@ -103,15 +109,22 @@ class ChatStore:
                 raise ChatError("not-found", "CHAT_PRODUCT_NOT_FOUND")
             link = self.read(tx, key)
             old = self.read(tx, "chatRoomAccess/" + link["roomId"]) if link else None
-            if old and old["kind"] == "inquiry" and old["status"] == "open" and not self.expired(old):
+            if old and old["kind"] == "inquiry" and base_open(old) and not self.expired(old):
+                policy, _ = self.room_policy(tx, old)
+                changes = {key: value for key, value in policy.items() if old.get(key) != value}
                 if product:
-                    tx.update(self.ref("chatRoomAccess/" + link["roomId"]),
-                              {"productId": product, "productDisplayName": item["displayName"]})
+                    changes.update({key: value for key, value in {"productId": product,
+                        "productDisplayName": item["displayName"]}.items() if old.get(key) != value})
+                if changes:
+                    tx.update(self.ref("chatRoomAccess/" + link["roomId"]), changes)
                 return {"roomId": link["roomId"], "bookingId": None}
-            if old and old["kind"] == "inquiry" and old["status"] == "open":
-                tx.update(self.ref("chatRoomAccess/" + link["roomId"]), {"status": "read_only"})
             room = self.room(uid, shop)
             room.update(productId=product, productDisplayName=item["displayName"] if item else None)
+            policy, _ = self.room_policy(tx, room, fresh=True)
+            room.update(policy)
+            old_policy = self.room_policy(tx, old, base=False)[0] if old and old["kind"] == "inquiry" else None
+            if old and old["kind"] == "inquiry" and old["status"] == "open":
+                tx.update(self.ref("chatRoomAccess/" + link["roomId"]), old_policy)
             tx.set(self.ref("chatRoomAccess/" + room_id), room)
             tx.set(self.ref(key), {"roomId": room_id})
             return {"roomId": room_id, "bookingId": None}
@@ -134,14 +147,19 @@ class ChatStore:
             room_id = link.get("roomId") if link else None
             room = self.read(tx, "chatRoomAccess/" + room_id) if room_id else None
             closed = status in TERMINAL or bool(link and link.get("closed"))
-            promoted = not room_id and not closed and old and old["kind"] == "inquiry" and old["status"] == "open" and not self.expired(old)
+            promoted = not room_id and not closed and old and old["kind"] == "inquiry" and base_open(old) and not self.expired(old)
+            fresh = not room_id and not promoted
             if not room_id:
                 room_id = inquiry["roomId"] if promoted else new_id
                 room = dict(old) if promoted else self.room(uid, shop, booking)
             if room["customerUid"] != uid or room["shopId"] != shop:
                 raise ChatError("failed-precondition", "BOOKING_IDENTITY_CHANGED")
-            room.update(kind="booking", bookingId=booking, expiresAt=None, blocked=False,
-                        status="read_only" if closed or room["status"] == "read_only" else "open", updatedAt=utcnow())
+            room.update(kind="booking", bookingId=booking, expiresAt=None, updatedAt=utcnow())
+            inputs = self.policy_inputs(tx, room)
+            projected_link = {"closed": closed, "blocked": False}
+            policy, _ = self.room_policy(tx, room, fresh=fresh, base=base_open(room) and not closed,
+                inputs=(*inputs[:3], projected_link))
+            room.update(policy)
             tx.set(self.ref("chatRoomAccess/" + room_id), room)
             tx.set(self.ref(key), {"bookingId": booking, "customerUid": uid, "shopId": shop,
                                    "roomId": room_id, "closed": closed, "blocked": False})
@@ -189,10 +207,11 @@ class ChatStore:
                 if existing["senderUid"] != uid or existing["text"] != text:
                     raise ChatError("already-exists", "MESSAGE_ID_CONFLICT")
                 return {"messageId": message_id, "sequence": existing["sequence"]}
-            user = self.access(tx, uid, sid, room, write=True)
+            policy, pair = self.room_policy(tx, room)
+            user = self.access(tx, uid, sid, room, write=True, policy=policy)
             sequence, at = room["lastSequence"] + 1, utcnow()
             tx.create(self.ref(path), {"senderUid": uid, "text": text, "sequence": sequence, "createdAt": at})
-            changes = {"lastSequence": sequence, "lastMessageAt": at, "updatedAt": at}
+            changes = {**policy, "lastSequence": sequence, "lastMessageAt": at, "updatedAt": at}
             if room["kind"] == "inquiry":
                 changes["expiresAt"] = at + timedelta(hours=168)
             tx.update(self.ref("chatRoomAccess/" + room_id), changes)
@@ -200,7 +219,7 @@ class ChatStore:
             tx.create(self.ref("chatPushEvents/" + digest(room_id + ":" + message_id)),
                       {"roomId": room_id, "messageId": message_id, "shopId": room["shopId"],
                        "customerUid": room["customerUid"], "senderUid": uid, "senderKind": user["kind"],
-                       "createdAt": at, "inboxSynced": False})
+                       "createdAt": at, "inboxSynced": False, "blockEpoch": pair.get("blockEpoch", 0)})
             return {"messageId": message_id, "sequence": sequence}
         return self.run(action)
 
@@ -301,9 +320,11 @@ class ChatStore:
                 filter=FieldFilter("roomId", "==", room_id)))
             self.ref(key).set({**identity, "roomId": None, "closed": True,
                 "blocked": True, "retentionDeletedAt": utcnow()})
+        self.cleanup_unused_pair(uid, shop)
         return result
 
     def customer_rooms(self, uid):
+        self.ref('chatUsers/' + uid).set({'active': False}, merge=True)
         for link in self.db.collection('bookingChatAccess').where(
                 filter=FieldFilter('customerUid', '==', uid)).stream():
             link.reference.update({'blocked': True, 'closed': True, 'retentionDeletingAt': utcnow()})
@@ -332,6 +353,7 @@ class ChatStore:
             filter=FieldFilter('uid', '==', uid)))
         self.ref('chatPushTokens/' + uid).delete()
         self.ref('chatUsers/' + uid).delete()
+        self.erase_customer_blocks(uid)
 
     def expire_inquiries(self):
         query = self.db.collection("chatRoomAccess").where(filter=FieldFilter("kind", "==", "inquiry"))
@@ -341,7 +363,8 @@ class ChatStore:
             def action(tx):
                 room = snapshot.reference.get(transaction=tx).to_dict()
                 if room and room["status"] == "open" and self.expired(room):
-                    tx.update(snapshot.reference, {"status": "read_only"})
+                    value, _ = self.room_policy(tx, room, base=False)
+                    tx.update(snapshot.reference, value)
                     return 1
                 return 0
             count += self.run(action)

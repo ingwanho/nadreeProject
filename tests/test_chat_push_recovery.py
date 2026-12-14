@@ -65,6 +65,9 @@ class Store:
     def collection(self, name):
         return Query(self, name)
 
+    def message_delivery_allowed(self, event):
+        return not self.docs.get("testPolicy", {}).get("blocked", False)
+
 
 @pytest.fixture
 def env(setup, monkeypatch):
@@ -129,6 +132,23 @@ def test_success_is_checkpointed_without_replaying_or_copying_raw_tokens(env):
     assert env.event()["inboxSynced"] is True and env.event()["pushPending"] is False
     assert env.states()[0]["status"] == "accepted"
     assert "synthetic-token-primary" not in str(env.event())
+
+
+@pytest.mark.parametrize("stage", [1, 2, 3])
+def test_block_recheck_suppresses_chat_push_and_never_replays_on_unblock(env, monkeypatch, stage):
+    checked = []
+    def allowed(event):
+        checked.append(True)
+        return len(checked) < stage
+    monkeypatch.setattr(env.store, "message_delivery_allowed", allowed)
+    env.tick()
+    assert not env.calls
+    assert inbox_count(env) == int(stage == 3)
+    assert env.event()["policySuppressed"] and not env.event()["pushPending"]
+    assert env.event()["inboxSynced"]
+    monkeypatch.setattr(env.store, "message_delivery_allowed", lambda event: True)
+    env.tick()
+    assert not env.calls
 
 
 def test_transient_failure_survives_next_run_and_obeys_backoff(env):
