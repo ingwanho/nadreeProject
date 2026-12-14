@@ -9,6 +9,8 @@
 | `blockChatShop` | 현재 채팅 세션의 본인 고객 | `roomId`, `blocked` |
 | `blockChatCustomer` | 방과 동일한 지점의 활성 대표관리자 | `roomId`, `blocked` |
 
+고객·관리자 앱의 호출 예시·화면 상태·남은 실기기 확인은 [앱 전달 문서](../docs/frontend-chat-block-handoff-2026-12-14.md)를 따른다. 서버 적용 근거는 아래 실제 서버 결과가 정본이다.
+
 기존 FCM/Auth 프로젝트·`asia-southeast2`·Firebase Auth·App Check를 사용한다. `blocked`는 JSON bool만 받으며, 고객/지점/예약/직원 ID나 사유를 요청에서 받지 않는다. 방 ID는 UUID, 소문자 64자리 hex, `inquiry_`+영숫자20자리 또는 소문자 hex64자리다. 현재 세션과 활성 계정·직접 소속·대표 답장 권한을 같은 Firestore 트랜잭션에서 검증한다. 일반관리자는 열람·읽음·앱 이메일 신고를 유지하며 매장 차단은 할 수 없다.
 
 응답과 방 문서는 `customerBlocked`, `shopBlocked`, `blocked`, `status`, `accessRevision`을 일치시킨다. 응답에는 `roomId`, `shopId`도 있다. `blocked`는 고객·매장·기존 미분류/운영 차단의 합이고, `status`는 차단 외의 예약 종료·문의 만료·삭제 제한까지 고려한다. 자신의 차단만 해제하며 다른 쪽 차단이나 종료를 풀지 않는다. 같은 목표 상태는 반전하지 않고 현재 버전을 반환한다. 버전은 방마다 1부터 시작하고 소유자별 설정이나 전송 가능 상태가 바뀔 때만 증가하며 메시지·읽음으로 증가시키지 않는다.
