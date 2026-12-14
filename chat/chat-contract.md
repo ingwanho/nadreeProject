@@ -2,7 +2,7 @@
 
 ## 2026-12-14 고객·매장별 차단·해제
 
-사용자 승인으로 로컬 구현했다. **운영 Firebase 배포·기존 방 이관·실기기 검증은 아직 하지 않았다.** 현재 정본은 이 저장소의 `chat/firebase.json`에 지정한 Python `functions`/`nadree-chat` 코드베이스다. 요청서가 언급한 `Star-pickers/bali-firebase`와 실제 서버의 배포 원본·프로젝트를 배포 계정으로 대조해야 한다. Node.js 프리뷰를 그대로 배포하거나 별도 코드베이스를 중복 생성하지 않는다.
+사용자 승인으로 구현하고 **2026-12-14 07:42 UTC 서버·Firebase 배포와 기존 방 이관·보존 대조를 완료했다. 실제 앱의 Auth+App Check 종단·실기기 검증은 별도다.** 정본은 이 저장소의 `chat/firebase.json`에 지정한 Python `functions`/`nadree-chat` 코드베이스다. 승인된 배포 계정으로 실제 대상 `bail-472405` / Firestore `(default)` / `asia-southeast2` / `python312`를 확인했다. 함수 이름만으로 판단하지 않고 배포된 소스 아카이브와 저장소 파일을 대조했다. 아래 [실제 서버 적용·검증](#2026-12-14-실제-서버-적용검증)이 이전 로컬 구현 단계의 미배포 설명보다 우선한다. Node.js 프리뷰를 배포하거나 별도 코드베이스를 생성하지 않았다.
 
 | callable | 호출자 | data |
 | --- | --- | --- |
@@ -31,7 +31,7 @@
 
 이 절은 아래 초기 구축 당시의 차단 필드·구버전 방 미지원 설명보다 우선한다. MySQL 테이블/컬럼, 새 비밀키, 차량 위치 Firebase 변경은 없다.
 
-로컬 검증은 전체 Python **1,235 passed / 30 skipped**, 별도 demo Firestore 에뮬레이터 **9 passed**, Rules **25 passed**다. 차단 소유권·동시 요청·다른 방 반영·문의 승격·구버전 보존·전송/푸시 억제·탈퇴 정리를 확인했다. 조건부 건너뜀에는 별도로 실행한 에뮬레이터 검증과 외부 환경 검증이 포함된다. 실제 운영 함수 배포·데이터 이관·실기기 App Check·FCM 도착·메일 발송은 이 결과에 포함하지 않는다.
+구현 단계의 기존 로컬 기록은 전체 Python **1,235 passed / 30 skipped**, 별도 demo Firestore 에뮬레이터 **9 passed**, Rules **25 passed**다. 차단 소유권·동시 요청·다른 방 반영·문의 승격·구버전 보존·전송/푸시 억제·탈퇴 정리를 확인했다. 이 수치는 이번 서버 작업에서 전체 검사를 재실행한 결과가 아니다. 이번에는 변경과 연결된 검사만 실행했으며 그 결과와 실제 배포·데이터 이관·미검증 항목을 아래에 구분한다.
 
 ### 적용 순서
 
@@ -42,6 +42,58 @@
 5. 승인된 고객/대표/일반관리자와 같은 지점의 문의·예약방에서 양쪽 차단, 반대편 차단 유지, 다른 방/새 예약, 대표 교체, 전송 경쟁, 역순 후속 처리, 응답 유실, 대기 푸시 취소, 탈퇴 정리를 검증한다. 메일 작성기·실제 App Check/실기기는 앱과 공동 확인한다.
 
 이관 전 Firestore 원본의 비공개 백업과 적용 대상·실제 프로젝트를 배포 계정으로 확인한다. 실패 시 신규 차단 callable 사용을 중지하고 상태를 조사하며 차단 이후에 만든 원본을 구버전으로 덮어쓰지 않는다. 구버전 전송/동기화 코드는 차단 원본을 검사하지 않으므로 단순 코드 롤백으로 차단 보장을 유지할 수 없다. 원본·후속 작업·메시지를 임의 일괄 삭제하지 않는다.
+
+### 2026-12-14 실제 서버 적용·검증
+
+적용 커밋은 `b19d43664da95ab02f69a62a73197b37384dd894`다. 시작 커밋 `7f8a5c9`에서 작업 트리가 깨끗한 것을 확인하고 `git pull --ff-only origin main`으로 갱신했다. 기존 관리자 연결 이력·임시 비밀번호 변경은 시작 커밋에 포함돼 보존됐고, 이전 문서 stash도 유지했다. MySQL 마이그레이션·서버 env·키·Auth 사용자·Rules·인덱스 변경은 실행하지 않았다. 최종 원격 대조 시각은 07:42:07 UTC다.
+
+| 구분 | 실행·확인한 결과 |
+| --- | --- |
+| 실제 API 전환 | 07:20:54 UTC `nadree-api.service` 재시작. `ec2-user`, `/srv/nadree-api`, PID 299084 확인. `.env` 소유자 `ec2-user`·600 유지 |
+| 배포 전 실제 원본 | 전 리전 함수 목록에서 기존 7개 모두 Jakarta/Python 3.12/`nadree-chat` 확인. 기존 소스 ZIP·상세 설정·스케줄·invoker 정책을 비공개 보관하고 소스를 이전 저장소 원본과 대조 |
+| 기존 6개 먼저 배포 | 07:23:53~07:25:47 UTC `ensureInquiryChat`, `ensureBookingChat`, `sendChatMessage`, `markChatRead`, `getChatUnreadSummary`, `expireInactiveInquiries`만 선택 배포. 이 시점 신규 4개는 없었고 기존 dispatch 설정·스케줄·서비스 신원은 보존 |
+| Firestore 이관 | 아래 비공개 백업·계획·적용·보존 대조를 마친 후에만 전체 배포 진행 |
+| 전체 코드베이스 배포 | `chat`에서 `npx firebase deploy --project bail-472405 --only functions:nadree-chat --non-interactive` 실행. 기존 7개와 신규 `blockChatShop`, `blockChatCustomer`, `applyChatBlockChange`, `retryChatBlockChanges`의 11개 ACTIVE 확인. 다른 함수 삭제·별도 코드베이스 생성 없음 |
+| 최종 배포 소스 | 11개 모두 `ACTIVE` / `python312` / `asia-southeast2` / `nadree-chat`. 각 소스 ZIP의 `main.py`, `chat_core.py`, `chat_policy.py`, `chat_push_dispatch.py`, `requirements.txt` 5개 파일이 적용 커밋과 byte 일치 |
+| 기존 설정·App Check | 기존 7개의 사용자 env 키 삭제/값 변경 0건, runtime 서비스 계정·invoker IAM 보존. callable 7개의 소스 강제 검사와 실제 runtime App Check 활성 설정 확인. `ensureBookingChat`에 SDK 관리 필드 `FUNCTION_SIGNATURE_TYPE` 1개가 추가된 사실은 사용자 설정 변경과 구분 |
+| 기존 푸시 트리거 | 전체 배포 도구가 바꾼 `dispatchChatPushEvent`의 `eventTrigger.retryPolicy` 1필드만 07:39:06 UTC 기존 `RETRY_POLICY_RETRY`로 복원. 최종 trigger·서비스 신원·env는 배포 전과 일치 |
+| 후속 작업·스케줄 | `applyChatBlockChange`의 `chatBlockPairs/{pairId}/changes/{revision}` 생성 트리거 확인. 자체 재시도 기본값은 바꾸지 않고 매분 복구로 보완. `retryChatBlockChanges`는 `* * * * *` / UTC / ENABLED / retryCount 3 / maxInstances 1. 강제 실행 없이 07:41:04 UTC 자연 호출의 status.code 0 확인. 대상 pair가 없었으므로 실제 차단 fanout 실행 증명과는 구분 |
+| 기존 스케줄·인덱스 | 기존 문의 만료 every 15 minutes/UTC 설정 유지. 기존 인덱스 15개 모두 READY·fieldOverrides 0 전후 일치 |
+| 실제 HTTP 확인 | 07:38:35 UTC 로컬·공개 `/health/live`, `/health/ready`, `/docs`, `/openapi.json` 모두 200. 기존 OpenAPI 110경로/116메서드 유지. 새 두 callable에 인증·App Check 없이 빈 data 요청 시 각각 HTTP401/`UNAUTHENTICATED`; 업무 쓰기 없음 |
+
+Firestore 백업은 서비스 계정으로 `/srv/nadree-api/build/private-backups/chat-policy-20261214-zr5q7w5x`에 저장했다. 디렉터리 700·파일 600이며 이관 대상 문서를 native Firestore 형식으로 보관했다. 메시지·읽음은 변경 대상이 아니므로 원문을 출력하지 않고 보존 대조용 지문을 기록했다. 백업은 API 전환 후, 명시적 이관 적용 전에 확보한 시점 자료다.
+
+기존 `chat_sync`와 이관이 동시에 방을 갱신하지 않도록 동일한 SQL advisory lock(`nadree:job:chat-sync`)을 사용했다. 진행 중 동기화 종료를 기다려 잠금을 확보한 뒤 백업→계획→적용→재계획→보존 대조를 수행하고 07:36 UTC에 해제했다. 타이머를 끄거나 일정을 바꾸지 않았으며 07:38:32 UTC 새 동기화 실행과 성공 상태를 확인했다. 이 잠금은 고객의 Firebase 접근을 차단하는 장치가 아니며, 작업 중 API·배포된 기존 함수의 원본 차단 검사는 계속 동작했다.
+
+| 이관·보존 검사 | 실제 결과 |
+| --- | --- |
+| 대상 | `bail-472405` / Firestore `(default)`; 채팅방 117개·예약 연결 115개 |
+| `ec2-user` 읽기 전용 계획 | `python -m app.chat_policy_migrate`: unchanged 115 / changed 2 / invalid 0 |
+| 명시적 적용 | 동일 계정 `--apply`: unchanged 115 / changed 2 / invalid 0 |
+| 적용 후 재계획 | unchanged 117 / changed 0 / unknownBlock 0 / invalid 0 |
+| 보호 필드·종료 보존 | 117개 방의 정책 외 필드 동일, 기존 read_only 105개 유지, 보존 문제 0건 |
+| 본문·읽음·예약 연결 | 기존 메시지 61건·읽음 41건의 지문과 예약 연결 115건 동일. 비교 중 새 메시지·읽음 0건 |
+| 차단 원본·후속 작업 | 소유자 원본 변경 없음, 버전 후퇴·차단 유실 없음, pending pair 0건. 실제 백업에 기존 blocked=true·미분류 차단 사례는 0건이므로 해당 사례의 이전·보존은 아래 격리 검사 근거로 구분 |
+
+이번 관련 격리 결과는 **Python 고유 140 passed / 1 skipped, Rules 25 passed, 실패 0건**이다. 별도 demo 프로젝트의 Firestore 에뮬레이터만 사용했으며 서비스 DB·운영 Firebase 자격정보를 테스트 대상으로 사용하지 않았다.
+
+| 검사 | 통과 | 확인 범위 |
+| --- | ---: | --- |
+| `tests/test_chat_blocks.py` | 43 | 고객·대표 차단/해제, 일반관리자·타 고객 거절, 상대편·종료·미분류 차단 보존, 기존/새 방·문의 승격, 멱등성·역순/중복 후속 처리·201개 방, 대표 교체·탈퇴 |
+| `tests/test_chat_block_callable.py` | 3 | 설치된 Functions SDK의 인증 누락·신원 주입 거절, 정책/경합 오류 변환. 실제 앱 HTTP 성공 검증은 아님 |
+| `tests/test_chat_push_recovery.py` | 37 | 알림함 저장 전/발송 직전 원본 재확인, 이전 세대 대기 푸시 영구 억제, 일시 실패·백오프·수신자별 재시도 |
+| `tests/test_chat_retention.py` | 18 | 기존 보관 정책·본문/읽음/이벤트 정리·부분 실패 복구·업무 SQL 보존 |
+| `tests/test_account_deletions.py` | 19 | 기존 관리자 탈퇴·채팅 회수·실패 복구·공유 서비스 보존 회귀 |
+| `tests/test_chat.py` | 11 | 기존 생성/승격·메시지 멱등성·읽음/미읽음·만료·직원 답장 제한 |
+| `tests/test_chat_block_firestore.py` | 4 | 실제 demo Firestore 트랜잭션의 동시 양측 차단/중복 요청·동시 전송 거절·기존 푸시 억제·105개 방 후속/재시도·정리 |
+| `tests/test_chat_firestore.py` | 5 | 실제 demo Firestore 트랜잭션의 기존 생성/전송·전환·종료·읽음/이벤트·보관 회귀 |
+| `chat/tests/rules.test.cjs` | 25 | demo Rules의 서버 전용 원본/후속 작업 직접 접근 거절, 기존 메시지 열람·소유/직접 지점/세션·목록/페이지 |
+
+**미검증:** 실제 Firebase Auth와 유효 App Check를 모두 통과하는 고객·대표·일반관리자 앱 호출, 운영 후속 트리거의 실제 차단 변경 처리, 실기기 FCM 수신·메일 작성기다. 실제 계정의 차단/해제·탈퇴·시험 메시지·푸시 발송은 검증을 위해 수행하지 않았다. HTTP401 확인은 인증된 정상 업무 호출의 통과를 의미하지 않는다. 남은 조건부 건너뜀 1개는 기존 MySQL 예약·대표 탈퇴 동시성 검사이며 이번 변경에 대한 전체 실연동 완료로 계산하지 않는다. App Check·인증 검사를 비활성화하지 않았다.
+
+**차단된 적용 항목:** 없음. invalid 데이터·미확보 권한 때문에 남겨둔 배포/이관은 없다. 남은 작업은 유효한 앱 App Check 자료와 테스트 계정을 사용하는 고객/대표/일반관리자 종단 확인, 실제 후속 반영·단말 푸시·메일 작성기 확인이다. 이 확인을 위해 운영 보안을 해제하지 않는다.
+
+**비공개 근거:** 배포 전/후 원격 자료는 `build/test-runtime/chat-block-policy-2026-12-14/`, 이관 실행 요약은 `/tmp/nadree-chat-policy-migration-20261214-kold713k/result.private.json`, 격리 결과는 `/tmp/nadree-chat-block-isolated-tests-20261214-k5njxele/`, `/tmp/nadree-chat-core-regression-20261214-ogzfz6st/`, `/tmp/nadree-chat-block-emulator-20261214-7p8b_snc/`에 있다. 소스·백업 원문·식별자·토큰을 이 문서에 복사하지 않는다.
 
 2026-11-06 사용자 요청·**04:08 UTC 서버 적용 완료**: **반납 완료 시각에서 90일 지난 렌트의 예약 채팅을 일일 배치로 삭제**한다. SQL 계약/예약 RETURNED와 actual_end_time으로 판정하며 messages·reads·연결 push 이벤트까지 정리하고, 기존 bookingChatAccess에 내용 없는 삭제 표시를 남겨 재생성을 막는다. 문의·취소/거절/만료·진행/연체는 이번 범위에서 제외한다. callable 4개 업데이트·API/chat_sync 전환·발리 04:15 타이머 활성화 완료, 최초 대상/삭제/실패는 모두 0건이다. 아래 2026-10-18 본문 정리 제외 결정은 당시 기록이다. [정책·배포 순서](../docs/chat-retention-90-days-2026-11-06.md), [실제 적용·미검증 결과](../docs/chat-retention-server-result-2026-11-06.md).
 
