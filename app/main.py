@@ -58,7 +58,7 @@ OPENAPI_TAGS = [
     {"name": "W07 Dashboard and calendar", "description": "Operational dashboard and calendar views"},
     {"name": "W08 PayPal webhook", "description": "PayPal payments, refunds, and webhooks"},
     {"name": "Nadree customer users", "description": "Nadree customer UID sign-in, profiles, and tokens. Sign-in requires both a Firebase ID Token and the UID in the request body."},
-    {"name": "Nadree customer rentals", "description": "Nadree vehicle listings, reservations, payments, and rental history. Use test branch `00000000-0000-4000-8000-000000000101` and web test models `NRTEST-WEB-MODEL-125` and `NRTEST-WEB-MODEL-ND`."},
+    {"name": "Nadree customer rentals", "description": "Nadree vehicle listings, reservations, payments, and rental history. Use current shop and model identifiers returned by the relevant lookup APIs."},
 ]
 
 OPENAPI_DESCRIPTION = """
@@ -73,18 +73,11 @@ Rental API for Nadree and NadreeGo.
 
 ## Test data conventions
 
-Values prefixed with `NRTEST-` identify seeded test data. Keep them separate from production data.
+Swagger uses synthetic example identifiers such as `NRTEST-WEB-MODEL-125`. These examples describe request and response formats, not the current database inventory or prices.
 
-- Test branch (`spotMasterId`/`shopId`): `00000000-0000-4000-8000-000000000101`
-- Test models: `NRTEST-MODEL-125` (Honda Vario 125, 125cc), `NRTEST-MODEL-155` (Yamaha NMAX 155, 155cc)
-- Test vehicles: `NRTEST-VEHICLE-301` (available), `NRTEST-VEHICLE-302` (maintenance), `NRTEST-VEHICLE-303` (active rental), `NRTEST-VEHICLE-304` (future approved reservation)
-- Web test models: `NRTEST-WEB-MODEL-125` (Honda Vario Web Test 125, 125cc, BASIC/PREMIUM), `NRTEST-WEB-MODEL-ND` (SYM Cruiser No Delivery Test, delivery unavailable)
-- Web test vehicles: `NRTEST-WEB-BASIC-125`, `NRTEST-WEB-PREMIUM-125` (45 USD per day), `NRTEST-WEB-NODELIVERY`
-- Web test delivery regions: `NRTEST-KUTA` (20 USD round trip), `NRTEST-CANGGU` (30 USD round trip)
-- Reservation status examples: `NRTEST-RES-REQ-001`, `NRTEST-RES-APP-001`, `NRTEST-RES-PENDING-001`, `NRTEST-RES-REJECT-001`, `NRTEST-RES-CANCEL-001`, `NRTEST-RES-EXPIRED-001`, `NRTEST-RES-HAND-001`, `NRTEST-RES-RETURN-001`
-- Test currency: `USD`. The standard 125cc BASIC rate is 25 USD per day. The web 125cc model offers BASIC at 25 USD or PREMIUM at 45 USD per day. Canggu round-trip delivery costs 15 + 15 USD.
+Use only separately approved test accounts, shops, and vehicles. Retrieve current identifiers, prices, and availability through the relevant APIs. Historical seed and deployment documents do not guarantee that their test records remain available. Keep test data separate from production data.
 
-See `docs/nadree-api-test-handoff-2026-10-01.md` in the repository for the full test sequence and expected results. Do not include Firebase ID Tokens, access tokens, refresh tokens, PayPal credentials, or real FCM tokens in Swagger descriptions.
+Do not include Firebase ID Tokens, access tokens, refresh tokens, PayPal credentials, or real FCM tokens in Swagger descriptions.
 """
 
 

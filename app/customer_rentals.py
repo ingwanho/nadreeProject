@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.availability import compute_assignment, reservation_history
 from app.availability_guard import search_guard
 from app.availability_read import load_search, search_metrics, remaining_seconds
+from app.availability_visibility import public_search_predicate
 from app.db import payment_transaction, request_transaction, require_columns, transaction
 from app.errors import Problem
 from app.spot_hierarchy import unit_name
@@ -100,7 +101,8 @@ def _active_spots(request, session):
     master, contracts = db.table("MSP_SPOT_MASTER"), db.table("MSP_CONTRACT")
     result = []
     from app.spot_hierarchy import active_predicate
-    spots = [dict(row) for row in session.execute(select(master).where(active_predicate(master))).mappings()]
+    spots = [dict(row) for row in session.execute(select(master).where(
+        active_predicate(master), public_search_predicate(master))).mappings()]
     if not spots:
         return result
     contract_rows = {row["contract_id"]: row for row in session.execute(select(contracts).where(
@@ -868,7 +870,7 @@ def nadree_logout(request: Request, session: Session = DB,
 @router.post("/availability", response_model=CustomerAvailability,
              dependencies=[Depends(search_guard, scope="function")],
              summary="List shops, vehicle models, USD prices, and delivery fees",
-             description="Public read-only search protected before DB access by Redis IP rate and IP/global concurrency limits. 429 RATE_LIMITED includes Retry-After seconds; do not immediately retry in a loop. 503 may indicate unavailable admission protection or AVAILABILITY_CHECK_TIMEOUT, not an empty inventory. Today/past starts in Bali return canRequest=false with RESERVATION_START_PASSED; normal reservation creation rejects them without creating a reservation. Dedicated onsite rental remains available. The current web release uses deliveryRequested=false (store pickup/return). Model URLs must be used unchanged; private S3 URLs expire (default 15 minutes), and requerying refreshes them. For testing, use 00000000-0000-4000-8000-000000000101 as shopId and NRTEST-WEB-MODEL-125 for BASIC/PREMIUM pricing.",
+             description="Public read-only search of listed shops, protected before DB access by Redis IP rate and IP/global concurrency limits. 429 RATE_LIMITED includes Retry-After seconds; do not immediately retry in a loop. 503 may indicate unavailable admission protection or AVAILABILITY_CHECK_TIMEOUT, not an empty inventory. Today/past starts in Bali return canRequest=false with RESERVATION_START_PASSED; normal reservation creation rejects them without creating a reservation. Dedicated onsite rental remains available. The current web release uses deliveryRequested=false (store pickup/return). Model URLs must be used unchanged; private S3 URLs expire (default 15 minutes), and requerying refreshes them. Select current shop and model identifiers from the returned items; documentation examples do not guarantee available test inventory.",
              responses={429: {"model": Error,
                  "description": "RATE_LIMITED: IP request rate or IP/global simultaneous search limit reached.",
                  "headers": {"Retry-After": {"description": "Seconds to wait before a later retry.", "schema": {"type": "integer", "minimum": 1}}}}})
